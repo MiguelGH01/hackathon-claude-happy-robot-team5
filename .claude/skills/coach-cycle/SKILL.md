@@ -50,7 +50,7 @@ and end the cycle.
 
 ## 4. Find the top problem
 Run `analyze-runs` on the measured runs. Take problem #1 by EUR lost. Save the
-review to `reviews/<yyyymmdd>-cycle<n>.md`. No backed problem → log `no change`
+review to `reviews/<HH_MM>-cycle<n>.md` (UTC time the review was written, e.g. `10_29-cycle1.md`). No backed problem → log `no change`
 and end the cycle.
 
 ## 5. Change, test, decide

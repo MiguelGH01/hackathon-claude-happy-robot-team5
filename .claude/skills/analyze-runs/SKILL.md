@@ -82,5 +82,5 @@ Cancel signal: <where found | not observable>
 2. …
 Also seen: …
 ```
-Save it as `reviews/<date>-<version>.md` when the reviewer runs it, so the next
+Save it as `reviews/<HH_MM>-cycle<n>.md` (UTC time, e.g. `10_29-cycle1.md`) when the reviewer runs it, so the next
 review and `demo-recap` can compare.
