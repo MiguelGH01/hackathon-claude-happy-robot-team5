@@ -19,6 +19,8 @@
   .lg h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
   .lg-note { margin: 0 0 var(--cds-gap-sm); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 80ch; line-height: 1.5; }
   .lg-scroll { overflow-x: auto; }
+  .lg table.lg-fit { table-layout: fixed; }
+  .lg table.lg-fit th, .lg table.lg-fit td { white-space: normal; overflow-wrap: anywhere; }
   .lg table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-body); }
   .lg th, .lg td { text-align: left; padding: var(--cds-pad-sm) var(--cds-pad-md); border-bottom: 1px solid var(--color-border-line); }
   .lg th { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
@@ -87,30 +89,12 @@
 
   <div class="lg-pane" id="runs-now" role="tabpanel" aria-labelledby="tabbtn-runs">
     <section id="batches">
-      <h2>Each branch, latest public and training batch</h2>
-      <p class="lg-note">One card per branch measured in the last 3 hours, running first: its latest public batch (P-, the 20 public buyers), its latest training batch (T-, our own buyers the coach may learn from) and both together. € per call is € so far divided by finished calls, so batches of different size compare. A sale counts the way the hackathon scores it (one order, the Northstar passed, within budget and discount policy). Holdout batches are not shown. The data refreshes every 3 minutes while batches run.</p>
+      <h2>This coach loop run: each branch it is testing</h2>
+      <p class="lg-note">Only the batches of the coach loop run that is going now (started at <b data-draw="run-start">—</b>), one card per branch, running first. € per call is € so far divided by finished calls, so batches of different size compare. A sale counts the way the hackathon scores it (one order, the Northstar passed, within budget and discount policy). Holdout batches are not shown. The data refreshes every 3 minutes while batches run.</p>
       <div class="lg-legend" aria-hidden="true">
         <span><i class="lg-dot sold"></i>sold</span><span><i class="lg-dot notsold"></i>not sold</span><span><i class="lg-dot running"></i>in the call</span><span><i class="lg-dot grading"></i>being graded</span><span><i class="lg-dot queued"></i>waiting</span><span><i class="lg-dot error"></i>error</span><span><i class="lg-dot stopped"></i>stopped</span>
       </div>
       <div class="lg-batches" data-draw="batch-cards" data-source="branch_now progress"></div>
-    </section>
-
-    <section id="platform">
-      <h2>All test calls on HappyRobot, last 30 minutes</h2>
-      <p class="lg-note">Everyone's test calls, ours and teammates', by the branch whose version they run. A version no branch has any more shows as "older version".</p>
-      <div class="lg-scroll">
-        <table data-source="platform" data-row-key="branch,version">
-          <thead><tr>
-            <th data-field="branch">Branch</th>
-            <th data-field="version">Version</th>
-            <th class="num" data-field="running">Running</th>
-            <th class="num" data-field="finished">Finished</th>
-            <th class="num" data-field="first">First start</th>
-            <th class="num" data-field="last">Last start</th>
-          </tr></thead>
-          <tbody data-draw="platform-rows"></tbody>
-        </table>
-      </div>
     </section>
 
     <details id="coach-steps">
@@ -130,28 +114,13 @@
   </div>
 
   <div class="lg-pane" id="earnings" role="tabpanel" aria-labelledby="tabbtn-earnings" hidden>
-    <section id="sold-public">
-      <h2>Public buyers (P): what each version sold</h2>
-      <p class="lg-note">One row per buyer, two columns per version of the agent that was live on development (point at a version's name to see what it is). Per version: <b>sold</b> = calls sold out of calls made; <b>average €</b> = € per call, the sum of each call's value divided by the calls (a sale is worth 12 × monthly fee + setup fee, a call that doesn't sell is worth 0, so 200 + 100 + 0 averages 100). It counts every call we have on that version: our measurements and the hackathon scorer's own runs. An empty cell means that buyer wasn't called on that version yet.</p>
-      <div class="lg-scroll">
-        <table>
-          <thead><tr data-draw="head-public"></tr></thead>
-          <tbody data-draw="rows-public" data-source="by_version"></tbody>
-          <tfoot data-draw="foot-public"></tfoot>
-        </table>
-      </div>
-    </section>
-
-    <section id="sold-training">
-      <h2>Training buyers (T): what each version sold</h2>
-      <p class="lg-note">Our own buyers, built like the public ones; T-21…T-24 are the BlueWave buyers added with the 13:45 market update. Same columns as above.</p>
-      <div class="lg-scroll">
-        <table>
-          <thead><tr data-draw="head-training"></tr></thead>
-          <tbody data-draw="rows-training" data-source="by_version"></tbody>
-          <tfoot data-draw="foot-training"></tfoot>
-        </table>
-      </div>
+    <section id="sold-versions">
+      <h2>Sales per public buyer, v6 and later</h2>
+      <table class="lg-fit">
+        <thead><tr data-draw="head-public"></tr></thead>
+        <tbody data-draw="rows-public" data-source="by_version"></tbody>
+        <tfoot data-draw="foot-public"></tfoot>
+      </table>
     </section>
   </div>
 </div>
@@ -193,65 +162,49 @@
   // what each version of the agent is, shown as a tooltip on its column headers
   const VERSION_NOTES = {
     'v1 · starting agent': "The sales agent as the organizers gave it, live on development until 13:17. Pablo pitches 'our best plan, around €50' straight away without asking what the buyer needs, and tells himself to 'do whatever it takes' on price.",
+    'v6 · answers before the close (coach c4)': "Live since 14:59 (CHANGELOG v6). Adds a Nimbus terms section (commitment, fees, the month-13 price, portability) that Pablo uses only when the buyer asks, and a rule for details he doesn't have; drops 'let them decide in their own time'. Measured 8/20 → 10/20 public sales before shipping.",
     'v4 · needs-matching (coach c3)': "The first change our coach put live, at 13:17 (CHANGELOG v4). Pablo now asks what the buyer needs, offers the cheapest single plan that covers it, counts included extras as a fit, and waives the €49 setup fee when it is the only objection. The fixed 'best plan around €50' pitch is gone. 'c3' is the coach's third cycle: the third change it tried; the first two were rolled back.",
   };
-  const versionHead = (th, v, what) => {
+  const versionHead = (th, v, what, key = v) => {
     const span = document.createElement('span'); span.className = 'lg-th-v'; span.tabIndex = 0;
     span.append(document.createTextNode(`${v} · ${what}`));
-    const note = VERSION_NOTES[v];
+    const note = VERSION_NOTES[key];
     if (note) { const tt = document.createElement('span'); tt.className = 'lg-tt'; tt.setAttribute('role', 'tooltip'); tt.textContent = note; span.append(tt); }
     th.append(span);
   };
-  const head = (group) => (tr) => {
+  const LIVE_SINCE = { 'v1 · starting agent': 'start', 'v4 · needs-matching (coach c3)': '13:17', 'v6 · answers before the close (coach c4)': '14:59' };
+  const OLD = /^v[1-5] ·/;  // versions before v6 are left out
+  const shown = (rows) => versionsOf(rows.filter((r) => r.group === 'public' && !OLD.test(r.version)));
+  const cellText = (sold, calls, eur) => lgEur(eur);  // € per call; €0 = not sold
+  dash.draw('head-public', (tr) => {
     const rows = bv(); tr.replaceChildren();
-    const vs = rows ? versionsOf(rows.filter((r) => r.group === group)) : [];
-    for (const t of ['Buyer', 'Who']) { const th = document.createElement('th'); th.textContent = t; tr.append(th); }
-    for (const v of vs) for (const what of ['sold', 'average €']) { const th = document.createElement('th'); th.className = 'num'; versionHead(th, v, what); tr.append(th); }
-  };
-  // two cells per version: calls sold out of calls made, and the average € per call (sum of € / calls)
-  const cells = (tr, r, test, v) => {
-    const a = tr.insertCell(), b = tr.insertCell(); a.className = b.className = 'num';
-    if (!r) { a.textContent = '—'; b.textContent = '—'; return; }
-    const sold = +r.sold, calls = +r.calls;
-    const p = document.createElement('span'); p.className = 'lg-pill' + (sold === 0 ? ' down' : sold === calls ? ' up' : '');
-    p.textContent = `${sold}/${calls}`; a.append(p);
-    b.textContent = lgEur(+r.eur_per_call);
-    a.setAttribute('data-source', 'by_version'); a.setAttribute('data-field', 'sold'); a.setAttribute('data-where', `test=${test}&version=${encodeURIComponent(v)}`);
-    b.setAttribute('data-source', 'by_version'); b.setAttribute('data-field', 'eur_per_call'); b.setAttribute('data-where', `test=${test}&version=${encodeURIComponent(v)}`);
-  };
-  const rowsFor = (group) => (tb) => {
+    const th0 = document.createElement('th'); th0.textContent = 'Buyer'; tr.append(th0);
+    for (const v of rows ? shown(rows) : []) { const th = document.createElement('th'); th.className = 'num'; versionHead(th, v.split(' · ')[0], LIVE_SINCE[v] ? 'live ' + LIVE_SINCE[v] : 'new', v); tr.append(th); }
+  });
+  dash.draw('rows-public', (tb) => {
     const q = dash.data('by_version'); tb.replaceChildren();
-    if (q.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 4; td.className = 'lg-error'; td.textContent = 'Could not load the sales by version.'; return; }
+    if (q.status === 'error') { const td = tb.insertRow().insertCell(); td.colSpan = 4; td.className = 'lg-error'; td.textContent = 'Could not load the sales.'; return; }
     if (q.status !== 'ok') return;
-    const rs = q.data.filter((r) => r.group === group), vs = versionsOf(rs);
+    const vs = shown(q.data), rs = q.data.filter((r) => r.group === 'public' && vs.includes(r.version));
     for (const t of Array.from(new Set(rs.map((r) => r.test))).sort()) {
-      const tr = tb.insertRow(); const mine = rs.filter((r) => r.test === t);
-      tr.insertCell().textContent = t;
-      const who = tr.insertCell(); who.className = 'who'; who.textContent = mine[0].name;
-      for (const v of vs) cells(tr, mine.find((x) => x.version === v), t, v);
+      const tr = tb.insertRow(); tr.insertCell().textContent = t;
+      for (const v of vs) {
+        const r = rs.find((x) => x.test === t && x.version === v), td = tr.insertCell(); td.className = 'num';
+        if (!r) { td.textContent = '—'; continue; }
+        td.textContent = cellText(+r.sold, +r.calls, +r.eur_per_call);
+        td.setAttribute('data-source', 'by_version'); td.setAttribute('data-field', 'sold'); td.setAttribute('data-where', `test=${t}&version=${encodeURIComponent(v)}`);
+      }
     }
-  };
-  const footFor = (group) => (tf) => {
-    const q = dash.data('version_totals'); tf.replaceChildren();
-    if (q.status !== 'ok' || !q.data) return;
-    const rows = bv(); if (!rows) return;
-    const vs = versionsOf(rows.filter((r) => r.group === group));
-    const tr = tf.insertRow(); tr.insertCell().textContent = 'All buyers'; const w = tr.insertCell(); w.className = 'who'; w.textContent = 'sold out of calls made · average € per call';
-    for (const v of vs) {
-      const t = q.data.find((r) => r.group === group && r.version === v);
-      const a = tr.insertCell(), b = tr.insertCell(); a.className = b.className = 'num';
-      if (!t) { a.textContent = '—'; b.textContent = '—'; continue; }
-      a.textContent = `${t.sold}/${t.calls} · ${lgPct(t.sale_rate)}`;
-      a.setAttribute('data-source', 'version_totals'); a.setAttribute('data-field', 'sold'); a.setAttribute('data-where', `group=${group}&version=${encodeURIComponent(v)}`);
-      b.textContent = lgEur(t.eur_per_call);
-      b.setAttribute('data-source', 'version_totals'); b.setAttribute('data-field', 'eur_per_call'); b.setAttribute('data-where', `group=${group}&version=${encodeURIComponent(v)}`);
+  });
+  dash.draw('foot-public', (tf) => {
+    const q = dash.data('version_totals'), rows = bv(); tf.replaceChildren();
+    if (q.status !== 'ok' || !q.data || !rows) return;
+    const tr = tf.insertRow(); tr.insertCell().textContent = 'All 20';
+    for (const v of shown(rows)) {
+      const t = q.data.find((r) => r.group === 'public' && r.version === v), td = tr.insertCell(); td.className = 'num';
+      td.textContent = t ? cellText(t.sold, t.calls, t.eur_per_call) : '—';
     }
-  };
-  for (const g of ['public', 'training']) {
-    dash.draw('head-' + g, head(g));
-    dash.draw('rows-' + g, rowsFor(g));
-    dash.draw('foot-' + g, footFor(g));
-  }
+  });
 </script>
 <script>
   // ── Tabs: only toggles hidden / aria-selected (no drawing) ──
@@ -374,20 +327,8 @@
     }));
   });
 
-  dash.draw('platform-rows', (tb) => {
-    const q = dash.data('platform');
-    tb.replaceChildren();
-    const msg = (t, cls) => { const td = tb.insertRow().insertCell(); td.colSpan = 6; td.className = cls; td.textContent = t; };
-    if (q.status === 'error') { msg('Could not load the HappyRobot test calls.', 'lg-error'); return; }
-    if (q.status !== 'ok') return;
-    if (!q.data.length) { msg('No test calls on HappyRobot in the last 30 minutes.', 'lg-empty'); return; }
-    for (const r of q.data) {
-      const tr = tb.insertRow();
-      ['branch', 'version', 'running', 'finished', 'first', 'last'].forEach((f, i) => { const td = tr.insertCell(); td.textContent = r[f] ?? ''; if (i > 1) td.className = 'num'; });
-    }
-  });
-
   const liveLast = () => { const q = dash.data('live'); if (q.status !== 'ok' || !q.data.length) return null; const run = q.data[q.data.length - 1].run; return q.data.map((r, i) => ({ ...r, i })).filter((r) => r.run === run); };
+  dash.draw('run-start', (e) => { const rows = liveLast(); e.textContent = rows && rows.length ? rows[0].run : '—'; });
   dash.draw('live-run', (e) => { const rows = liveLast(); const r = rows && rows[rows.length - 1]; e.textContent = r ? r.run : '—';
     if (r) { e.setAttribute('data-source', 'live'); e.setAttribute('data-field', 'run'); e.setAttribute('data-row', String(r.i)); } });
   dash.draw('live-rows', (tb) => {

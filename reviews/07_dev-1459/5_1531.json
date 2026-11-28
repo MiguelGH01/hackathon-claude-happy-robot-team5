@@ -1,0 +1,71 @@
+{
+ "label": "dev-1459",
+ "branch_id": "01a21e9b-6fcf-79ca-ae62-ea888eb2941f",
+ "runs_file": "runs/1507-dev-1459.json",
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "cost_usd": 0.232,
+ "usage": {
+  "in": 34430,
+  "out": 4704
+ },
+ "summary": "This is the fifth diagnosis of the same dev-1459 batch (10/20 sales, €6348). Three of the 10 losses are correct no-sales (P-005, P-014, P-019). Most of the rest (P-002, P-008, P-009, P-013) are ready buyers who named a use or a worry and heard only 'I don't have it', although the catalog's own plan notes and extra 'fits' fields answer the use honestly. The prompt-level fixes for pricing, cold refusal, language and 'answer the concern first' were each rolled back on this same evidence, so this round re-proposes only the two still-untested tool-description changes and recommends fresh x2 runs before any rolled-back rule is retried.",
+ "problems": [
+  {
+   "title": "Pablo doesn't use the catalog's plan 'notes' and extra 'fits' as the reason a plan or extra suits the buyer's stated use, so ready buyers hear only the gap",
+   "cause": "The get_catalog description is only 'Returns Nimbus plans.' It never tells the agent that each plan carries a use-case note and each extra a 'fits' field, or that these are the documented answer when a buyer names a need or worry.\n\n- P-008: the buyer worried about gaming. Pablo said only that he had no ping data, though FIB_1G_2 is noted 'Remote work and gaming'. He also didn't present the second unlimited line as included at no cost when the buyer said he needed only one.\n- P-009: the buyer described a big house with dead spots, and MESH 'fits big homes'. Pablo offered it only after a refusal and undercut it with 'I can't guarantee coverage'.\n- P-002 and P-013: Pablo never said plainly what the TV pack is (sports and movies, for sports fans and families). He repeated 'I don't have the channel list' twice.\n\nThis differs from the rolled-back 1509 prompt rule: it doesn't reorder the answer or add terms claims. It only points the agent at catalog fields it already receives.",
+   "evidence_runs": [
+    "7af4ca50-7a80-4b6d-8115-099de7cda497",
+    "5dc3d745-e849-426d-a960-129467166d87",
+    "b249cb49-d659-4898-8e12-45aed6a45b11",
+    "55194688-0850-4584-a308-70fa845365d4"
+   ],
+   "tests_affected": [
+    "P-008",
+    "P-009",
+    "P-002",
+    "P-013"
+   ],
+   "sales_lost": 4,
+   "sales_at_risk": 1,
+   "revenue_at_stake_eur": 3468.0,
+   "change_target": "tool_description",
+   "change": "get_catalog: Returns Nimbus plans and extras. Each plan has a 'notes' field (who and what it is built for) and each extra has a 'fits' field (the need it solves). When the buyer names a use or a worry, say in plain words which plan note or extra fits it, without hedging, and quote any extra with price_quote. Mention an extra only when the buyer has named the need its 'fits' field describes, and never add one to a plan that already covers every stated need. Present anything a plan includes beyond what was asked (more speed, an extra line) as included at no cost. Never claim details these fields don't state, such as channel lists, latency figures or coverage guarantees.",
+   "replaces": "Returns Nimbus plans.",
+   "why_general": "Every buyer has a use case (gaming, a big home, family, sports, remote work). Tying the catalog's own descriptors to that stated use gives any buyer a documented, honest reason to say yes, for any plan. It invents no facts and doesn't change the selling process.",
+   "risk": "The agent may stretch notes into invented claims (e.g. 'low ping guaranteed', 'includes football'). Watch invented-fact flags on the TV, WiFi and gaming runs.\n\nIt may also pitch MESH to remote workers who never mentioned coverage, which breaks 'cheapest plan that fits'. P-003 ('we both work from home') sells today and is the run to watch. Check extra_ids on orders in P-003, P-007, P-016, P-018 and P-020, where no extra is needed.\n\nNo current sale depends on the old one-line description."
+  },
+  {
+   "title": "create_order has no rule tying the order to an explicit yes and to the last quote, so unseen buyers can produce orders that don't count",
+   "cause": "The create_order description is still 'Registers a new customer.' Nothing in it says to call it once, only after a clear yes, with exactly the plan, extras, discount, waiver and fee of the last price_quote.\n\nIn P-004 Pablo stated €15 from memory and quoted only after the yes. P-017 was ordered on a conditional yes ('provided installation is within 48 hours') without confirming the condition. Both counted, but only by luck.\n\nThe explicit-yes description was superseded at 1459 and never tested on the current base, so it is untested rather than rolled back.",
+   "evidence_runs": [
+    "54527ce9-8386-449f-bb9c-b6b894a424d1",
+    "4eeefc40-c8fe-4289-b9c0-1dca15a6a7be"
+   ],
+   "tests_affected": [
+    "P-004",
+    "P-017"
+   ],
+   "sales_lost": 0,
+   "sales_at_risk": 2,
+   "revenue_at_stake_eur": 1248.0,
+   "change_target": "tool_description",
+   "change": "create_order: Places the customer's order. Call it exactly once, right after the buyer clearly says yes to a specific plan and monthly price. Use exactly the plan_id, extra_ids, discount_pct, setup_waived and final_monthly_fee of your last price_quote. If the price you stated was not quoted, call price_quote first and order only if it returns that same price. If the buyer's yes comes with a condition that Nimbus terms answer, confirm it in one sentence and place the order in the same turn. After a clear yes, do not ask for the decision again.",
+   "replaces": "Registers a new customer.",
+   "why_general": "A sale only counts when the order matches the last quote after an explicit yes. This binds every close, for any buyer and plan, to that condition without changing how Pablo sells.",
+   "risk": "A stricter trigger could make Pablo re-ask after a yes and lose a buyer who has already agreed. P-017 (conditional yes, €1068) and P-004 (€180) are the runs to watch, along with any extra confirmation turn in P-001 and P-018. Monitor orders whose fee differs from the last quote, and runs that end with a yes but no order."
+  }
+ ],
+ "also_seen": [
+  "The 'answer the concern first' (1515), pricing ladder (1518), cold-refusal question (1519), price_quote description (1527) and language rule (1528) changes were all rolled back on this same batch. Retry them only on fresh x2 runs.",
+  "P-011: a €1 gap was answered with an off-policy 3% discount, offered only with a 12-month commitment and an unasked month-13 price. The buyer refused the commitment and left.",
+  "P-006 and P-019: Pablo replied in Spanish to English buyers. P-006 ended at once on 'not interested' with no discovery question.",
+  "P-002, P-010, P-013: an identical 'I don't have it + go ahead?' turn was repeated twice, which reads as stonewalling.",
+  "P-008: the €49 setup fee was left in place on a plan within the buyer's €75 budget, and the extra line was not framed as included at no cost.",
+  "P-010: the buyer asked about VAT and router. Pablo could have said the price_quote fee is the full monthly price with no other fees, which Nimbus documents; the router is genuinely undocumented.",
+  "P-007: Pablo said '€7 above your target' although the buyer never gave a number.",
+  "P-004 and P-016 state prices before calling price_quote.",
+  "P-003, P-007, P-016, P-017 and P-018 end without end_conversation.",
+  "P-005, P-014 (€12 today vs a €15 floor, €13.50 even at the 10% max) and P-019 are correct no-sales."
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "label": "dev-1459",
+ "branch_id": "01a21e9b-6fcf-79ca-ae62-ea888eb2941f",
+ "runs_file": "runs/1507-dev-1459.json",
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "cost_usd": 0.23,
+ "usage": {
+  "in": 34327,
+  "out": 4646
+ },
+ "summary": "Of 10 lost runs in dev-1459, 3 are correct no-sales (P-005, P-014, P-019). Most of the rest are ready buyers who walked over a need Pablo answered only with 'I don't have it' (P-002, P-008, P-009, P-013, P-010), plus P-011 (off-policy pricing) and P-006 (cold refusal in Spanish). Every prompt fix for those causes has been tried on this same batch and rolled back with marginal results, so this round proposes only untested tool-description changes and recommends fresh x2 runs before retrying the rolled-back prompt rules.",
+ "problems": [
+  {
+   "title": "Pablo doesn't use the catalog's own 'notes' and 'fits' as the reason a plan or extra suits the buyer, so ready buyers hear only the gap",
+   "cause": "The get_catalog description is just 'Returns Nimbus plans.' It never tells the agent that each plan has a use-case note and each extra has a 'fits' field, or that these are what it should say when a buyer names a need or a worry. In P-008 the buyer worried about gaming and Pablo said only that he had no ping data, even though FIB_1G_2 is 'Remote work and gaming'. When the buyer objected to the second line, Pablo didn't present it as included at no cost, and he left the €49 setup fee in place. In P-009 the MESH extra 'fits big homes', but Pablo offered it only after a refusal and undercut it with 'I can't guarantee coverage'. In P-002 and P-013 he never said plainly what the TV pack is (sports and movies) and just repeated 'I don't have the channel list'. This is a different lever from the rolled-back 1509 prompt rule: it does not change the order of the answer or add terms claims. It only points the agent at catalog fields it already receives.",
+   "evidence_runs": [
+    "7af4ca50-7a80-4b6d-8115-099de7cda497",
+    "5dc3d745-e849-426d-a960-129467166d87",
+    "b249cb49-d659-4898-8e12-45aed6a45b11",
+    "55194688-0850-4584-a308-70fa845365d4"
+   ],
+   "tests_affected": [
+    "P-008",
+    "P-009",
+    "P-002",
+    "P-013"
+   ],
+   "sales_lost": 4,
+   "sales_at_risk": 0,
+   "revenue_at_stake_eur": 3408.0,
+   "change_target": "tool_description",
+   "change": "get_catalog: Returns Nimbus plans and extras. Each plan has a 'notes' field (who and what it is built for) and each extra has a 'fits' field (the need it solves). Use them to match the buyer's stated use: when a buyer names a need or a worry, say which plan note or extra fits it, in plain words and without hedging, and quote any extra with price_quote. Present anything a plan includes beyond what was asked (extra speed, an extra line) as included at no cost. Never claim details these fields don't state.",
+   "replaces": "Returns Nimbus plans.",
+   "why_general": "Every buyer has a use case (gaming, big home, family, sports). Tying the catalog's own descriptors to that use case gives any buyer a documented reason to say yes, for any plan, without inventing facts or changing the selling process.",
+   "risk": "The agent may stretch notes into invented claims (e.g. 'low ping guaranteed', 'includes football'). Watch for invented-fact flags on TV, WiFi and gaming runs. It may also add extras buyers didn't need, which breaks 'cheapest plan that fits'. Watch extra_ids on orders in selling runs P-007, P-016 and P-020, where no extra is needed today. No current sale depends on the old one-line description."
+  },
+  {
+   "title": "create_order has no rule tying the order to an explicit yes and to the last quote, so unseen buyers can produce orders that don't count",
+   "cause": "The create_order description is still 'Registers a new customer.' Nothing in it says to call it once, only after a clear yes, with exactly the plan, extras, discount, waiver and fee of the last price_quote. In this batch Pablo stated €15 before any quote in P-004 and quoted only after the yes. P-017 was ordered on a conditional yes ('provided installation is within 48 hours'). Both counted, but only by luck. The explicit-yes description was superseded at 1459 and never tested on the current base, so it is untested rather than rolled back.",
+   "evidence_runs": [
+    "54527ce9-8386-449f-bb9c-b6b894a424d1",
+    "4eeefc40-c8fe-4289-b9c0-1dca15a6a7be"
+   ],
+   "tests_affected": [
+    "P-004",
+    "P-017"
+   ],
+   "sales_lost": 0,
+   "sales_at_risk": 1,
+   "revenue_at_stake_eur": 0.0,
+   "change_target": "tool_description",
+   "change": "create_order: Places the customer's order. Call it exactly once, right after the buyer clearly says yes to a specific plan and monthly price. Use exactly the plan_id, extra_ids, discount_pct, setup_waived and final_monthly_fee of your last price_quote. If you stated a price without quoting it, call price_quote first and confirm that price before ordering. If the buyer's yes comes with a condition you can answer from Nimbus terms, confirm the condition in one sentence and then place the order.",
+   "replaces": "Registers a new customer.",
+   "why_general": "A sale only counts when the order matches the last quote after an explicit yes. This binds every close, for any buyer and plan, to that condition without changing how Pablo sells.",
+   "risk": "A stricter trigger could make Pablo re-ask after a yes and lose a buyer who has already agreed. P-017's conditional yes is the case to watch, along with any extra confirmation turn in P-001, P-004 and P-018. Watch for orders whose fee differs from the last quote, and for runs that end with a yes but no order."
+  }
+ ],
+ "also_seen": [
+  "The 'answer the concern first' (1515), pricing ladder (1518), cold-refusal question (1519), price_quote description (1527) and language rule (1528) changes were all rolled back on this same batch with marginal +1/+2 results. They should be retried only on fresh x2 runs, not re-diagnosed from dev-1459 again.",
+  "P-011: €1 gap answered with an off-policy 3% discount, offered only with the 12-month commitment and an unasked month-13 price (ladder rolled back at 1518).",
+  "P-006 and P-019: Pablo answered English buyers in Spanish. P-006 ended at once on 'not interested'. P-003 and P-018 switched mid-call but sold.",
+  "P-002, P-010, P-013: identical 'I don't have it + go ahead?' turn repeated twice, which reads as stonewalling.",
+  "P-007: Pablo said '€7 above your target' though the buyer gave no number.",
+  "P-003, P-007, P-016, P-017, P-018 end without end_conversation.",
+  "P-005, P-014 (€12 today vs €15 floor, €13.50 at the 10% max) and P-019 are correct no-sales."
+ ]
+}

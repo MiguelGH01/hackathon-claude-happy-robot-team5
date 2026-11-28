@@ -13,6 +13,46 @@ change:   exactly what changed (prompt section, tool description, initial messag
 result:   public set before -> after, over N runs · holdout before -> after · regressions, if any
 ```
 
+## v11 · 15:28 · rolled back (branch left, nothing deployed)
+made by:  coach (diagnose: Opus 5.5 · change: Sonnet 5.5 · compare/gate: code · judge: Opus 5.5, veto only)
+evidence: Pablo switches to Spanish with buyers who speak English — runs d953275b, 3b9fa2da, f121386b, 928a715e · `reviews/07_dev-1459/3_1523.json`
+change:   Added a language rule to the prompt: reply in the buyer's language and switch only if the buyer switches first. · branch `coach-152347-pablo-switches-to-spanish-with` · diff in `reviews/07_dev-1459/3_1523_change-p2.md`
+result:   public 10/20 → 12/20 sales, €6348.0 → €7032.0 · holdout not measured · regressions: P-020
+gate:     PASS public sales +2 (need ≥ +2) · PASS public revenue €+684.0 (need ≥ €+0.0) · PASS regressions ['P-020'] (max 1) · FAIL new discount penalties ['P-011'] · PASS holdout off for this run (run.py --no-holdout): public tests only
+judge:    no veto
+
+## v10 · 15:27 · rolled back (branch left, nothing deployed)
+made by:  coach (diagnose: Opus 5.5 · change: Sonnet 5.5 · compare/gate: code · judge: Opus 5.5, veto only)
+evidence: Prices are stated before price_quote, and the discount parameter accepts off-policy values (3%) — runs 54527ce9, 588bb297, 052f1ac1 · `reviews/07_dev-1459/3_1523.json`
+change:   Rewrote the price_quote tool description: quote before stating any price, order must match the last quote, discount_pct only 0, 5 or 10. · branch `coach-152347-prices-are-stated-before-price` · diff in `reviews/07_dev-1459/3_1523_change.md`
+result:   public 10/20 → 11/20 sales, €6348.0 → €6097.0 · holdout not measured · regressions: P-003
+gate:     FAIL public sales +1 (need ≥ +2) · FAIL public revenue €-251.0 (need ≥ €+0.0) · PASS regressions ['P-003'] (max 1) · PASS new discount penalties none · PASS holdout off for this run (run.py --no-holdout): public tests only
+judge:    no veto
+
+## v9 · 15:19 · rolled back (branch left, nothing deployed)
+made by:  coach (diagnose: Opus 5.5 · change: Sonnet 5.5 · compare/gate: code · judge: Opus 5.5, veto only)
+evidence: On a first 'not interested' Pablo ends the call at once, without the one discovery question Nimbus allows — runs d953275b · `reviews/07_dev-1459/2_1516.json`
+change:   Added a rule to the prompt: on a first 'not interested' or 'happy with my provider', ask one short question about current price or speed before ending the call. · branch `coach-151623-on-a-first-not-interested-pabl` · diff in `reviews/07_dev-1459/2_1516_change-p2.md`
+result:   public 10/20 → 11/20 sales, €6348.0 → €6685.2 · holdout not measured · regressions: P-015, P-016, P-020
+gate:     FAIL public sales +1 (need ≥ +2) · PASS public revenue €+337.2 (need ≥ €+0.0) · FAIL regressions ['P-015', 'P-016', 'P-020'] (max 1) · FAIL new discount penalties ['P-011'] · PASS holdout off for this run (run.py --no-holdout): public tests only
+judge:    no veto
+
+## v8 · 15:18 · rolled back (branch left, nothing deployed)
+made by:  coach (diagnose: Opus 5.5 · change: Sonnet 5.5 · compare/gate: code · judge: Opus 5.5, veto only)
+evidence: Discounts are improvised (3% step, volunteered month-13 price) and offered only with the commitment, with no choice to stay at list price — runs 052f1ac1 · `reviews/07_dev-1459/2_1516.json`
+change:   Replaced the 'do whatever it takes' discount rule in Phase 2 with a fixed pricing ladder: list price first, then cheaper plan or setup waiver, then 5%/10% steps only, offered as a choice with the no-commitment list price. · branch `coach-151623-discounts-are-improvised-3-ste` · diff in `reviews/07_dev-1459/2_1516_change.md`
+result:   public 10/20 → 11/20 sales, €6348.0 → €6577.0 · holdout not measured · regressions: P-001
+gate:     FAIL public sales +1 (need ≥ +2) · PASS public revenue €+229.0 (need ≥ €+0.0) · PASS regressions ['P-001'] (max 1) · PASS new discount penalties none · PASS holdout off for this run (run.py --no-holdout): public tests only
+judge:    no veto
+
+## v7 · 15:15 · rolled back (branch left, nothing deployed)
+made by:  coach (diagnose: Opus 5.5 · change: Sonnet 5.5 · compare/gate: code · judge: Opus 5.5, veto only)
+evidence: On a detail Pablo doesn't have, he leads with 'I don't have it' instead of answering the concern with what Nimbus does offer, so ready buyers walk — runs b249cb49, 7af4ca50, 5dc3d745, 5aa473c9, 55194688 · `reviews/07_dev-1459/1_1509.json`
+change:   Unknown-detail rule now answers the buyer's concern first with catalog facts, fitting extras and terms, and only then states any missing detail in one sentence. · branch `coach-150907-on-a-detail-pablo-doesn-t-have` · diff in `reviews/07_dev-1459/1_1509_change.md`
+result:   public 10/20 → 11/20 sales, €6348.0 → €6132.0 · holdout not measured · regressions: P-017
+gate:     FAIL public sales +1 (need ≥ +2) · FAIL public revenue €-216.0 (need ≥ €+0.0) · PASS regressions ['P-017'] (max 1) · FAIL new discount penalties ['P-014'] · PASS holdout off for this run (run.py --no-holdout): public tests only
+judge:    no veto
+
 ## v6 · 14:59 · deployed
 made by:  coach (diagnose: Opus 5.5 · change: Sonnet 5.5 · compare/gate: code · judge: Opus 5.5, veto only)
 evidence: Ready buyers ask about commitment, price after a promotion, cancellation or other fees; Pablo has no answer and sends them away — runs fdc2cb1f, b57a7887, 578b9c5c, d0a4b8dd, b3522de3, d377b188 (+3 more) · `reviews/06_dev-1431r1/1_1446.json`

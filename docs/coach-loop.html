@@ -154,6 +154,9 @@ const STEPS = {
   decide32: {title: "Decide", model: "code + Opus veto", ai: true, changed: true, what: "Ship it or throw it away.",
     how: "Public: +2 sales or more, revenue not down, at most one confirmed regression. Holdout on by default: blocks only a stable buyer lost, a value drop beyond 2 x the noise band, or a new trap (discount above max, two orders, an order for a non-buyer). Opus can only veto.",
     foot: ["judge · high", "~$0.03"]},
+  arch35: {title: "Architecture", model: "Sonnet 5.5 · medium (rewrites)", ai: true, changed: true, what: "Five whole-prompt rewrites at once: proposed together, tested together through the shared 20-slot pool, the best one decided first.",
+    how: "Same guard, pre-check, rule checks and gate as a one-rule change; a rewrite whose proposal or batch fails is recorded and skipped. Only the best one that passes can ship, then the cycles go on.",
+    retry: "runs once before the cycles (run.py --arch)", foot: ["5 rewrites, in parallel", "~$0.10/rewrite + test runs"]},
   arch31: {title: "Architecture", model: "Sonnet 5.5 · medium (rewrites) / code (workflow)", ai: true, changed: true, what: "All archetypes at once: proposed together, tested together through the shared 8-slot pool, then decided one by one.",
     how: "Same guard, pre-check, rule checks and gate as before; an archetype whose proposal or batch fails is recorded and skipped, the others go on. Only the best one that passes can ship.",
     retry: "runs once before the cycles (run.py --arch)", foot: ["12 archetypes, in parallel", "~$0.10/rewrite, $0 workflow + test runs"]},
@@ -178,7 +181,14 @@ const STEPS = {
 };
 
 const VERSIONS = [
-  {id: "v3.4", time: "15:10", title: "No lone re-runs, no re-measure after a deploy", status: "running now",
+  {id: "v3.5", time: "15:33", title: "Big rewrites first, the best one ships", status: "running now",
+    steps: ["measure33", "arch35", "diagnose2", "change", "precheck", "branch33", "decide34", "log"],
+    cost: "~$0.10 per rewrite + ~$0.45–0.65 per cycle", minutes: "rewrites tested together (~6–8 min), then ~3–5 min per cycle until 15:55",
+    changed: ["The run starts with the architecture search on five whole-prompt rewrites (phases, checklist, compact, tools-carry-process, opener), all tested at once on the 20 public buyers; only the best one that passes the gate ships.",
+      "Then the one-problem cycles go on, three candidates in flight (<code>--depth 3</code>) instead of two.",
+      "A change the coach can't apply (e.g. a tool whose parameters it can't read) now skips that problem instead of stopping the run."],
+    why: "Seven one-rule changes in a row (c7–c11) each moved +1 sale out of 20, below the +2 gate. The 15:22 run then died on c11, which tried to edit get_catalog's description and was rightly refused by the tool guard."},
+  {id: "v3.4", time: "15:10", title: "No lone re-runs, no re-measure after a deploy",
     steps: ["measure33", "diagnose2", "change", "precheck", "branch33", "decide34", "log"],
     cost: "~$0.45–0.65", minutes: "~10 min per candidate, nothing added after a deploy",
     changed: ["Step <b>Confirm</b> is off (<code>--confirm</code> brings it back): a buyer who stopped buying counts from the branch's own batch.",

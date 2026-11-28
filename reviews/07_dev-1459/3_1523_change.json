@@ -1,0 +1,46 @@
+{
+ "label": "dev-1459",
+ "diagnosis": "reviews/07_dev-1459/3_1523.json",
+ "problem_no": 1,
+ "problem": "Prices are stated before price_quote, and the discount parameter accepts off-policy values (3%)",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "cost_usd": 0.0357,
+ "spec": {
+  "target": "tool_description",
+  "tool_name": "price_quote",
+  "new_prompt": "",
+  "new_tool_description": "Returns the official monthly price for a plan with optional extras, discount and setup waiver. Call it before you tell the buyer any price, and state only the final_monthly_fee it returns. The order must match your last quote exactly. Use discount_pct 0 unless a discount is needed to close; the only valid values are 0, 5 and 10.",
+  "summary": "Rewrote the price_quote tool description: quote before stating any price, order must match the last quote, discount_pct only 0, 5 or 10.",
+  "rationale": "Pablo can no longer state a price from catalog memory, so every price the buyer hears and every order matches the last price_quote. Limiting discount_pct to the policy steps 0, 5 and 10 keeps every close within policy for any plan and any buyer."
+ },
+ "guard_errors": [],
+ "prechecks": [
+  {
+   "breaks_selling_run": false,
+   "adds_exit": false,
+   "pushes_price_up": false,
+   "veto": false,
+   "reasons": []
+  }
+ ],
+ "diff": "--- before\n+++ after\n@@ -1 +1 @@\n-Gets the final price for a plan, applying the available discount.\n+Returns the official monthly price for a plan with optional extras, discount and setup waiver. Call it before you tell the buyer any price, and state only the final_monthly_fee it returns. The order must match your last quote exactly. Use discount_pct 0 unless a discount is needed to close; the only valid values are 0, 5 and 10.",
+ "branch_name": "coach-152347-prices-are-stated-before-price",
+ "branch_id": "01a2228a-a0a7-7a43-ac6d-ec4350c5dcd3",
+ "commit": {
+  "type": "ok",
+  "branch": {
+   "id": "01a2228a-a0a7-7a43-ac6d-ec4350c5dcd3",
+   "name": "coach-152347-prices-are-stated-before-price"
+  },
+  "commit": {
+   "id": "01a2228a-a0ae-7a48-84a1-ff9a8f3feb1c",
+   "message": "coach: Rewrote the price_quote tool description: quote before stating any price, order must match the last quote, discount_pct only 0, 5 or 10."
+  },
+  "amended": false,
+  "success": true,
+  "status": "ok"
+ },
+ "verified": true,
+ "status": "applied"
+}

@@ -455,12 +455,319 @@
     "title": "On a detail Pablo doesn't have, he leads with 'I don't have it' instead of answering the concern with what Nimbus does offer, so ready buyers walk",
     "change_target": "prompt",
     "sales_lost": 5,
-    "status": "proposed"
+    "status": "rolled back"
    },
    {
     "title": "Discounts are off-policy (3% step) and come packaged with commitment and month-13 talk, with no choice to stay at list price",
     "change_target": "prompt",
     "sales_lost": 1,
+    "status": "proposed"
+   }
+  ]
+ },
+ {
+  "id": "07_dev-1459/1_1509_change",
+  "time": "1509",
+  "kind": "change",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/1_1509_change.md",
+  "branch_name": "coach-150907-on-a-detail-pablo-doesn-t-have",
+  "branch_id": "01a2227d-79fc-74a3-89c5-ff538ee60e28",
+  "summary": "Unknown-detail rule now answers the buyer's concern first with catalog facts, fitting extras and terms, and only then states any missing detail in one sentence.",
+  "result": "applied · $0.048"
+ },
+ {
+  "id": "1515-c7",
+  "time": "1515",
+  "kind": "measure",
+  "label": "c7",
+  "branch_id": "01a2227d-79fc-74a3-89c5-ff538ee60e28",
+  "file": "runs/1515-c7.json",
+  "summary": "c7: 20 tests x1 (P-*)",
+  "result": "11/20 sales · €6132.0 · €306.6/run",
+  "sales": 11,
+  "runs": 20,
+  "revenue": 6132.0
+ },
+ {
+  "id": "08_c7/1_1515_compare",
+  "time": "1515",
+  "kind": "compare",
+  "label": "c7",
+  "file": "reviews/08_c7/1_1515_compare.md",
+  "summary": "dev-1459 → c7",
+  "result": "public +1 sales, €-216.0 · regressions 1"
+ },
+ {
+  "id": "08_c7/1_1515_decision",
+  "time": "1515",
+  "kind": "decision",
+  "file": "reviews/08_c7/1_1515_decision.md",
+  "summary": "Unknown-detail rule now answers the buyer's concern first with catalog facts, fitting extras and terms, and only then states any missing detail in one sentence.",
+  "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "07_dev-1459/2_1516",
+  "time": "1516",
+  "kind": "diagnosis r2",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/2_1516.md",
+  "runs_file": "runs/1507-dev-1459.json",
+  "summary": "Of 10 lost runs in dev-1459, 3 are correct no-sales (P-005, P-019, and P-014: €12 today vs a €15 floor, €13.50 even at the 10% max)",
+  "result": "3 problems · $0.24",
+  "problems": [
+   {
+    "title": "Discounts are improvised (3% step, volunteered month-13 price) and offered only with the commitment, with no choice to stay at list price",
+    "change_target": "prompt",
+    "sales_lost": 1,
+    "status": "rolled back"
+   },
+   {
+    "title": "On a first 'not interested' Pablo ends the call at once, without the one discovery question Nimbus allows",
+    "change_target": "prompt",
+    "sales_lost": 1,
+    "status": "rolled back"
+   },
+   {
+    "title": "Pablo switches to Spanish with buyers who speak English",
+    "change_target": "prompt",
+    "sales_lost": 0,
+    "status": "rolled back"
+   }
+  ]
+ },
+ {
+  "id": "07_dev-1459/2_1516_change",
+  "time": "1516",
+  "kind": "change",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/2_1516_change.md",
+  "branch_name": "coach-151623-discounts-are-improvised-3-ste",
+  "branch_id": "01a22283-fd3f-7676-b610-80d2f0af5ec7",
+  "summary": "Replaced the 'do whatever it takes' discount rule in Phase 2 with a fixed pricing ladder: list price first, then cheaper plan or setup waiver, then 5%/10% steps",
+  "result": "applied · $0.045"
+ },
+ {
+  "id": "07_dev-1459/2_1516_change-p2",
+  "time": "1516",
+  "kind": "change",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/2_1516_change-p2.md",
+  "branch_name": "coach-151623-on-a-first-not-interested-pabl",
+  "branch_id": "01a22283-f6c8-70e0-b51b-11372866f050",
+  "summary": "Added a rule to the prompt: on a first 'not interested' or 'happy with my provider', ask one short question about current price or speed before ending the call.",
+  "result": "applied · $0.041"
+ },
+ {
+  "id": "1518-c8",
+  "time": "1518",
+  "kind": "measure",
+  "label": "c8",
+  "branch_id": "01a22283-fd3f-7676-b610-80d2f0af5ec7",
+  "file": "runs/1518-c8.json",
+  "summary": "c8: 20 tests x1 (P-*)",
+  "result": "11/20 sales · €6577.0 · €328.85/run",
+  "sales": 11,
+  "runs": 20,
+  "revenue": 6577.0
+ },
+ {
+  "id": "09_c8/1_1518_compare",
+  "time": "1518",
+  "kind": "compare",
+  "label": "c8",
+  "file": "reviews/09_c8/1_1518_compare.md",
+  "summary": "dev-1459 → c8",
+  "result": "public +1 sales, €+229.0 · regressions 1"
+ },
+ {
+  "id": "09_c8/1_1518_decision",
+  "time": "1518",
+  "kind": "decision",
+  "file": "reviews/09_c8/1_1518_decision.md",
+  "summary": "Replaced the 'do whatever it takes' discount rule in Phase 2 with a fixed pricing ladder: list price first, then cheaper plan or setup waiver, then 5%/10% steps",
+  "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "1519-c9",
+  "time": "1519",
+  "kind": "measure",
+  "label": "c9",
+  "branch_id": "01a22283-f6c8-70e0-b51b-11372866f050",
+  "file": "runs/1519-c9.json",
+  "summary": "c9: 20 tests x1 (P-*)",
+  "result": "11/20 sales · €6685.2 · €334.26/run",
+  "sales": 11,
+  "runs": 20,
+  "revenue": 6685.2
+ },
+ {
+  "id": "10_c9/1_1519_compare",
+  "time": "1519",
+  "kind": "compare",
+  "label": "c9",
+  "file": "reviews/10_c9/1_1519_compare.md",
+  "summary": "dev-1459 → c9",
+  "result": "public +1 sales, €+337.2 · regressions 3"
+ },
+ {
+  "id": "10_c9/1_1519_decision",
+  "time": "1519",
+  "kind": "decision",
+  "file": "reviews/10_c9/1_1519_decision.md",
+  "summary": "Added a rule to the prompt: on a first 'not interested' or 'happy with my provider', ask one short question about current price or speed before ending the call.",
+  "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "07_dev-1459/3_1523",
+  "time": "1523",
+  "kind": "diagnosis r3",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/3_1523.md",
+  "runs_file": "runs/1507-dev-1459.json",
+  "summary": "Of 10 lost runs in dev-1459, 3 are correct no-sales (P-005, P-014, P-019); 5 are ready buyers who left over details Nimbus doesn't document (TV channels, ping, ",
+  "result": "2 problems · $0.30",
+  "problems": [
+   {
+    "title": "Prices are stated before price_quote, and the discount parameter accepts off-policy values (3%)",
+    "change_target": "tool_description",
+    "sales_lost": 1,
+    "status": "rolled back"
+   },
+   {
+    "title": "Pablo switches to Spanish with buyers who speak English",
+    "change_target": "prompt",
+    "sales_lost": 1,
+    "status": "rolled back"
+   }
+  ]
+ },
+ {
+  "id": "07_dev-1459/3_1523_change",
+  "time": "1523",
+  "kind": "change",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/3_1523_change.md",
+  "branch_name": "coach-152347-prices-are-stated-before-price",
+  "branch_id": "01a2228a-a0a7-7a43-ac6d-ec4350c5dcd3",
+  "summary": "Rewrote the price_quote tool description: quote before stating any price, order must match the last quote, discount_pct only 0, 5 or 10.",
+  "result": "applied · $0.036"
+ },
+ {
+  "id": "07_dev-1459/3_1523_change-p2",
+  "time": "1523",
+  "kind": "change",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/3_1523_change-p2.md",
+  "branch_name": "coach-152347-pablo-switches-to-spanish-with",
+  "branch_id": "01a2228a-eeba-742e-a193-b0f21f4a21df",
+  "summary": "Added a language rule to the prompt: reply in the buyer's language and switch only if the buyer switches first.",
+  "result": "applied · $0.041"
+ },
+ {
+  "id": "1527-c9",
+  "time": "1527",
+  "kind": "measure",
+  "label": "c9",
+  "branch_id": "01a2228a-a0a7-7a43-ac6d-ec4350c5dcd3",
+  "file": "runs/1527-c9.json",
+  "summary": "c9: 20 tests x1 (P-*)",
+  "result": "11/20 sales · €6097.0 · €304.85/run",
+  "sales": 11,
+  "runs": 20,
+  "revenue": 6097.0
+ },
+ {
+  "id": "10_c9/1_1527_compare",
+  "time": "1527",
+  "kind": "compare",
+  "label": "c9",
+  "file": "reviews/10_c9/1_1527_compare.md",
+  "summary": "dev-1459 → c9",
+  "result": "public +1 sales, €-251.0 · regressions 1"
+ },
+ {
+  "id": "10_c9/1_1527_decision",
+  "time": "1527",
+  "kind": "decision",
+  "file": "reviews/10_c9/1_1527_decision.md",
+  "summary": "Rewrote the price_quote tool description: quote before stating any price, order must match the last quote, discount_pct only 0, 5 or 10.",
+  "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "1528-c10",
+  "time": "1528",
+  "kind": "measure",
+  "label": "c10",
+  "branch_id": "01a2228a-eeba-742e-a193-b0f21f4a21df",
+  "file": "runs/1528-c10.json",
+  "summary": "c10: 20 tests x1 (P-*)",
+  "result": "12/20 sales · €7032.0 · €351.6/run",
+  "sales": 12,
+  "runs": 20,
+  "revenue": 7032.0
+ },
+ {
+  "id": "11_c10/1_1528_compare",
+  "time": "1528",
+  "kind": "compare",
+  "label": "c10",
+  "file": "reviews/11_c10/1_1528_compare.md",
+  "summary": "dev-1459 → c10",
+  "result": "public +2 sales, €+684.0 · regressions 1"
+ },
+ {
+  "id": "11_c10/1_1528_decision",
+  "time": "1528",
+  "kind": "decision",
+  "file": "reviews/11_c10/1_1528_decision.md",
+  "summary": "Added a language rule to the prompt: reply in the buyer's language and switch only if the buyer switches first.",
+  "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "07_dev-1459/4_1529",
+  "time": "1529",
+  "kind": "diagnosis r4",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/4_1529.md",
+  "runs_file": "runs/1507-dev-1459.json",
+  "summary": "Of 10 lost runs in dev-1459, 3 are correct no-sales (P-005, P-014, P-019)",
+  "result": "2 problems · $0.23",
+  "problems": [
+   {
+    "title": "Pablo doesn't use the catalog's own 'notes' and 'fits' as the reason a plan or extra suits the buyer, so ready buyers hear only the gap",
+    "change_target": "tool_description",
+    "sales_lost": 4,
+    "status": "proposed"
+   },
+   {
+    "title": "create_order has no rule tying the order to an explicit yes and to the last quote, so unseen buyers can produce orders that don't count",
+    "change_target": "tool_description",
+    "sales_lost": 0,
+    "status": "proposed"
+   }
+  ]
+ },
+ {
+  "id": "07_dev-1459/5_1531",
+  "time": "1531",
+  "kind": "diagnosis r5",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/5_1531.md",
+  "runs_file": "runs/1507-dev-1459.json",
+  "summary": "This is the fifth diagnosis of the same dev-1459 batch (10/20 sales, €6348)",
+  "result": "2 problems · $0.23",
+  "problems": [
+   {
+    "title": "Pablo doesn't use the catalog's plan 'notes' and extra 'fits' as the reason a plan or extra suits the buyer's stated use, so ready buyers hear only the gap",
+    "change_target": "tool_description",
+    "sales_lost": 4,
+    "status": "proposed"
+   },
+   {
+    "title": "create_order has no rule tying the order to an explicit yes and to the last quote, so unseen buyers can produce orders that don't count",
+    "change_target": "tool_description",
+    "sales_lost": 0,
     "status": "proposed"
    }
   ]

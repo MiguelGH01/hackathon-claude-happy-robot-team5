@@ -212,7 +212,11 @@ class Candidate:
 
 async def _prepare_and_execute(c: Candidate, holdout_base: str, repeats: int) -> dict:
     _say(f"prepare {c.cand}: change for problem {c.problem_no}: {c.title}")
-    rec = await change_step.change(c.base, c.problem_no, c.diagnosis)
+    try:
+        rec = await change_step.change(c.base, c.problem_no, c.diagnosis)
+    except Exception as e:  # noqa: BLE001 - one change that can't be applied skips that problem, not the whole run
+        print(f"{c.cand}: change failed: {str(e)[:200]}")
+        return {"status": f"failed: {str(e)[:120]}", "cost_usd": 0}
     if rec.get("branch_id") and not c.stop.is_set():
         rec["holdout_cand"] = await _execute(rec, c.cand, holdout_base, repeats, pool_step.CANDIDATE + c.n, c.stop)
     return rec

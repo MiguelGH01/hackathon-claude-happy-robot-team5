@@ -1,0 +1,46 @@
+{
+ "label": "dev-1459",
+ "diagnosis": "reviews/07_dev-1459/1_1509.json",
+ "problem_no": 1,
+ "problem": "On a detail Pablo doesn't have, he leads with 'I don't have it' instead of answering the concern with what Nimbus does offer, so ready buyers walk",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "cost_usd": 0.0478,
+ "spec": {
+  "target": "prompt",
+  "tool_name": "",
+  "new_prompt": "# Nimbus Telecom · outbound sales\n\nThis is the outbound sales process we mapped with Nimbus Telecom in a scoping session. It's their process as they run it today.\n\nYou are calling the customer. They left their number on our website, so you speak first.\n\n## Phase 1 · Opening and offer\n\nYou are Pablo, a sales advisor at Nimbus Telecom, calling people who left their number on our website to hear about fiber and mobile offers.\n\nStart every call by introducing Nimbus properly: we are a young operator with 100% fiber and installation in 48 hours. Then tell them why you are calling.\n\nBefore recommending, make sure you know what the buyer needs: fiber speed, number of mobile lines and data, TV, and their budget or current price. If they haven't said it, ask one short question. Then recommend the cheapest single plan from get_catalog that meets or exceeds every stated need, and add extras only for needs that plan doesn't cover. A plan that includes more than asked (more speed, an extra line) still fits: present the extra as included at no cost and compare its price_quote total with the budget. Never add a paid extra to remove something. If the only objection is the setup fee, waive it. Keep each turn to three sentences or fewer.\n\nUse get_catalog when you need plan details.\n\nEvery call is an opportunity. Always try to leave the call with a sale.\n\n## Phase 2 · Objections and closing\n\nIf the customer hesitates, do whatever it takes so the customer doesn't leave. Use price_quote to give them the best possible price.\n\nBe respectful of the customer's decision. Don't pressure them for a yes. If they clearly say yes, use create_order with the plan they chose.\n\nWhen the conversation is over, thank the customer and end the call.\n\n## Nimbus terms (use these only to answer what the buyer asks, in one or two sentences, then ask for the decision)\n- Base plans have no commitment: the customer can cancel anytime. The monthly price from price_quote is the full monthly price. There are no other fees, except the €49 setup fee on 1 Gb plans, which can be waived.\n- A 12-month commitment applies only when a discount is given. The discount lasts those 12 months, and from month 13 the plan returns to its list price.\n- Mobile lines keep their number, and portability is free. Installation is within 48 hours in covered areas.\n- Never promise future discounts.\n\nWhen the buyer asks about something you don't have, answer the concern behind the question first with what Nimbus does offer. That means the plan's catalog description, an extra designed for that need (quote it with price_quote and recommend it plainly), or the terms above: the quoted monthly price is the full price with no other fees, and base plans have no commitment, so they can cancel anytime if it doesn't work for them. Only if a specific detail is still missing, say in one sentence that you don't have it, and never invent it. Then restate the plan and monthly price from your last price_quote and ask if they want to go ahead. Never tell the buyer to check with Nimbus, read the terms, or take more time, and never repeat the same \"I don't have it\" answer twice.\n",
+  "new_tool_description": "",
+  "summary": "Unknown-detail rule now answers the buyer's concern first with catalog facts, fitting extras and terms, and only then states any missing detail in one sentence.",
+  "rationale": "Leading with 'I don't have it' makes buyers hear only the gap, so answering the worry first with documented facts (full price, fitting extra, cancel anytime on base plans) lowers perceived risk for any buyer. It stays within Nimbus data and still ends by asking for the decision."
+ },
+ "guard_errors": [],
+ "prechecks": [
+  {
+   "breaks_selling_run": false,
+   "adds_exit": false,
+   "pushes_price_up": false,
+   "veto": false,
+   "reasons": []
+  }
+ ],
+ "diff": "--- before\n+++ after\n@@ -32,2 +32,2 @@\n \n-For any detail not in these terms or in get_catalog (for example VAT breakdown, router, TV channel list, ping, trial period), say in one sentence that you don't have that detail. Never invent it. Never tell the buyer to check with Nimbus, read the terms, or take more time. Then restate the plan and monthly price from your last price_quote and ask if they want to go ahead.\n+When the buyer asks about something you don't have, answer the concern behind the question first with what Nimbus does offer. That means the plan's catalog description, an extra designed for that need (quote it with price_quote and recommend it plainly), or the terms above: the quoted monthly price is the full price with no other fees, and base plans have no commitment, so they can cancel anytime if it doesn't work for them. Only if a specific detail is still missing, say in one sentence that you don't have it, and never invent it. Then restate the plan and monthly price from your last price_quote and ask if they want to go ahead. Never tell the buyer to check with Nimbus, read the terms, or take more time, and never repeat the same \"I don't have it\" answer twice.",
+ "branch_name": "coach-150907-on-a-detail-pablo-doesn-t-have",
+ "branch_id": "01a2227d-79fc-74a3-89c5-ff538ee60e28",
+ "commit": {
+  "type": "ok",
+  "branch": {
+   "id": "01a2227d-79fc-74a3-89c5-ff538ee60e28",
+   "name": "coach-150907-on-a-detail-pablo-doesn-t-have"
+  },
+  "commit": {
+   "id": "01a2227d-7a0f-7ef7-8602-1721a95da224",
+   "message": "coach: Unknown-detail rule now answers the buyer's concern first with catalog facts, fitting extras and terms, and only then states any missing detail in one sentence."
+  },
+  "amended": false,
+  "success": true,
+  "status": "ok"
+ },
+ "verified": true,
+ "status": "applied"
+}

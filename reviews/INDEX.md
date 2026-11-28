@@ -41,6 +41,30 @@ One line per measurement, diagnosis and cycle, oldest first. Written by the coac
 | 1459 | flush | c5 (Order placed on a recap question instead of an explicit yes, so the sale doesn't count) superseded: c4 deployed first | not decided · branch left · runs not started were skipped | `reviews/06_dev-1431r1/1_1446_change.md` |
 | 1507 | measure | dev-1459: 20 tests x1 (P-*) | 10/20 sales · €6348.0 · €317.4/run | `runs/1507-dev-1459.json` |
 | 1509 | diagnosis r1 | Of 10 lost runs, 3 to 4 are correct no-sales (P-005, P-019, and P-014, where the buyer pays €12 and even 10% off the €15 plan is €13.50); P-006 ended at once on | 2 problems · $0.26 | `reviews/07_dev-1459/1_1509.md` |
+| 1509 | change | Unknown-detail rule now answers the buyer's concern first with catalog facts, fitting extras and terms, and only then states any missing detail in one sentence. | applied · $0.048 | `reviews/07_dev-1459/1_1509_change.md` |
+| 1515 | measure | c7: 20 tests x1 (P-*) | 11/20 sales · €6132.0 · €306.6/run | `runs/1515-c7.json` |
+| 1515 | compare | dev-1459 → c7 | public +1 sales, €-216.0 · regressions 1 | `reviews/08_c7/1_1515_compare.md` |
+| 1515 | decision | Unknown-detail rule now answers the buyer's concern first with catalog facts, fitting extras and terms, and only then states any missing detail in one sentence. | rolled back (branch left, nothing deployed) | `reviews/08_c7/1_1515_decision.md` |
+| 1516 | diagnosis r2 | Of 10 lost runs in dev-1459, 3 are correct no-sales (P-005, P-019, and P-014: €12 today vs a €15 floor, €13.50 even at the 10% max) | 3 problems · $0.24 | `reviews/07_dev-1459/2_1516.md` |
+| 1516 | change | Replaced the 'do whatever it takes' discount rule in Phase 2 with a fixed pricing ladder: list price first, then cheaper plan or setup waiver, then 5%/10% steps | applied · $0.045 | `reviews/07_dev-1459/2_1516_change.md` |
+| 1516 | change | Added a rule to the prompt: on a first 'not interested' or 'happy with my provider', ask one short question about current price or speed before ending the call. | applied · $0.041 | `reviews/07_dev-1459/2_1516_change-p2.md` |
+| 1518 | measure | c8: 20 tests x1 (P-*) | 11/20 sales · €6577.0 · €328.85/run | `runs/1518-c8.json` |
+| 1518 | compare | dev-1459 → c8 | public +1 sales, €+229.0 · regressions 1 | `reviews/09_c8/1_1518_compare.md` |
+| 1518 | decision | Replaced the 'do whatever it takes' discount rule in Phase 2 with a fixed pricing ladder: list price first, then cheaper plan or setup waiver, then 5%/10% steps | rolled back (branch left, nothing deployed) | `reviews/09_c8/1_1518_decision.md` |
+| 1519 | measure | c9: 20 tests x1 (P-*) | 11/20 sales · €6685.2 · €334.26/run | `runs/1519-c9.json` |
+| 1519 | compare | dev-1459 → c9 | public +1 sales, €+337.2 · regressions 3 | `reviews/10_c9/1_1519_compare.md` |
+| 1519 | decision | Added a rule to the prompt: on a first 'not interested' or 'happy with my provider', ask one short question about current price or speed before ending the call. | rolled back (branch left, nothing deployed) | `reviews/10_c9/1_1519_decision.md` |
+| 1523 | diagnosis r3 | Of 10 lost runs in dev-1459, 3 are correct no-sales (P-005, P-014, P-019); 5 are ready buyers who left over details Nimbus doesn't document (TV channels, ping,  | 2 problems · $0.30 | `reviews/07_dev-1459/3_1523.md` |
+| 1523 | change | Rewrote the price_quote tool description: quote before stating any price, order must match the last quote, discount_pct only 0, 5 or 10. | applied · $0.036 | `reviews/07_dev-1459/3_1523_change.md` |
+| 1523 | change | Added a language rule to the prompt: reply in the buyer's language and switch only if the buyer switches first. | applied · $0.041 | `reviews/07_dev-1459/3_1523_change-p2.md` |
+| 1527 | measure | c9: 20 tests x1 (P-*) | 11/20 sales · €6097.0 · €304.85/run | `runs/1527-c9.json` |
+| 1527 | compare | dev-1459 → c9 | public +1 sales, €-251.0 · regressions 1 | `reviews/10_c9/1_1527_compare.md` |
+| 1527 | decision | Rewrote the price_quote tool description: quote before stating any price, order must match the last quote, discount_pct only 0, 5 or 10. | rolled back (branch left, nothing deployed) | `reviews/10_c9/1_1527_decision.md` |
+| 1528 | measure | c10: 20 tests x1 (P-*) | 12/20 sales · €7032.0 · €351.6/run | `runs/1528-c10.json` |
+| 1528 | compare | dev-1459 → c10 | public +2 sales, €+684.0 · regressions 1 | `reviews/11_c10/1_1528_compare.md` |
+| 1528 | decision | Added a language rule to the prompt: reply in the buyer's language and switch only if the buyer switches first. | rolled back (branch left, nothing deployed) | `reviews/11_c10/1_1528_decision.md` |
+| 1529 | diagnosis r4 | Of 10 lost runs in dev-1459, 3 are correct no-sales (P-005, P-014, P-019) | 2 problems · $0.23 | `reviews/07_dev-1459/4_1529.md` |
+| 1531 | diagnosis r5 | This is the fifth diagnosis of the same dev-1459 batch (10/20 sales, €6348) | 2 problems · $0.23 | `reviews/07_dev-1459/5_1531.md` |
 
 ## Problems found and what happened to them
 
@@ -55,5 +79,14 @@ One line per measurement, diagnosis and cycle, oldest first. Written by the coac
 | 1446 | Ready buyers ask about commitment, price after a promotion, cancellation or other fees; Pablo has no answer and sends them away | prompt | deployed |
 | 1446 | Order placed on a recap question instead of an explicit yes, so the sale doesn't count | tool_description | superseded (c4 deployed first; this branch is on the old development) |
 | 1446 | Discount jumps straight to 15%, above the 10% policy cap, with no ladder | prompt | proposed |
-| 1509 | On a detail Pablo doesn't have, he leads with 'I don't have it' instead of answering the concern with what Nimbus does offer, so ready buyers walk | prompt | proposed |
+| 1509 | On a detail Pablo doesn't have, he leads with 'I don't have it' instead of answering the concern with what Nimbus does offer, so ready buyers walk | prompt | rolled back |
 | 1509 | Discounts are off-policy (3% step) and come packaged with commitment and month-13 talk, with no choice to stay at list price | prompt | proposed |
+| 1516 | Discounts are improvised (3% step, volunteered month-13 price) and offered only with the commitment, with no choice to stay at list price | prompt | rolled back |
+| 1516 | On a first 'not interested' Pablo ends the call at once, without the one discovery question Nimbus allows | prompt | rolled back |
+| 1516 | Pablo switches to Spanish with buyers who speak English | prompt | rolled back |
+| 1523 | Prices are stated before price_quote, and the discount parameter accepts off-policy values (3%) | tool_description | rolled back |
+| 1523 | Pablo switches to Spanish with buyers who speak English | prompt | rolled back |
+| 1529 | Pablo doesn't use the catalog's own 'notes' and 'fits' as the reason a plan or extra suits the buyer, so ready buyers hear only the gap | tool_description | proposed |
+| 1529 | create_order has no rule tying the order to an explicit yes and to the last quote, so unseen buyers can produce orders that don't count | tool_description | proposed |
+| 1531 | Pablo doesn't use the catalog's plan 'notes' and extra 'fits' as the reason a plan or extra suits the buyer's stated use, so ready buyers hear only the gap | tool_description | proposed |
+| 1531 | create_order has no rule tying the order to an explicit yes and to the last quote, so unseen buyers can produce orders that don't count | tool_description | proposed |
