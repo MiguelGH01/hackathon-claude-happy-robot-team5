@@ -3,3 +3,8 @@
 !.env.example
 node_modules/
 .DS_Store
+
+# coach
+coach/.venv/
+coach/.auth/
+__pycache__/
