@@ -69,6 +69,12 @@
     <div class="cs-chart" data-draw="trend" data-source="batches"></div>
   </section>
 
+  <section id="sold">
+    <h2>Buyers sold and not sold, every batch</h2>
+    <p class="cs-note">Each bar is one batch of buyer calls. Sold = the agent placed an order. Not sold splits into buyers who need nothing (not selling is right) and buyers who were lost.</p>
+    <div class="cs-chart" data-draw="sold" data-source="batches"></div>
+  </section>
+
   <section id="branches">
     <h2>Branches</h2>
     <div class="cs-scroll">
@@ -78,7 +84,8 @@
           <th class="num" data-field="batches">Batches</th>
           <th class="num" data-field="avg_eur_per_buyer">Avg EUR / buyer</th>
           <th class="num" data-field="best_eur_per_buyer">Best batch</th>
-          <th class="num" data-field="avg_orders">Avg orders</th>
+          <th class="num" data-field="avg_sold">Avg buyers sold</th>
+          <th class="num" data-field="avg_not_sold">Avg buyers not sold</th>
           <th class="num" data-field="discounted_orders">Discounted orders</th>
           <th class="num" data-field="no_need_orders">No-need orders</th>
           <th class="num" data-field="northstar_fails">Orders without a clear yes</th>
@@ -124,7 +131,7 @@
 
   dash.calc('branch_summary', {
     title: 'Per-branch summary',
-    description: 'Each branch: number of buyer batches, average and best EUR per buyer, average orders, discounted and no-need orders, and orders placed without an explicit yes (northstar fails).',
+    description: 'Each branch: number of buyer batches, average and best EUR per buyer, buyers sold and not sold, discounted and no-need orders, and orders placed without an explicit yes (northstar fails).',
     inputs: ['batches'],
     fn: (batches) => {
       const by = d3.group(batches, (b) => b.branch);
@@ -133,7 +140,8 @@
         batches: bs.length,
         avg_eur_per_buyer: +d3.mean(bs, (b) => csNum(b.eur_per_buyer)).toFixed(2),
         best_eur_per_buyer: +d3.max(bs, (b) => csNum(b.eur_per_buyer)).toFixed(2),
-        avg_orders: +d3.mean(bs, (b) => csNum(b.orders)).toFixed(1),
+        avg_sold: +d3.mean(bs, (b) => csNum(b.sold_buyers)).toFixed(1),
+        avg_not_sold: +d3.mean(bs, (b) => csNum(b.not_sold_buyers)).toFixed(1),
         discounted_orders: d3.sum(bs, (b) => csNum(b.discounted_orders)),
         no_need_orders: d3.sum(bs, (b) => csNum(b.no_need_orders)),
         northstar_fails: d3.sum(bs, (b) => csNum(b.northstar_fails)),
@@ -161,7 +169,8 @@
         latest_eur: last ? csNum(last.eur_per_buyer) : null,
         latest_branch: last ? last.branch : null,
         latest_at: last ? last.started_at : null,
-        latest_orders: last ? csNum(last.orders) : null,
+        latest_orders: last ? csNum(last.sold_buyers) : null,
+        latest_not_sold: last ? csNum(last.not_sold_buyers) : null,
         latest_buyers: last ? csNum(last.buyers) : null,
       }];
     },
@@ -189,7 +198,7 @@
   dash.draw('best-eur', (el) => { const h = head(); setText(el, h && h.best_eur != null ? csEur(h.best_eur) : '—', h ? 'headline' : null, 'best_eur'); });
   dash.draw('best-sub', (el) => { const h = head(); el.textContent = h && h.best_branch ? `${h.best_branch}, ${h.best_batches} batch${h.best_batches === 1 ? '' : 'es'}` : '—'; });
   dash.draw('latest-eur', (el) => { const h = head(); setText(el, h && h.latest_eur != null ? csEur(h.latest_eur) : '—', h ? 'headline' : null, 'latest_eur'); });
-  dash.draw('latest-sub', (el) => { const h = head(); el.textContent = h && h.latest_at ? `${h.latest_branch}, ${h.latest_orders} orders from ${h.latest_buyers} buyers, ${fmtTime(new Date(h.latest_at))}` : '—'; });
+  dash.draw('latest-sub', (el) => { const h = head(); el.textContent = h && h.latest_at ? `${h.latest_branch}: ${h.latest_orders} buyers sold, ${h.latest_not_sold} not sold, ${fmtTime(new Date(h.latest_at))}` : '—'; });
   dash.draw('ceiling', (el) => { el.textContent = '≈ ' + csEur(CS_CEILING); });
 
   dash.draw('trend', {
@@ -244,13 +253,68 @@
     },
   });
 
+  dash.draw('sold', {
+    mount: () => { const tip = document.createElement('div'); tip.className = 'cs-tip'; tip.hidden = true; return { tip }; },
+    update: (el, made) => {
+      const q = dash.data('batches');
+      if (q.status === 'error') { csFail(el, 'the batches'); return; }
+      if (q.status !== 'ok' || !q.data.length) { el.replaceChildren(); el.textContent = '—'; return; }
+      const rows = q.data.filter((b) => csNum(b.buyers) >= 10).map((b) => {
+        const sold = csNum(b.sold_buyers), noNeed = csNum(b.no_need_buyers) - csNum(b.no_need_orders);
+        return { b, label: `${b.branch.replace(/^coach\//, '')} · ${fmtTime(new Date(b.started_at)).replace(' UTC', '')}`,
+          parts: [['Sold', sold, dash.colors[0]], ['Not sold, needs nothing', Math.max(0, noNeed), 'var(--cds-chart-muted)'], ['Not sold, lost', Math.max(0, csNum(b.not_sold_buyers) - Math.max(0, noNeed)), 'var(--cds-chart-status-critical)']] };
+      }).sort((a, z) => d3.ascending(a.b.started_at, z.b.started_at));
+      if (!rows.length) { el.textContent = 'No full buyer batch yet.'; return; }
+      const W = el.clientWidth || 600, rowH = 26, m = { t: 4, r: 16, b: 24, l: 0 };
+      const probe = d3.create('svg');
+      el.append(probe.node());
+      const lw = d3.max(rows, (r) => probe.append('text').style('font-size', 'var(--cds-font-size-caption)').text(r.label).node().getComputedTextLength()) || 120;
+      probe.remove();
+      m.l = Math.min(W * 0.45, lw + 12);
+      const max = d3.max(rows, (r) => d3.sum(r.parts, (p) => p[1]));
+      const H = m.t + m.b + rows.length * rowH;
+      const x = d3.scaleLinear().domain([0, max]).range([m.l, W - m.r]);
+      const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+        .attr('aria-label', 'For each batch, number of buyers sold, not sold because they need nothing, and lost');
+      svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.min(max, 5)).tickFormat(d3.format('d')));
+      rows.forEach((r, i) => {
+        const y = m.t + i * rowH;
+        svg.append('text').attr('x', m.l - 8).attr('y', y + rowH / 2 + 4).attr('text-anchor', 'end')
+          .style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)').text(r.label);
+        let acc = 0;
+        for (const [name, v, c] of r.parts) {
+          if (!v) continue;
+          const x0 = x(acc), x1 = x(acc + v); acc += v;
+          svg.append('rect').attr('x', x0).attr('y', y + 4).attr('width', Math.max(0, x1 - x0 - 1)).attr('height', rowH - 8).style('fill', c)
+            .on('pointerenter', () => {
+              made.tip.replaceChildren();
+              const b = document.createElement('b'); b.textContent = `${v} ${name.toLowerCase()}`;
+              const s2 = document.createElement('div'); s2.textContent = `${r.b.branch}, ${r.b.buyers} buyers`;
+              made.tip.append(b, s2); made.tip.hidden = false;
+              made.tip.style.left = Math.min(x0 / W * el.clientWidth, el.clientWidth - 250) + 'px';
+              made.tip.style.top = (y / H * el.clientHeight + rowH) + 'px';
+            })
+            .on('pointerleave', () => { made.tip.hidden = true; });
+          if (x1 - x0 > 18) svg.append('text').attr('x', (x0 + x1) / 2).attr('y', y + rowH / 2 + 4).attr('text-anchor', 'middle')
+            .style('fill', name === 'Sold' ? 'var(--color-bg)' : 'var(--color-fg)').style('font-size', 'var(--cds-font-size-caption)').style('pointer-events', 'none').text(v);
+        }
+      });
+      const legend = document.createElement('div'); legend.className = 'cs-legend';
+      for (const [name, , c] of rows[0].parts) {
+        const sp = document.createElement('span'); const i = document.createElement('i'); i.style.background = c;
+        sp.append(i, document.createTextNode(name)); legend.append(sp);
+      }
+      el.replaceChildren(svg.node(), legend, made.tip);
+    },
+  });
+
   dash.draw('branch-rows', (tb) => {
     const q = dash.data('branch_summary');
     tb.replaceChildren();
     if (q.status !== 'ok' || !q.data) return;
     for (const s of q.data) {
       const tr = document.createElement('tr');
-      const cells = [s.branch, s.batches, csEur(s.avg_eur_per_buyer), csEur(s.best_eur_per_buyer), s.avg_orders, s.discounted_orders, s.no_need_orders, s.northstar_fails];
+      const cells = [s.branch, s.batches, csEur(s.avg_eur_per_buyer), csEur(s.best_eur_per_buyer), s.avg_sold, s.avg_not_sold, s.discounted_orders, s.no_need_orders, s.northstar_fails];
       cells.forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i) td.className = 'num'; tr.append(td); });
       tb.append(tr);
     }
