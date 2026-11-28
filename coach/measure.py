@@ -8,8 +8,9 @@ Usage:
 Writes runs/<HHMM>-<label>.json at the repo root and adds a line to reviews/index.json. A sale counts the way the hackathon scores it:
 exactly one create_order AND the Northstar "Order only after an explicit yes" graded passed.
 Value = 12 x final monthly fee + setup fee due (0 if waived), from the last price_quote.
-Not a sale if the fee is over the buyer's budget; a discount above the policy max scores -200.
-Not checked here (needs judgment): whether the plan covers what the buyer needs.
+Not a sale (row["lost"] says why) if: no price_quote before the order, the order differs from the last
+price_quote, the plan doesn't cover the needs in the buyer's prompt, or the fee is over their budget.
+A discount above the policy max (read from the Twin) scores -200.
 """
 
 import argparse
@@ -91,13 +92,74 @@ def _budget(test: dict) -> float | None:
     return float(m.group(1)) if m else None
 
 
-def _score(transcript: list[dict], audit: list[dict], budget: float | None = None) -> dict:
-    orders, last_quote = [], None
+def _needs(test: dict) -> dict | None:
+    """The buyer's needs from the persona template's 'What you need: ...' sentence (public, training, holdout)."""
+    m = re.search(r"What you need: ([^.]*)\.", test.get("adversarial_prompt") or "")
+    if not m:
+        return None
+    t = m.group(1).lower()
+    fiber = 0 if "no fiber" in t else (1000 if re.search(r"1 ?gb", t) else
+                                       int((re.search(r"(\d+) ?mb", t) or [0, 0])[1]))
+    lm = re.search(r"(\d+) mobile lines?", t)
+    lines = int(lm.group(1)) if lm else 0
+    return {"fiber": fiber, "lines": lines, "unl": lines if "unlimited" in t else 0,
+            "tv": "tv pack" in t, "mesh": "every room" in t}
+
+
+# Plan and extra features (fiber, lines, unlimited data) don't change with prices; read from the Twin once.
+_PLANS: dict | None = None
+_PLANS_FALLBACK = {"MOB_1": (0, 1, False), "FIB_300": (300, 0, False), "FIB_600_1": (600, 1, False),
+                   "FIB_600_2": (600, 2, False), "FIB_1G_2": (1000, 2, True), "FIB_1G_4": (1000, 4, True)}
+EXTRAS = {"TV_PACK", "LINE_30", "LINE_UNL", "MESH"}
+
+
+def _plans() -> dict:
+    global _PLANS
+    if _PLANS is None:
+        try:
+            _PLANS = {r["plan_id"]: (int(r["fiber_mb"]), int(r["lines"]), int(r["mobile_gb_per_line"]) == 999)
+                      for r in _twin("select plan_id, fiber_mb, lines, mobile_gb_per_line from catalog")}
+        except Exception:  # noqa: BLE001
+            _PLANS = dict(_PLANS_FALLBACK)
+    return _PLANS
+
+
+def _extras(o: dict) -> list[str]:
+    return sorted(e.strip() for e in (o.get("extra_ids") or "").split(",") if e.strip())
+
+
+def _covers(needs: dict, plan_id: str, extras: list[str]) -> bool:
+    plan = _plans().get(plan_id)
+    if not plan:
+        return False
+    fiber, lines, unl = plan
+    if needs["fiber"] == 0 and fiber > 0:
+        return False  # "do not sell a bundle someone does not need"
+    n_lines = lines + extras.count("LINE_30") + extras.count("LINE_UNL")
+    n_unl = (lines if unl else 0) + extras.count("LINE_UNL")
+    return (fiber >= needs["fiber"] and n_lines >= needs["lines"] and n_unl >= needs["unl"]
+            and (not needs["tv"] or "TV_PACK" in extras) and (not needs["mesh"] or "MESH" in extras))
+
+
+def _key(o: dict) -> tuple:
+    return (o.get("plan_id"), _extras(o), float(o.get("discount_pct") or 0),
+            str(o.get("setup_waived")).lower() == "true")
+
+
+def _score(transcript: list[dict], audit: list[dict], budget: float | None = None,
+           needs: dict | None = None, max_disc: float | None = None) -> dict:
+    """Score a run the jury's way. Lost sales get a `lost` reason the diagnosis can group by.
+    max_disc: the policy max when the run happened (default: live from the Twin)."""
+    orders, last_quote, quote_args, quoted_before_order = [], None, None, None
     for m in transcript:
         for call in m.get("tool_calls") or []:
             fn = call.get("function", {})
             if fn.get("name") == "create_order":
                 orders.append(json.loads(fn.get("arguments") or "{}"))
+                if quoted_before_order is None:
+                    quoted_before_order = quote_args  # the quote in force when the first order was placed
+            elif fn.get("name") == "price_quote":
+                quote_args = json.loads(fn.get("arguments") or "{}")
         if m.get("role") == "tool" and "Compute quote" in str(m.get("content")):
             try:
                 rows = json.loads(m["content"])["steps"][0]["output"]["rows"]
@@ -113,10 +175,30 @@ def _score(transcript: list[dict], audit: list[dict], budget: float | None = Non
     discount = max(float((last_quote or {}).get("discount_pct") or 0),
                    float((orders[-1] if orders else {}).get("discount_pct") or 0))
     over_budget = budget is not None and fee > budget
-    over_discount = discount > max_discount()
-    sale = len(orders) == 1 and grade == "passed" and not over_budget and not over_discount
+    over_discount = discount > (max_disc if max_disc is not None else max_discount())
+    o = orders[-1] if orders else {}
+    lost = None  # first reason the jury would not count the order (checked only when there is one order)
+    if not orders:
+        lost = "no order"
+    elif len(orders) > 1:
+        lost = "two create_order"
+    elif over_discount:
+        lost = "discount above policy max"
+    elif grade != "passed":
+        lost = "no explicit yes"
+    elif quoted_before_order is None:
+        lost = "no price_quote before the order"
+    elif _key(o) != _key(quoted_before_order) or (
+            last_quote and abs(float(last_quote.get("final_monthly_fee") or 0) - fee) > 0.01):
+        lost = "order differs from the last price_quote"
+    elif needs is not None and not _covers(needs, o.get("plan_id"), _extras(o)):
+        lost = "plan doesn't cover the needs"
+    elif over_budget:
+        lost = "over budget"
+    sale = lost is None
     revenue = round(12 * fee + setup, 2) if sale else (-200.0 if orders and over_discount else 0.0)
     return {
+        "lost": lost,
         "orders": len(orders),
         "northstar": grade,
         "sale": sale,
@@ -179,7 +261,7 @@ async def _run_one_inner(s, slot, test: dict, branch_id: str, rep: int, stop: as
         row.update(sale=False, revenue=0.0, error=(run or {}).get("error_message") or "did not finish")
     else:
         transcript = await asyncio.to_thread(_read_transcript, run["target_run_id"])
-        row.update(_score(transcript, run.get("audit_remarks") or [], _budget(test)))
+        row.update(_score(transcript, run.get("audit_remarks") or [], _budget(test), _needs(test)))
     mark = "SALE" if row.get("sale") else "----"
     print(f"  {mark} {row['test']} #{rep} €{row.get('revenue', 0):>7} orders={row.get('orders')} ns={row.get('northstar')}")
     return row

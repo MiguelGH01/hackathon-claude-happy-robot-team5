@@ -91,6 +91,8 @@ def compact_transcript(run_id: str, max_tool_chars: int = 400) -> str:
 def run_header(row: dict) -> str:
     outcome = "SALE" if row.get("sale") else "NO SALE"
     flags = [k for k in ("over_budget", "over_discount") if row.get(k)]
+    if row.get("lost") and row["lost"] not in ("no order", "no explicit yes"):
+        flags.append(row["lost"].replace(" ", "_"))
     return (
         f"### {row['test']} #{row['rep']} · run {row.get('run_id')} · {outcome} · "
         f"orders={row.get('orders')} northstar={row.get('northstar')} fee={row.get('fee')} "

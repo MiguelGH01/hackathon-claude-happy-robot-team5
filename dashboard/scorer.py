@@ -52,9 +52,8 @@ async def score_branch(s, br: dict) -> dict:
                 started = datetime.fromisoformat(r["created_at"].replace("Z", "+00:00"))
                 max_disc = 15 if started < MARKET_UPDATE_UTC else 10
                 transcript = await asyncio.to_thread(measure._read_transcript, r["target_run_id"])
-                sc = measure._score(transcript, r.get("audit_remarks") or [], measure._budget(t))
-                if sc["discount_pct"] > max_disc and sc["orders"]:
-                    sc.update(sale=False, over_discount=True, revenue=-200.0)
+                sc = measure._score(transcript, r.get("audit_remarks") or [], measure._budget(t),
+                                    measure._needs(t), max_disc)
                 out.append({"test": t["name"].split(" ", 1)[0], "test_name": t["name"], "run_id": r["target_run_id"],
                             "started_at": r["created_at"], **sc})
             print(f"    {br['name'][-15:]} {t['name'][:5]} {len(out)} run(s)", flush=True)
