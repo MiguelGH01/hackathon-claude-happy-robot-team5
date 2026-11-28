@@ -203,11 +203,21 @@ def changelog_events():
     events = []
     if not path.exists():
         return events
-    pat = re.compile(r"^## (\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}))? · cycle (\d+) · (.+)$")
+    # First coach: "### 2026-11-28 10:32 · cycle 1 · candidate ..." (times UTC)
+    old = re.compile(r"^#{2,3} (\d{4}-\d{2}-\d{2})(?: (\d{2}:\d{2}))? · cycle (\d+) · (.+)$")
+    # Team coach: "## v2 · 12:40 · deployed" (local time, no date)
+    new = re.compile(r"^## v(\d+) · (\d{1,2}:\d{2}) · (.+)$")
     for line in path.read_text().splitlines():
-        m = pat.match(line.strip())
+        line = line.strip()
+        m = old.match(line)
         if m:
-            events.append({"date": m.group(1), "time": m.group(2), "cycle": int(m.group(3)), "decision": m.group(4)})
+            events.append({"coach": "first", "cycle": f"c{m.group(3)}", "date": m.group(1),
+                           "time": m.group(2), "decision": m.group(4)})
+            continue
+        m = new.match(line)
+        if m and m.group(1) != "N":
+            events.append({"coach": "team", "cycle": f"v{m.group(1)}", "date": None,
+                           "time": m.group(2), "decision": m.group(3)})
     return events
 
 

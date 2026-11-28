@@ -42,12 +42,17 @@ Our org is on the **EU** cluster.
   - Refresh the data only with `python3 dashboard/collect.py` (needs `.env`).
 
 ## 5. Running the coach
-- The coach is the Python pipeline in `coach/`:
-  1. `measure.py`: run the tests on a branch and count sales;
-  2. `diagnose.py`: find the top problems in a measured batch;
-  3. `change.py`: apply one change on a new coach branch.
-
-  See `coach/` and CLAUDE.md → "The loop".
+The coach is the Python pipeline in `coach/` (details in `coach/README.md`):
+measure → diagnose → change → compare → decide → log, looped by `run.py`.
+```bash
+cd coach && uv sync
+uv run python hr.py                               # first time: sign in to HappyRobot
+uv run python run.py                              # dry run: no merge or deploy
+uv run python run.py --ship --cycles 3 --budget 5 # ships, stops at 15:55
+```
+It needs `HAPPYROBOT_API_KEY` and `ANTHROPIC_API_KEY` in `.env`. Only one
+person runs `--ship` at a time. `coach/loop.sh` is the first coach (legacy)
+and refuses to run.
 - One cycle is: measure, read, diagnose, change one thing on a branch, compare
   on public **and** holdout, then deploy or leave the branch, and log it.
 - Before trying anything, read `reviews/INDEX.md` and `experiments/index.md`.
