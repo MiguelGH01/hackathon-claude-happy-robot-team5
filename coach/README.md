@@ -41,7 +41,9 @@ threads). Every batch takes runs from one pool of 8 slots (`pool.py`; regression
 re-runs and the oldest candidate first). Candidates are decided in issue order.
 A deploy stops the younger candidates (branched from the old development), logs
 them as `superseded` in the index, and the next diagnosis starts from the new
-baseline: the winner's own batch when development now has exactly its prompt,
-tools and greeting (`--no-forward` re-measures instead). A deploy costs at most
-one speculative change. `arch.py` proposes and tests all archetypes at once
+baseline, measured again on development. With `--forward` the winner's own
+batch is reused instead when development has exactly its prompt, tools and
+greeting (off by default). A deploy wastes at most the younger candidates' work; the budget
+check counts a change's cost when it is decided, so it can overshoot by
+`depth - 1` changes. `arch.py` proposes and tests all archetypes at once
 through the same pool.

@@ -440,8 +440,15 @@ async def search(names: list[str], base: str, repeats: int, do_ship: bool, dry: 
     measured = [r for r in recs if r.get("branch_id") and not dry]
     holdouts = await asyncio.gather(*(
         run_step._execute(rec, f"carch{rnd}-{rec['archetype']}", f"{base}-holdout", repeats,
-                          pool_step.CANDIDATE + i) for i, rec in enumerate(measured)))
-    holdout_of = {rec["archetype"]: h for rec, h in zip(measured, holdouts)}
+                          pool_step.CANDIDATE + i) for i, rec in enumerate(measured)), return_exceptions=True)
+    holdout_of = {}
+    for rec, h in zip(measured, holdouts):
+        if isinstance(h, BaseException):  # its batch failed: not decided, never shipped; the others go on
+            print(f"[{rec['archetype']}] measure failed: {h}")
+            rec["status"] = "measure failed"
+        else:
+            holdout_of[rec["archetype"]] = h
+    measured = [r for r in measured if r["archetype"] in holdout_of]
     for rec in recs:
         res = None
         if rec in measured:

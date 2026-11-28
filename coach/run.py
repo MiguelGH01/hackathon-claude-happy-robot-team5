@@ -19,8 +19,9 @@ Pipelined (--depth, default 2), because HappyRobot's test system is the bottlene
   retire   candidates are compared and decided strictly in issue order (CHANGELOG order stays stable)
   flush    a deploy makes younger candidates stale (branched from the old development): they stop
            starting runs, are logged as superseded, and the next diagnosis starts from the new baseline
-  forward  after a deploy, the winner's own batch is the new baseline if development now has exactly
-           the branch's prompt, tools and initial message (otherwise development is measured again)
+  forward  (opt-in, --forward) after a deploy, the winner's own batch is the new baseline if development
+           now has exactly the branch's prompt, tools and initial message; off by default, because the
+           rule is a fresh measurement of development and the winning batch is optimistically biased
 --depth 1 is the old sequential loop.
 """
 
@@ -43,7 +44,7 @@ import pool as pool_step
 DEADLINE = "15:55"
 USE_HOLDOUT = False  # set by --holdout: measure the H- buyers and require them in the gate
 PARALLEL = 8  # 20 at once made HappyRobot answer errors (cycle 3); the shared pool's size
-FORWARD_BASELINE = True  # --no-forward: always re-measure development after a deploy
+FORWARD_BASELINE = False  # --forward: reuse the winner's batch as the baseline (off: development is re-measured)
 
 
 def _late() -> bool:
@@ -191,15 +192,18 @@ async def _resume(c: Candidate, rec: dict, holdout_base: str, repeats: int) -> d
 
 def _superseded(c: Candidate) -> None:
     """Done-callback of a flushed candidate: log it as superseded (it is never decided)."""
-    if c.task.cancelled() or c.task.exception() is not None:
+    if c.task.cancelled():
+        return
+    if c.task.exception() is not None:
+        print(f"  {c.cand} (flushed) failed: {c.task.exception()}")
         return
     rec = c.task.result()
+    if not rec.get("branch_name"):
+        return
     entries = journal.load()
     for e in entries:
-        if e.get("label") != c.base:
-            continue
-        for p in e.get("problems", []):
-            if p["title"] == rec.get("problem") and str(p.get("status", "")).startswith("testing"):
+        for p in e.get("problems", []):  # only the status this candidate's change set
+            if p.get("status") == f"testing on {rec['branch_name']}":
                 p["status"] = f"superseded ({c.flushed_by} deployed first; this branch is on the old development)"
     journal.save(entries)
     journal.add({"id": f"flush-{c.cand}", "time": journal.stamp(), "kind": "flush", "label": c.cand,
@@ -281,6 +285,7 @@ async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: st
             _say(f"architecture {res['winner']['archetype']} deployed: baseline now `{base}`")
 
     inflight: deque[Candidate] = deque()
+    flushed: list[Candidate] = []  # awaited before returning, so their started runs finish and get logged
     problems, problem_no, diag_file, issued, why = None, 0, None, 0, None
     if not _late():
         for rec in _pending_changes(base)[:max(cycles, 0)]:
@@ -326,6 +331,7 @@ async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: st
             if result["outcome"] == "deployed":
                 # development-branch changed: younger candidates are stale, the next diagnosis starts from it.
                 _flush(list(inflight), c)
+                flushed += inflight
                 inflight.clear()
                 base, holdout_base = await _new_baseline(rec, c.cand, holdout_cand, repeats)
                 problems = None
@@ -333,6 +339,10 @@ async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: st
         for c in inflight:  # stopped early (deadline or a crash): start no more runs
             c.stop.set()
             c.task.cancel()
+    if flushed:
+        _say(f"wait for {len(flushed)} flushed candidate(s) to finish the runs they started")
+        done = await asyncio.gather(*(c.task for c in flushed), return_exceptions=True)
+        spent += sum(r.get("cost_usd", 0) for r in done if isinstance(r, dict))
     if why:
         _say(why)
     _say(f"loop done · spent ${spent:.2f} · baseline now `{base}` · {pool_step.POOL.line()}")
@@ -348,11 +358,12 @@ def main() -> None:
                    help="run an architecture search first; no names = all archetypes (see arch.py --list)")
     p.add_argument("--holdout", action="store_true", help="measure the H- holdout buyers and require them in the gate")
     p.add_argument("--depth", type=int, default=2, help="candidates in flight at once (1 = the old sequential loop)")
-    p.add_argument("--no-forward", action="store_true", help="always re-measure development after a deploy")
+    p.add_argument("--forward", action="store_true",
+                   help="after a deploy, reuse the winner's batch as the baseline when development has the same config")
     a = p.parse_args()
     global USE_HOLDOUT, FORWARD_BASELINE
     USE_HOLDOUT = a.holdout
-    FORWARD_BASELINE = not a.no_forward
+    FORWARD_BASELINE = a.forward
     arch = None
     if a.arch is not None:
         import arch as arch_step

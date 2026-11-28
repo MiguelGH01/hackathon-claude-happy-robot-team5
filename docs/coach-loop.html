@@ -133,6 +133,9 @@ const STEPS = {
   arch: {title: "Architecture", model: "Sonnet 5.5 · medium (rewrites) / code (workflow)", ai: true, changed: true, what: "Tries whole ways of organising Pablo against each other: prompt structures, the agent's model, a company-facts tool, agent settings.",
     how: "Rewrites go through the guard and pre-check; workflow changes are applied by code. Then code checks the main path and that the three tools are unchanged with one create_order (pricing and outside services are never touched), and each branch meets the same buyers and gate; the best one that passes is kept.",
     retry: "runs once before the cycles (run.py --arch)", foot: ["12 archetypes", "~$0.10/rewrite, $0 workflow + test runs"]},
+  arch31: {title: "Architecture", model: "Sonnet 5.5 · medium (rewrites) / code (workflow)", ai: true, changed: true, what: "All archetypes at once: proposed together, tested together through the shared 8-slot pool, then decided one by one.",
+    how: "Same guard, pre-check, rule checks and gate as before; an archetype whose proposal or batch fails is recorded and skipped, the others go on. Only the best one that passes can ship.",
+    retry: "runs once before the cycles (run.py --arch)", foot: ["12 archetypes, in parallel", "~$0.10/rewrite, $0 workflow + test runs"]},
   branch31: {title: "Measure branch", model: "code", changed: true, what: "Pipelined: the next change is written while this one meets the buyers.",
     how: "All test runs share one queue of 8 slots (oldest candidate and regression re-runs first), so slots freed at the end of a batch go to the next one. Decisions still happen in order; a deploy stops the younger candidates (they were branched from the old development) and logs them as superseded. Model calls no longer block the test runs.",
     retry: "--depth 2 by default · --depth 1 = one at a time", foot: ["40 runs (+ holdout) · 8 slots shared", "$0.00"]},
@@ -155,9 +158,9 @@ const STEPS = {
 
 const VERSIONS = [
   {id: "v3.1", time: "14:05", title: "Pipelined test step", status: "in review (PR)",
-    steps: ["measure25", "arch", "diagnose2", "change", "precheck", "branch31", "confirm", "decide23", "log"],
+    steps: ["measure25", "arch31", "diagnose2", "change", "precheck", "branch31", "confirm", "decide23", "log"],
     cost: "~$0.45–0.65 + ~$0.10 per archetype (one speculative change more per deploy)", minutes: "per cycle ≈ the test batch alone: Change, pre-check and the judge run while another candidate is tested",
-    changed: "The loop works like a processor pipeline (<code>run.py --depth 2</code>): while candidate k meets the buyers, the change for problem k+1 is written, pre-checked and branched; every batch takes its runs from one shared pool of 8 slots; candidates are decided in order; a deploy flushes the younger ones. After a deploy, the winner's own batch becomes the new baseline when development has exactly its prompt, tools and greeting. The architecture search proposes and tests all archetypes at once through the same pool.",
+    changed: "The loop works like a processor pipeline (<code>run.py --depth 2</code>): while candidate k meets the buyers, the change for problem k+1 is written, pre-checked and branched; every batch takes its runs from one shared pool of 8 slots; candidates are decided in order; a deploy flushes the younger ones (logged as superseded, never decided). After a deploy development is still measured again; <code>--forward</code> (opt-in) reuses the winner's batch instead when development has exactly its prompt, tools and greeting. The architecture search proposes and tests all archetypes at once through the same pool.",
     why: "HappyRobot's test runs are the bottleneck, but the loop left them idle during every diagnosis, change, pre-check and judge call (the model calls even blocked the event loop), and slots emptied while a batch waited for its slowest runs. Checked offline (<code>coach/test_pipeline.py</code>): peak 8/8 slots, the next change is ready before the current batch ends, flush and in-order retire work. Not yet measured on HappyRobot."},
   {id: "v3", time: "14:05", title: "Architecture search before the fixes", status: "in review (PR)",
     steps: ["measure25", "arch", "diagnose2", "change", "precheck", "branch23", "confirm", "decide23", "log"],
