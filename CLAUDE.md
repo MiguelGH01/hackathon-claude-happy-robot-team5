@@ -120,8 +120,7 @@ opener. Workflow archetypes: the agent's model (`model-<id>`), a read-only
 (`fillers-off`, `quote-announce`). Rewrites go through the guard and
 pre-check; workflow changes are applied by code. After each apply, code
 checks conditions 1 and 2 above; 3 and 4 hold by construction. Every
-archetype then meets the same branch measure (public, + holdout with
-`--holdout`) and gate; only the best one that passes the gate and the judge
+archetype then meets the same branch measure (public + holdout, on by default; `--no-holdout` skips it) and gate; only the best one that passes the gate and the judge
 can ship, and only with `--ship`.
 
 **Pipelined (`run.py --depth 2`, the default):** HappyRobot's test runs are
