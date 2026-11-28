@@ -1,6 +1,8 @@
 version,group,measurements,runs,sale_rate,eur_per_round,first,last
 v1 · starting agent,holdout,1,60,0.417,5811.73,13:03,13:03
 v1 · starting agent,public,1,40,0.45,5295.8,12:12,12:12
+v1 · starting agent,scorer,1,20,0.25,3067.0,10:15,10:15
 v4 · needs-matching (coach c3),holdout,2,100,0.45,6670.85,13:51,14:03
-v4 · needs-matching (coach c3),public,1,40,0.525,7107.3,13:40,13:40
-v4 · needs-matching (coach c3),training,1,40,0.575,7742.18,14:14,14:14
+v4 · needs-matching (coach c3),public,3,118,0.483,6630.19,13:40,14:14
+v4 · needs-matching (coach c3),scorer,2,40,0.425,4396.4,13:45,14:00
+v4 · needs-matching (coach c3),training,2,80,0.575,7742.18,14:14,14:14

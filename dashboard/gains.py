@@ -67,7 +67,7 @@ def main() -> None:
     batches.sort(key=lambda b: b[0])
 
     # evolution: one row per (measurement, group)
-    evolution = []
+    evolution, names = [], {}
     for hhmm, label, rows in batches:
         by_group = {}
         for r in rows:
@@ -113,8 +113,31 @@ def main() -> None:
             "first": min(e["time"] for e in es), "last": max(e["time"] for e in es),
         })
 
+    # per test and agent version: every call of that version (our measurements + the scorer's zz runs)
+    calls = {}
+    for hhmm, label, rows in batches:
+        ver = version_at(f"{hhmm[:2]}:{hhmm[2:]}")
+        for r in rows:
+            calls.setdefault((r["test"], ver), []).append(r)
+            names.setdefault(r["test"], r["name"])
+    if scorer_path.exists():
+        for b in json.loads(scorer_path.read_text())["batches"]:
+            for r in b["rows"]:
+                calls.setdefault((r["test"], b["agent_version"]), []).append({"sale": bool(r.get("sale")), "eur": float(r.get("revenue") or 0)})
+    by_version = []
+    for (t, ver), rs in sorted(calls.items()):
+        g = group_of(t)
+        if g not in ("public", "training"):
+            continue
+        n = len(rs)
+        by_version.append({
+            "group": g, "test": t, "name": names.get(t, t).split(" ", 1)[1] if " " in names.get(t, t) else names.get(t, t),
+            "version": ver, "calls": n, "sold": sum(r["sale"] for r in rs),
+            "eur_total": round(sum(r["eur"] for r in rs), 2), "eur_per_call": round(sum(r["eur"] for r in rs) / n, 2),
+        })
+
     # per test: first and latest measurement of development
-    first, last, names = {}, {}, {}
+    first, last = {}, {}
     for hhmm, label, rows in batches:
         per = {}
         for r in rows:
@@ -143,7 +166,7 @@ def main() -> None:
         })
 
     DATA.mkdir(parents=True, exist_ok=True)
-    for name, rows in (("tests.csv", tests), ("evolution.csv", evolution), ("versions.csv", versions)):
+    for name, rows in (("tests.csv", tests), ("evolution.csv", evolution), ("versions.csv", versions), ("by_version.csv", by_version)):
         with open(DATA / name, "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
             w.writeheader()

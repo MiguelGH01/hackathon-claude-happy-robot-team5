@@ -1,7 +1,13 @@
 time,group,source,version,batch,runs,sales,sale_rate,eur_per_round
+10:15,scorer,hackathon,v1 · starting agent,zz-scorer-public-20261128-091502,20,5,0.25,3067.0
 12:12,public,team,v1 · starting agent,baseline,40,18,0.45,5295.8
 13:03,holdout,team,v1 · starting agent,noise-holdout,60,25,0.417,5811.73
 13:40,public,team,v4 · needs-matching (coach c3),dev-1323,40,21,0.525,7107.3
+13:45,scorer,hackathon,v4 · needs-matching (coach c3),zz-scorer-public-20261128-124504,20,8,0.4,3614.4
 13:51,holdout,team,v4 · needs-matching (coach c3),noise-holdout-v4,60,26,0.433,6754.4
+14:00,scorer,hackathon,v4 · needs-matching (coach c3),zz-scorer-public-20261128-130005,20,9,0.45,5178.4
 14:03,holdout,team,v4 · needs-matching (coach c3),dev-holdout,40,19,0.475,6545.52
+14:14,public,team,v4 · needs-matching (coach c3),dev-1414,39,18,0.462,6385.52
+14:14,public,team,v4 · needs-matching (coach c3),dev-public,39,18,0.462,6385.52
+14:14,training,team,v4 · needs-matching (coach c3),dev-1414,40,23,0.575,7742.18
 14:14,training,team,v4 · needs-matching (coach c3),dev-training,40,23,0.575,7742.18

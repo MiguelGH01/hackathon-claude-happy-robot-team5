@@ -127,86 +127,29 @@
   </div>
 
   <div class="lg-pane" id="earnings" role="tabpanel" aria-labelledby="tabbtn-earnings" hidden>
-  <section class="lg-cards" id="headline" aria-label="Totals">
-    <div class="lg-card" id="card-scorer">
-      <span class="lg-label">Earnings · hackathon scorer (zz), 20 public buyers</span>
-      <span class="lg-big" data-draw="sc-eur">—</span>
-      <span class="lg-change" data-draw="sc-change">—</span>
-      <span class="lg-sub" data-draw="sc-sub">—</span>
-      <div class="lg-spark" data-draw="spark-sc" data-source="evolution"></div>
-    </div>
-    <div class="lg-card" id="card-rest">
-      <span class="lg-label">Earnings · holdout, buyers the coach never reads</span>
-      <span class="lg-big" data-draw="hold-eur">—</span>
-      <span class="lg-change" data-draw="hold-change">—</span>
-      <span class="lg-sub">per round of the same 20 holdout buyers (H-01…H-20), our measurement</span>
-      <div class="lg-spark" data-draw="spark-hold" data-source="evolution"></div>
-    </div>
-    <div class="lg-card" id="card-sales">
-      <span class="lg-label">Sales · hackathon scorer (zz), 20 public buyers</span>
-      <span class="lg-big" data-draw="sc-sales">—</span>
-      <span class="lg-change" data-draw="sales-change">—</span>
-      <span class="lg-sub" data-draw="sales-sub">—</span>
-      <div class="lg-spark" data-draw="spark-sales" data-source="evolution"></div>
-    </div>
-  </section>
+    <section id="sold-public">
+      <h2>Public buyers (P): what each version sold</h2>
+      <p class="lg-note">One row per buyer, one column per version of the agent that was live on development. Each cell: calls sold out of calls made, and € per call (12 × monthly fee + setup fee per sale). It counts every call we have on that version: our measurements and the hackathon scorer's own runs. An empty cell means that buyer wasn't called on that version yet.</p>
+      <div class="lg-scroll">
+        <table>
+          <thead><tr data-draw="head-public"></tr></thead>
+          <tbody data-draw="rows-public" data-source="by_version"></tbody>
+          <tfoot data-draw="foot-public"></tfoot>
+        </table>
+      </div>
+    </section>
 
-  <section id="versions">
-    <h2>Evolution by version of the agent</h2>
-    <p class="lg-note">Each row is a version of Pablo that was live on development. Hackathon scorer: the organizers' own runs (zz branches), 1 call per public buyer each time they score. Our 20 public and holdout: our measurements, 2 calls per buyer. € per round = average value of a call × 20 buyers; 12 × monthly fee + setup fee per sale.</p>
-    <div class="lg-scroll">
-      <table>
-        <thead><tr>
-          <th>Version</th>
-          <th class="num">Hackathon scorer (zz)</th>
-          <th class="num">Sold</th>
-          <th class="num">Our 20 public</th>
-          <th class="num">Sold</th>
-          <th class="num">Holdout</th>
-          <th class="num">Sold</th>
-        </tr></thead>
-        <tbody data-draw="rows-versions" data-source="versions"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="public">
-    <h2>What we earn on each public buyer</h2>
-    <p class="lg-note">€ per call: the average value of one call with that buyer, at the first measurement of development and at the latest one. Gain is the difference. 2 calls per buyer per measurement, so one call that goes the other way moves a buyer by half its value.</p>
-    <div class="lg-scroll">
-      <table data-source="tests" data-row-key="test">
-        <thead><tr>
-          <th data-field="test">Buyer</th>
-          <th data-field="name">Who</th>
-          <th class="num" data-field="start_eur_per_call">€ per call, start</th>
-          <th class="num" data-field="now_eur_per_call">€ per call, now</th>
-          <th class="num" data-field="gain_eur_per_call">Gain</th>
-          <th class="num" data-field="now_sale_rate">Calls sold, start → now</th>
-        </tr></thead>
-        <tbody data-draw="rows-public"></tbody>
-        <tfoot data-draw="foot-public"></tfoot>
-      </table>
-    </div>
-  </section>
-
-  <section id="rest">
-    <h2>What we earn on the other buyers</h2>
-    <p class="lg-note">Holdout (H-): buyers built like the hidden ones and never read by the coach. Training (T-): buyers the coach may learn from. A buyer with no start value was first measured after the coach's first change went live; H-21…H-24 and T-21…T-24 are the BlueWave buyers added with the 13:45 market update.</p>
-    <div class="lg-scroll">
-      <table data-source="tests" data-row-key="test">
-        <thead><tr>
-          <th data-field="test">Buyer</th>
-          <th data-field="name">Who</th>
-          <th class="num" data-field="start_eur_per_call">€ per call, start</th>
-          <th class="num" data-field="now_eur_per_call">€ per call, now</th>
-          <th class="num" data-field="gain_eur_per_call">Gain</th>
-          <th class="num" data-field="now_sale_rate">Calls sold, start → now</th>
-        </tr></thead>
-        <tbody data-draw="rows-rest"></tbody>
-        <tfoot data-draw="foot-rest"></tfoot>
-      </table>
-    </div>
-  </section>
+    <section id="sold-training">
+      <h2>Training buyers (T): what each version sold</h2>
+      <p class="lg-note">Our own buyers, built like the public ones; T-21…T-24 are the BlueWave buyers added with the 13:45 market update. Same cells as above.</p>
+      <div class="lg-scroll">
+        <table>
+          <thead><tr data-draw="head-training"></tr></thead>
+          <tbody data-draw="rows-training" data-source="by_version"></tbody>
+          <tfoot data-draw="foot-training"></tfoot>
+        </table>
+      </div>
+    </section>
   </div>
 </div>
 
@@ -216,176 +159,81 @@
   window.lgSigned = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + '€' + d3.format(',.0f')(Math.abs(v));
   window.lgPct = (v) => d3.format('.0%')(v);
 
-  dash.calc('totals', {
-    title: 'First and latest measurement of development',
-    description: 'For each group of buyers (hackathon scorer zz, our public, holdout): € per round of 20 buyers and share of calls sold at the first and at the latest measurement of development.',
-    inputs: ['evolution'],
-    fn: (evolution) => {
+  const bv = () => { const q = dash.data('by_version'); return q.status === 'ok' ? q.data : null; };
+  const versionsOf = (rows) => Array.from(new Set(rows.map((r) => r.version))).sort();
+
+  dash.calc('version_totals', {
+    title: 'Sales by version and group',
+    description: 'Per group of buyers (public P, training T) and version of the agent: calls made, calls sold, share sold, € in total and € per call, summed over every buyer.',
+    inputs: ['by_version'],
+    fn: (rows) => {
       const out = [];
-      for (const group of ['scorer', 'public', 'holdout']) {
-        const rs = evolution.filter((e) => e.group === group).sort((a, b) => d3.ascending(a.time, b.time));
+      for (const group of ['public', 'training']) for (const version of versionsOf(rows)) {
+        const rs = rows.filter((r) => r.group === group && r.version === version);
         if (!rs.length) continue;
-        const f = rs[0], l = rs[rs.length - 1];
-        out.push({
-          group,
-          start_eur: +f.eur_per_round, now_eur: +l.eur_per_round, change_eur: +(l.eur_per_round - f.eur_per_round).toFixed(2),
-          start_rate: +f.sale_rate, now_rate: +l.sale_rate, start_at: f.time, now_at: l.time, measurements: rs.length,
-        });
+        const calls = d3.sum(rs, (r) => +r.calls), sold = d3.sum(rs, (r) => +r.sold), eur = d3.sum(rs, (r) => +r.eur_total);
+        out.push({ group, version, buyers: rs.length, calls, sold, sale_rate: +(sold / calls).toFixed(3), eur_total: +eur.toFixed(2), eur_per_call: +(eur / calls).toFixed(2) });
       }
       return out;
     },
   });
 
-  const tot = (group) => { const q = dash.data('totals'); return q.status === 'ok' && q.data ? q.data.find((r) => r.group === group) || null : null; };
-  const markTot = (el, group, field) => { el.setAttribute('data-source', 'totals'); el.setAttribute('data-field', field); el.setAttribute('data-where', 'group=' + group); };
-  const tone = (el, v) => { el.classList.toggle('lg-good', v > 0); el.classList.toggle('lg-bad', v < 0); };
-
   dash.draw('takeaway', (el) => {
-    const sc = tot('scorer'), p = tot('public'), h = tot('holdout');
     el.classList.remove('dash-skeleton');
-    const lead = sc ? sc : p;
-    if (!lead) { el.textContent = 'No measurement of development yet.'; return; }
-    const who = sc ? 'The hackathon scorer' : 'Our measurement';
-    const first = lead.measurements > 1 ? `, ${lgSigned(lead.change_eur)} since ${lead.start_at},` : '';
-    const hold = h && h.measurements > 1 ? ` On the holdout buyers the coach never reads: ${lgEur(h.now_eur)} per round, ${lgSigned(h.change_eur)} since ${h.start_at}.` : '';
-    el.textContent = `${who} now values the 20 public buyers at ${lgEur(lead.now_eur)} per round${first} selling ${lgPct(lead.now_rate)} of calls.` + hold;
+    const q = dash.data('version_totals');
+    if (q.status !== 'ok' || !q.data) { el.textContent = '—'; return; }
+    const pub = q.data.filter((r) => r.group === 'public');
+    if (!pub.length) { el.textContent = 'No public buyer has been called yet.'; return; }
+    el.textContent = pub.map((r) => `${r.version} sold ${r.sold} of ${r.calls} public calls (${lgPct(r.sale_rate)}), ${lgEur(r.eur_per_call)} per call`).join('; ') + '.';
   });
 
-  for (const [g, eurId, chId] of [['scorer', 'sc-eur', 'sc-change'], ['holdout', 'hold-eur', 'hold-change']]) {
-    dash.draw(eurId, (el) => { const t = tot(g); el.textContent = t ? lgEur(t.now_eur) : '—'; if (t) markTot(el, g, 'now_eur'); });
-    dash.draw(chId, (el) => {
-      const t = tot(g);
-      if (!t) { el.textContent = '—'; return; }
-      if (t.measurements < 2) { el.textContent = `measured once, ${t.now_at}`; tone(el, 0); return; }
-      el.textContent = `${lgSigned(t.change_eur)} since ${t.start_at}`; tone(el, t.change_eur); markTot(el, g, 'change_eur');
-    });
-  }
-  dash.draw('sc-sub', (el) => { const t = tot('scorer'); el.textContent = t ? `per round of the 20 buyers · ${t.measurements} scorer run${t.measurements === 1 ? '' : 's'}, last ${t.now_at}` : 'the scorer has not graded development yet'; });
-  dash.draw('sc-sales', (el) => { const t = tot('scorer'); el.textContent = t ? lgPct(t.now_rate) : '—'; if (t) markTot(el, 'scorer', 'now_rate'); });
-  dash.draw('sales-change', (el) => {
-    const t = tot('scorer'); if (!t) { el.textContent = '—'; return; }
-    if (t.measurements < 2) { el.textContent = `measured once, ${t.now_at}`; tone(el, 0); return; }
-    const pts = Math.round((t.now_rate - t.start_rate) * 100);
-    el.textContent = `${pts >= 0 ? '+' : '−'}${Math.abs(pts)} points since ${t.start_at}`; tone(el, pts);
-  });
-  dash.draw('sales-sub', (el) => {
-    const t = tot('scorer'), p = tot('public');
-    el.textContent = (t ? `of calls sold, from ${lgPct(t.start_rate)}` : 'of calls sold') + (p ? ` · our measurement ${lgPct(p.now_rate)}` : '');
-  });
-
-  // sparkline: one point per measurement of development
-  const spark = (group, field, fmt) => ({
-    mount: () => { const tip = document.createElement('div'); tip.className = 'lg-tip'; tip.hidden = true; return { tip }; },
-    update: (el, made) => {
-      const q = dash.data('evolution');
-      if (q.status === 'error') { const s = document.createElement('span'); s.className = 'lg-error'; s.textContent = 'Could not load the measurements.'; el.replaceChildren(s); return; }
-      if (q.status !== 'ok') { el.replaceChildren(); return; }
-      const rs = q.data.filter((e) => e.group === group).map((e) => ({ t: e.time, v: +e[field], n: +e.runs, b: e.batch }));
-      if (!rs.length) { el.replaceChildren(); return; }
-      const W = el.clientWidth || 240, H = 56, m = { t: 8, r: 8, b: 14, l: 8 };
-      const x = d3.scalePoint().domain(rs.map((r) => r.t)).range([m.l, W - m.r]).padding(rs.length === 1 ? 0.5 : 0);
-      const ext = d3.extent(rs, (r) => r.v); const pad = (ext[1] - ext[0]) * 0.15 || Math.abs(ext[1]) * 0.1 || 1;
-      const y = d3.scaleLinear().domain([ext[0] - pad, ext[1] + pad]).range([H - m.b, m.t]);
-      const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
-        .attr('aria-label', `${group} buyers, ${field === 'sale_rate' ? 'share of calls sold' : '€ per round'} at each measurement of development: ` + rs.map((r) => `${r.t} ${fmt(r.v)}`).join(', '));
-      if (rs.length > 1) {
-        svg.append('path').datum(rs).attr('d', d3.area().x((r) => x(r.t)).y0(H - m.b).y1((r) => y(r.v)))
-          .style('fill', dash.colors[0]).style('opacity', 0.12);
-        svg.append('path').datum(rs).attr('fill', 'none').style('stroke', dash.colors[0]).attr('stroke-width', 2)
-          .attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r.v)));
-      }
-      svg.append('g').selectAll('circle').data(rs).join('circle')
-        .attr('cx', (r) => x(r.t)).attr('cy', (r) => y(r.v)).attr('r', (r, i) => i === rs.length - 1 ? 4 : 2.5).style('fill', dash.colors[0])
-        .on('pointerenter', (ev, r) => {
-          made.tip.textContent = `${r.t} · ${fmt(r.v)} · ${r.n} calls (${r.b})`; made.tip.hidden = false;
-          const px = x(r.t) / W * el.clientWidth;
-          made.tip.style.left = Math.max(0, Math.min(px - 60, el.clientWidth - 200)) + 'px'; made.tip.style.top = '-30px';
-        })
-        .on('pointerleave', () => { made.tip.hidden = true; });
-      svg.append('g').selectAll('text').data(rs).join('text')
-        .attr('x', (r) => x(r.t)).attr('y', H - 1).attr('text-anchor', (r, i) => rs.length === 1 ? 'middle' : i === 0 ? 'start' : i === rs.length - 1 ? 'end' : 'middle')
-        .style('fill', 'var(--cds-text-secondary)').style('font-size', '10px').text((r) => r.t);
-      el.replaceChildren(svg.node(), made.tip);
-    },
-  });
-  dash.draw('spark-sc', spark('scorer', 'eur_per_round', lgEur));
-  dash.draw('spark-hold', spark('holdout', 'eur_per_round', lgEur));
-  dash.draw('spark-sales', spark('scorer', 'sale_rate', lgPct));
-
-  dash.draw('rows-versions', (tb) => {
-    const q = dash.data('versions');
-    tb.replaceChildren();
-    if (q.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 7; td.className = 'lg-error'; td.textContent = 'Could not load the versions.'; return; }
+  const head = (group) => (tr) => {
+    const rows = bv(); tr.replaceChildren();
+    const vs = rows ? versionsOf(rows.filter((r) => r.group === group)) : [];
+    for (const [t, cls] of [['Buyer', ''], ['Who', ''], ...vs.map((v) => [v, 'num'])]) { const th = document.createElement('th'); th.textContent = t; if (cls) th.className = cls; tr.append(th); }
+  };
+  const cell = (td, r) => {
+    td.className = 'num';
+    if (!r) { td.textContent = '—'; return; }
+    const sold = +r.sold, calls = +r.calls, eur = +r.eur_per_call;
+    const p = document.createElement('span'); p.className = 'lg-pill' + (sold === 0 ? ' down' : sold === calls ? ' up' : '');
+    p.textContent = `${sold}/${calls} sold`;
+    const e = document.createElement('div'); e.className = 'lg-sub'; e.textContent = `${lgEur(eur)} per call`;
+    td.append(p, e);
+  };
+  const rowsFor = (group) => (tb) => {
+    const q = dash.data('by_version'); tb.replaceChildren();
+    if (q.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 4; td.className = 'lg-error'; td.textContent = 'Could not load the sales by version.'; return; }
     if (q.status !== 'ok') return;
-    const vs = Array.from(new Set(q.data.map((r) => r.version))).sort();
-    for (const v of vs) {
-      const tr = tb.insertRow(); const td0 = tr.insertCell(); td0.textContent = v;
-      for (const g of ['scorer', 'public', 'holdout']) {
-        const r = q.data.find((x) => x.version === v && x.group === g);
-        const a = tr.insertCell(), b = tr.insertCell(); a.className = b.className = 'num';
-        if (!r) { a.textContent = '—'; b.textContent = '—'; continue; }
-        a.textContent = lgEur(+r.eur_per_round); a.title = `${r.measurements} measurement(s), ${r.runs} calls, ${r.first}–${r.last}`;
-        a.setAttribute('data-source', 'versions'); a.setAttribute('data-field', 'eur_per_round'); a.setAttribute('data-where', `version=${encodeURIComponent(v)}&group=${g}`);
-        b.textContent = lgPct(+r.sale_rate);
-      }
-    }
-  });
-
-  const rowsFor = (pred) => (tb) => {
-    const q = dash.data('tests');
-    tb.replaceChildren();
-    if (q.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 6; td.className = 'lg-error'; td.textContent = 'Could not load the buyers.'; return; }
-    if (q.status !== 'ok') return;
-    for (const r of q.data.filter(pred)) {
-      const tr = tb.insertRow();
-      const s = lgNum(r.start_eur_per_call), n = lgNum(r.now_eur_per_call), g = lgNum(r.gain_eur_per_call);
-      const sr = lgNum(r.start_sale_rate), nr = lgNum(r.now_sale_rate);
-      const cells = [r.test, r.name, s == null ? '—' : lgEur(s), n == null ? '—' : lgEur(n), null,
-        (sr == null ? '' : lgPct(sr) + ' → ') + (nr == null ? '—' : lgPct(nr))];
-      cells.forEach((v, i) => {
-        const td = tr.insertCell();
-        if (i === 1) td.className = 'who'; else if (i > 1) td.className = 'num';
-        if (i === 4) {
-          if (g == null) { td.textContent = '—'; }
-          else { const p = document.createElement('span'); p.className = 'lg-pill' + (g > 0 ? ' up' : g < 0 ? ' down' : ''); p.textContent = lgSigned(g); td.append(p); }
-        } else td.textContent = v;
-      });
+    const rs = q.data.filter((r) => r.group === group), vs = versionsOf(rs);
+    for (const t of Array.from(new Set(rs.map((r) => r.test))).sort()) {
+      const tr = tb.insertRow(); const mine = rs.filter((r) => r.test === t);
+      tr.insertCell().textContent = t;
+      const who = tr.insertCell(); who.className = 'who'; who.textContent = mine[0].name;
+      for (const v of vs) { const r = mine.find((x) => x.version === v); const td = tr.insertCell(); cell(td, r);
+        if (r) { td.setAttribute('data-source', 'by_version'); td.setAttribute('data-field', 'sold'); td.setAttribute('data-where', `test=${t}&version=${encodeURIComponent(v)}`); } }
     }
   };
-  dash.draw('rows-public', rowsFor((r) => r.group === 'public'));
-  dash.draw('rows-rest', rowsFor((r) => r.group !== 'public'));
-
-  dash.calc('test_totals', {
-    title: 'Gain summed over buyers',
-    description: 'Per group of tables (public; holdout and training): sum and mean over buyers of € per call at the start and now, and their difference, over buyers measured at both times.',
-    inputs: ['tests'],
-    fn: (tests) => [['public', (t) => t.group === 'public'], ['rest', (t) => t.group !== 'public']].map(([table, pred]) => {
-      const both = tests.filter(pred).filter((t) => t.start_eur_per_call !== null && t.start_eur_per_call !== '');
-      const start = d3.sum(both, (t) => +t.start_eur_per_call), now = d3.sum(both, (t) => +t.now_eur_per_call);
-      const n = both.length || 1;
-      return { table, buyers: both.length, start: +start.toFixed(2), now: +now.toFixed(2), gain: +(now - start).toFixed(2),
-        mean_start: +(start / n).toFixed(2), mean_now: +(now / n).toFixed(2), mean_gain: +((now - start) / n).toFixed(2) };
-    }),
-  });
-  const footFor = (table) => (tf) => {
-    const q = dash.data('test_totals');
-    tf.replaceChildren();
+  const footFor = (group) => (tf) => {
+    const q = dash.data('version_totals'); tf.replaceChildren();
     if (q.status !== 'ok' || !q.data) return;
-    const t = q.data.find((r) => r.table === table);
-    if (!t || !t.buyers) return;
-    for (const [label, sKey, nKey, gKey, what] of [['Mean per buyer', 'mean_start', 'mean_now', 'mean_gain', `average over ${t.buyers} buyers`], ['Total', 'start', 'now', 'gain', `${t.buyers} buyers measured at start and now`]]) {
-      const tr = tf.insertRow();
-      const cells = [label, what, lgEur(t[sKey]), lgEur(t[nKey]), null, ''];
-      cells.forEach((v, i) => {
-        const td = tr.insertCell(); if (i > 1) td.className = 'num';
-        if (i === 4) { const p = document.createElement('span'); p.className = 'lg-pill' + (t[gKey] > 0 ? ' up' : t[gKey] < 0 ? ' down' : ''); p.textContent = lgSigned(t[gKey]);
-          p.setAttribute('data-source', 'test_totals'); p.setAttribute('data-field', gKey); p.setAttribute('data-where', 'table=' + table); td.append(p); }
-        else td.textContent = v;
-      });
+    const rows = bv(); if (!rows) return;
+    const vs = versionsOf(rows.filter((r) => r.group === group));
+    const tr = tf.insertRow(); tr.insertCell().textContent = 'All buyers'; const w = tr.insertCell(); w.className = 'who'; w.textContent = 'sold out of calls made, € per call';
+    for (const v of vs) {
+      const t = q.data.find((r) => r.group === group && r.version === v); const td = tr.insertCell(); td.className = 'num';
+      if (!t) { td.textContent = '—'; continue; }
+      const p = document.createElement('span'); p.textContent = `${t.sold}/${t.calls} sold · ${lgPct(t.sale_rate)}`;
+      p.setAttribute('data-source', 'version_totals'); p.setAttribute('data-field', 'sold'); p.setAttribute('data-where', `group=${group}&version=${encodeURIComponent(v)}`);
+      const e = document.createElement('div'); e.className = 'lg-sub'; e.textContent = `${lgEur(t.eur_per_call)} per call`;
+      td.append(p, e);
     }
   };
-  dash.draw('foot-public', footFor('public'));
-  dash.draw('foot-rest', footFor('rest'));
+  for (const g of ['public', 'training']) {
+    dash.draw('head-' + g, head(g));
+    dash.draw('rows-' + g, rowsFor(g));
+    dash.draw('foot-' + g, footFor(g));
+  }
 </script>
 <script>
   // ── Tabs: only toggles hidden / aria-selected (no drawing) ──

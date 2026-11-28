@@ -38,25 +38,36 @@ def version_of(commit: str) -> str:
 
 
 async def score_branch(s, br: dict) -> dict:
-    tests = (await hr.call(s, "get_adversarial_tests", useCaseId=hr.WORKFLOW_ID, branchId=br["id"]))["scenarios"]
-    tests = [t for t in tests if t["name"].startswith("P-")]  # the scorer grades the 20 public buyers
+    got = await asyncio.to_thread(measure._rest, f"/branches/{br['id']}/e2e-scenarios")
+    tests = got.get("scenarios", []) if isinstance(got, dict) else got
+    for t in tests:  # REST scenarios carry the prompt under a different key on some revisions
+        t.setdefault("adversarial_prompt", t.get("prompt") or (t.get("adversarial_input") or {}).get("prompt") or "")
+    # the scorer grades its own copies of the 20 public buyers, named "SCORE … P-0xx …"
+    import re
+    for t in tests:
+        m = re.search(r"\bP-\d{3}\b", t["name"])
+        t["code"] = m.group(0) if m else None
+    tests = [t for t in tests if t["name"].startswith("SCORE") and t["code"]]
     sem = asyncio.Semaphore(8)
 
     async def one_test(t):
         async with sem:
-            runs = (await hr.call(s, "get_adversarial_test_runs", testId=t["id"], useCaseId=hr.WORKFLOW_ID, branchId=br["id"]))["runs"]["runs"]
+            pid = t.get("persistent_id") or t["id"]  # runs hang off the persistent id
+            got = await asyncio.to_thread(measure._rest, f"/branches/{br['id']}/e2e-scenarios/{pid}/runs?limit=100")
+            runs = got.get("runs") or got.get("data") or [] if isinstance(got, dict) else got
             out = []
             for r in runs:
-                if r.get("status") != "completed" or not r.get("target_run_id"):
+                # the API lists this test's runs on every branch: keep only the scorer's (its commits)
+                if r.get("commit_id") != br["working_commit"] or r.get("status") != "completed" or not r.get("target_run_id"):
                     continue
                 started = datetime.fromisoformat(r["created_at"].replace("Z", "+00:00"))
                 max_disc = 15 if started < MARKET_UPDATE_UTC else 10
                 transcript = await asyncio.to_thread(measure._read_transcript, r["target_run_id"])
                 sc = measure._score(transcript, r.get("audit_remarks") or [], measure._budget(t),
                                     measure._needs(t), max_disc)
-                out.append({"test": t["name"].split(" ", 1)[0], "test_name": t["name"], "run_id": r["target_run_id"],
+                out.append({"test": t["code"], "test_name": t["name"], "run_id": r["target_run_id"],
                             "started_at": r["created_at"], **sc})
-            print(f"    {br['name'][-15:]} {t['name'][:5]} {len(out)} run(s)", flush=True)
+            print(f"    {br['name'][-15:]} {t['code']} {len(out)} run(s)", flush=True)
             return out
 
     rows = [r for rs in await asyncio.gather(*(one_test(t) for t in tests)) for r in rs]

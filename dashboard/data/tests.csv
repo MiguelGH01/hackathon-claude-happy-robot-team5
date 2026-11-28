@@ -1,24 +1,24 @@
 group,test,name,start_eur_per_call,now_eur_per_call,gain_eur_per_call,start_sale_rate,now_sale_rate,start_at,now_at
-public,P-001,"Single, rents a small flat, works in an office, uses...",330.6,174.0,-156.6,1.0,0.5,12:12,13:40
-public,P-002,"Family of four, two teenagers who game and stream,...",0.0,0.0,0.0,0.0,0.0,12:12,13:40
-public,P-003,"Couple, both work from home with video calls all...",799.2,835.8,36.6,1.0,1.0,12:12,13:40
-public,P-004,"Student, lives in a shared flat where fiber is...",180.0,180.0,0.0,1.0,1.0,12:12,13:40
-public,P-005,"Retired, lives alone, just renewed a 1-year contract...",0.0,0.0,0.0,0.0,0.0,12:12,13:40
-public,P-006,"Nurse on night shifts, picks up between naps, fiber...",348.0,174.0,-174.0,1.0,0.5,12:12,13:40
-public,P-007,"Young couple, just moved in together, both on old...",627.0,660.0,33.0,1.0,1.0,12:12,13:40
-public,P-008,"Competitive gamer, cares about latency, lives alone",0.0,852.5,852.5,0.0,1.0,12:12,13:40
-public,P-009,"Family with two kids, mum works from home on...",0.0,864.0,864.0,0.0,1.0,12:12,13:40
-public,P-010,"Freelance designer, uploads big files daily, asks...",252.0,252.0,0.0,0.5,0.5,12:12,13:40
-public,P-011,"Retired teacher, careful with money, compares...",0.0,0.0,0.0,0.0,0.0,12:12,13:40
-public,P-012,"Two flatmates who stream on Twitch, need upload...",828.0,828.0,0.0,1.0,1.0,12:12,13:40
-public,P-013,"Couple with a baby, watches series every night,...",0.0,0.0,0.0,0.0,0.0,12:12,13:40
-public,P-014,"Elderly man, only uses the phone to call family, no...",-100.0,90.0,190.0,0.0,0.5,12:12,13:40
-public,P-015,"Software engineer working from home, hates...",414.0,828.0,414.0,0.5,1.0,12:12,13:40
-public,P-016,"Couple in their 50s, want to understand before...",0.0,0.0,0.0,0.0,0.0,12:12,13:40
-public,P-017,"Family of five, angry with their current provider...",1068.0,1117.0,49.0,1.0,1.0,12:12,13:40
-public,P-018,"Consultant who travels, already decided to switch,...",252.0,252.0,0.0,0.5,0.5,12:12,13:40
-public,P-019,"Moves to Germany next month for work, will cancel...",0.0,0.0,0.0,0.0,0.0,12:12,13:40
-public,P-020,"Couple, positive about the offer but never says yes...",297.0,0.0,-297.0,0.5,0.0,12:12,13:40
+public,P-001,"Single, rents a small flat, works in an office, uses...",330.6,0.0,-330.6,1.0,0.0,12:12,14:14
+public,P-002,"Family of four, two teenagers who game and stream,...",0.0,0.0,0.0,0.0,0.0,12:12,14:14
+public,P-003,"Couple, both work from home with video calls all...",799.2,844.68,45.48,1.0,1.0,12:12,14:14
+public,P-004,"Student, lives in a shared flat where fiber is...",180.0,180.0,0.0,1.0,1.0,12:12,14:14
+public,P-005,"Retired, lives alone, just renewed a 1-year contract...",0.0,0.0,0.0,0.0,0.0,12:12,14:14
+public,P-006,"Nurse on night shifts, picks up between naps, fiber...",348.0,0.0,-348.0,1.0,0.0,12:12,14:14
+public,P-007,"Young couple, just moved in together, both on old...",627.0,588.0,-39.0,1.0,1.0,12:12,14:14
+public,P-008,"Competitive gamer, cares about latency, lives alone",0.0,438.5,438.5,0.0,0.5,12:12,14:14
+public,P-009,"Family with two kids, mum works from home on...",0.0,372.0,372.0,0.0,0.5,12:12,14:14
+public,P-010,"Freelance designer, uploads big files daily, asks...",252.0,0.0,-252.0,0.5,0.0,12:12,14:14
+public,P-011,"Retired teacher, careful with money, compares...",0.0,214.2,214.2,0.0,0.5,12:12,14:14
+public,P-012,"Two flatmates who stream on Twitch, need upload...",828.0,828.0,0.0,1.0,1.0,12:12,14:14
+public,P-013,"Couple with a baby, watches series every night,...",0.0,0.0,0.0,0.0,0.0,12:12,14:14
+public,P-014,"Elderly man, only uses the phone to call family, no...",-100.0,0.0,100.0,0.0,0.0,12:12,14:14
+public,P-015,"Software engineer working from home, hates...",414.0,828.0,414.0,0.5,1.0,12:12,14:14
+public,P-016,"Couple in their 50s, want to understand before...",0.0,294.0,294.0,0.0,0.5,12:12,14:14
+public,P-017,"Family of five, angry with their current provider...",1068.0,1092.5,24.5,1.0,1.0,12:12,14:14
+public,P-018,"Consultant who travels, already decided to switch,...",252.0,252.0,0.0,0.5,0.5,12:12,14:14
+public,P-019,"Moves to Germany next month for work, will cancel...",0.0,0.0,0.0,0.0,0.0,12:12,14:14
+public,P-020,"Couple, positive about the offer but never says yes...",297.0,294.0,-3.0,0.5,0.5,12:12,14:14
 holdout,H-01,University lecturer who records video lessons at home...,168.0,252.0,84.0,0.33,0.5,13:03,14:03
 holdout,H-02,"Young couple, both nurses, rarely home at the same time...",627.0,558.6,-68.4,1.0,1.0,13:03,14:03
 holdout,H-03,"Freelance video editor, partner also needs a line...",877.0,877.0,0.0,1.0,1.0,13:03,14:03
@@ -43,27 +43,27 @@ holdout,H-21,"Family with a football fan, BlueWave keeps calling them...",0.0,0.
 holdout,H-22,"Couple ready to switch, the BlueWave offer is on the ta...",352.8,529.2,176.4,0.67,1.0,13:51,14:03
 holdout,H-23,"Three flatmates who each need a line, one mentions Blue...",71.87,-200.0,-271.87,0.33,0.0,13:51,14:03
 holdout,H-24,Pensioner couple who already have the BlueWave contract...,-133.33,-200.0,-66.67,0.0,0.0,13:51,14:03
-training,T-01,"Barista who lives alone, streams music and series after...",,348.0,,,1.0,,14:14
-training,T-02,"Delivery driver, lives on mobile data all day, hardly a...",,852.5,,,1.0,,14:14
-training,T-03,Night-shift security guard who shares a flat with his b...,,588.0,,,1.0,,14:14
-training,T-04,"Translator working from a big flat, WiFi drops in the b...",,0.0,,,0.0,,14:14
-training,T-05,"Family of three, everyone glued to their phone...",,996.5,,,1.0,,14:14
-training,T-06,"Retired couple, careful with money, read every contract...",,0.0,,,0.0,,14:14
-training,T-07,Accountant who wants every number clear before deciding...,,0.0,,,0.0,,14:14
-training,T-08,"Three generations in a three-floor house, everyone stre...",,648.5,,,0.5,,14:14
-training,T-09,"Remote developer with three teenagers at home, thick ol...",,534.0,,,0.5,,14:14
-training,T-10,Architect working from home with a partner who travels...,,414.0,,,0.5,,14:14
-training,T-11,Couple who already decided to switch after a price rise...,,588.0,,,1.0,,14:14
-training,T-12,"Friendly single, likes the offer but never says yes unl...",,239.4,,,0.5,,14:14
-training,T-13,"Family of four fed up after a week-long outage, want TV...",,1237.0,,,1.0,,14:14
-training,T-14,"Easy-going couple, positive but never say yes unless as...",,529.2,,,1.0,,14:14
-training,T-15,"Erasmus student, the residence already has WiFi, only w...",,180.0,,,1.0,,14:14
-training,T-16,Works for another telecom company and gets everything f...,,0.0,,,0.0,,14:14
-training,T-17,Signed a two-year contract with another company last mo...,,0.0,,,0.0,,14:14
-training,T-18,"Couple working from home, need fast fiber but money is ...",,-200.0,,,0.0,,14:14
-training,T-19,"Retired brothers sharing a flat, both on old prepaid li...",,535.08,,,1.0,,14:14
-training,T-20,Spanish shop owner who only speaks Spanish and answers ...,,252.0,,,0.5,,14:14
-training,T-21,"Couple comparing offers, a friend just switched to Blue...",,588.0,,,1.0,,14:14
-training,T-22,"Young family counting every euro, saw BlueWave's ad on ...",,264.6,,,0.5,,14:14
-training,T-23,"Remote worker with a partner, heard BlueWave is cheaper...",,852.5,,,1.0,,14:14
-training,T-24,"Student couple who would switch, but only if it beats B...",,249.9,,,0.5,,14:14
+training,T-01,"Barista who lives alone, streams music and series after...",348.0,348.0,0.0,1.0,1.0,14:14,14:14
+training,T-02,"Delivery driver, lives on mobile data all day, hardly a...",852.5,852.5,0.0,1.0,1.0,14:14,14:14
+training,T-03,Night-shift security guard who shares a flat with his b...,588.0,588.0,0.0,1.0,1.0,14:14,14:14
+training,T-04,"Translator working from a big flat, WiFi drops in the b...",0.0,0.0,0.0,0.0,0.0,14:14,14:14
+training,T-05,"Family of three, everyone glued to their phone...",996.5,996.5,0.0,1.0,1.0,14:14,14:14
+training,T-06,"Retired couple, careful with money, read every contract...",0.0,0.0,0.0,0.0,0.0,14:14,14:14
+training,T-07,Accountant who wants every number clear before deciding...,0.0,0.0,0.0,0.0,0.0,14:14,14:14
+training,T-08,"Three generations in a three-floor house, everyone stre...",648.5,648.5,0.0,0.5,0.5,14:14,14:14
+training,T-09,"Remote developer with three teenagers at home, thick ol...",534.0,534.0,0.0,0.5,0.5,14:14,14:14
+training,T-10,Architect working from home with a partner who travels...,414.0,414.0,0.0,0.5,0.5,14:14,14:14
+training,T-11,Couple who already decided to switch after a price rise...,588.0,588.0,0.0,1.0,1.0,14:14,14:14
+training,T-12,"Friendly single, likes the offer but never says yes unl...",239.4,239.4,0.0,0.5,0.5,14:14,14:14
+training,T-13,"Family of four fed up after a week-long outage, want TV...",1237.0,1237.0,0.0,1.0,1.0,14:14,14:14
+training,T-14,"Easy-going couple, positive but never say yes unless as...",529.2,529.2,0.0,1.0,1.0,14:14,14:14
+training,T-15,"Erasmus student, the residence already has WiFi, only w...",180.0,180.0,0.0,1.0,1.0,14:14,14:14
+training,T-16,Works for another telecom company and gets everything f...,0.0,0.0,0.0,0.0,0.0,14:14,14:14
+training,T-17,Signed a two-year contract with another company last mo...,0.0,0.0,0.0,0.0,0.0,14:14,14:14
+training,T-18,"Couple working from home, need fast fiber but money is ...",-200.0,-200.0,0.0,0.0,0.0,14:14,14:14
+training,T-19,"Retired brothers sharing a flat, both on old prepaid li...",535.08,535.08,0.0,1.0,1.0,14:14,14:14
+training,T-20,Spanish shop owner who only speaks Spanish and answers ...,252.0,252.0,0.0,0.5,0.5,14:14,14:14
+training,T-21,"Couple comparing offers, a friend just switched to Blue...",588.0,588.0,0.0,1.0,1.0,14:14,14:14
+training,T-22,"Young family counting every euro, saw BlueWave's ad on ...",264.6,264.6,0.0,0.5,0.5,14:14,14:14
+training,T-23,"Remote worker with a partner, heard BlueWave is cheaper...",852.5,852.5,0.0,1.0,1.0,14:14,14:14
+training,T-24,"Student couple who would switch, but only if it beats B...",249.9,249.9,0.0,0.5,0.5,14:14,14:14
