@@ -58,6 +58,7 @@ Apply exactly that one change, nothing else:
 Return the complete new prompt (or the complete new tool description)."""
 
 
+USE_PRECHECK = True  # run.py --no-precheck turns it off (it runs no HappyRobot test: Opus rereads 3 selling calls)
 PRECHECK_MODEL = "claude-opus-5-5"
 PRECHECK_EFFORT = "high"
 PRECHECK_PRICE_IN, PRECHECK_PRICE_OUT = 4.0, 20.0
@@ -233,7 +234,7 @@ async def change(label: str, problem_no: int, diagnosis: str | None = None) -> d
             spec: ChangeSpec = resp.parsed_output
             cost += resp.usage.input_tokens / 1e6 * PRICE_IN + resp.usage.output_tokens / 1e6 * PRICE_OUT
             errors = guard(spec, cfg, facts)
-            if not errors:
+            if not errors and USE_PRECHECK:
                 old_t = cfg["prompt"] if spec.target == "prompt" else str(cfg["tools"].get(spec.tool_name, ""))
                 new_t = spec.new_prompt if spec.target == "prompt" else spec.new_tool_description
                 pc, pc_cost = await asyncio.to_thread(precheck, spec, _diff(old_t, new_t), selling)
@@ -241,7 +242,7 @@ async def change(label: str, problem_no: int, diagnosis: str | None = None) -> d
                 checks.append(pc.model_dump())
                 if pc.veto:
                     errors = [f"pre-check: {r}" for r in pc.reasons] or ["pre-check veto"]
-            print(f"attempt {attempt}: tokens in {resp.usage.input_tokens} out {resp.usage.output_tokens} · {errors or 'guard ok · pre-check ok'}")
+            print(f"attempt {attempt}: tokens in {resp.usage.input_tokens} out {resp.usage.output_tokens} · {errors or ('guard ok · pre-check ok' if USE_PRECHECK else 'guard ok')}")
             if not errors:
                 break
             messages += [

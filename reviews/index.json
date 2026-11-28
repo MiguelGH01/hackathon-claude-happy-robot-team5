@@ -309,5 +309,160 @@
   "sales": 8,
   "runs": 20,
   "revenue": 4573.0
+ },
+ {
+  "id": "06_dev-1431r1/1_1446",
+  "time": "1446",
+  "kind": "diagnosis r1",
+  "label": "dev-1431r1",
+  "file": "reviews/06_dev-1431r1/1_1446.md",
+  "runs_file": "runs/1443-dev-1431r1.json",
+  "summary": "Of 12 lost runs, 2 are correct no-sales (P-005, P-019)",
+  "result": "3 problems · $0.28",
+  "problems": [
+   {
+    "title": "Ready buyers ask about commitment, price after a promotion, cancellation or other fees; Pablo has no answer and sends them away",
+    "change_target": "prompt",
+    "sales_lost": 8,
+    "status": "deployed"
+   },
+   {
+    "title": "Order placed on a recap question instead of an explicit yes, so the sale doesn't count",
+    "change_target": "tool_description",
+    "sales_lost": 1,
+    "status": "superseded (c4 deployed first; this branch is on the old development)"
+   },
+   {
+    "title": "Discount jumps straight to 15%, above the 10% policy cap, with no ladder",
+    "change_target": "prompt",
+    "sales_lost": 1,
+    "status": "proposed"
+   }
+  ]
+ },
+ {
+  "id": "06_dev-1431r1/1_1446_change",
+  "time": "1446",
+  "kind": "change",
+  "label": "dev-1431r1",
+  "file": "reviews/06_dev-1431r1/1_1446_change.md",
+  "branch_name": "coach-144648-order-placed-on-a-recap-questi",
+  "branch_id": "01a22268-cda1-748e-8b07-786e0a75ffad",
+  "summary": "create_order tool description now requires an explicit yes at the last quoted plan and price; recap questions are answered first, then the agent asks 'Shall I p",
+  "result": "applied · $0.032"
+ },
+ {
+  "id": "06_dev-1431r1/1_1446_change-p1",
+  "time": "1446",
+  "kind": "change",
+  "label": "dev-1431r1",
+  "file": "reviews/06_dev-1431r1/1_1446_change-p1.md",
+  "branch_name": "coach-144648-ready-buyers-ask-about-commitm",
+  "branch_id": "01a22268-e883-72bf-925f-5602cd6c2370",
+  "summary": "Added a Nimbus terms section (commitment, fees, month-13 price, portability) answered only when asked, plus a rule for unknown details; removed 'let them decide",
+  "result": "applied · $0.050"
+ },
+ {
+  "id": "1453-c5",
+  "time": "1453",
+  "kind": "measure",
+  "label": "c5",
+  "branch_id": "01a22268-cda1-748e-8b07-786e0a75ffad",
+  "file": "runs/1453-c5.json",
+  "summary": "c5: 20 tests x1 (P-*)",
+  "result": "4/20 sales · €3361.0 · €168.05/run",
+  "sales": 4,
+  "runs": 20,
+  "revenue": 3361.0
+ },
+ {
+  "id": "1457-c4",
+  "time": "1457",
+  "kind": "measure",
+  "label": "c4",
+  "branch_id": "01a22268-e883-72bf-925f-5602cd6c2370",
+  "file": "runs/1457-c4.json",
+  "summary": "c4: 20 tests x1 (P-*)",
+  "result": "10/20 sales · €5905.0 · €295.25/run",
+  "sales": 10,
+  "runs": 20,
+  "revenue": 5905.0
+ },
+ {
+  "id": "05_c4/1_1457_compare",
+  "time": "1457",
+  "kind": "compare",
+  "label": "c4",
+  "file": "reviews/05_c4/1_1457_compare.md",
+  "summary": "dev-1431r1 → c4",
+  "result": "public +2 sales, €+1332.0 · regressions 1"
+ },
+ {
+  "id": "1459-c4-confirm",
+  "time": "1459",
+  "kind": "measure",
+  "label": "c4-confirm",
+  "branch_id": "01a22268-e883-72bf-925f-5602cd6c2370",
+  "file": "runs/1459-c4-confirm.json",
+  "summary": "c4-confirm: 1 tests x1 (P-*)",
+  "result": "0/1 sales · €0.0 · €0.0/run",
+  "sales": 0,
+  "runs": 1,
+  "revenue": 0.0
+ },
+ {
+  "id": "05_c4/1_1459_decision",
+  "time": "1459",
+  "kind": "decision",
+  "file": "reviews/05_c4/1_1459_decision.md",
+  "summary": "Added a Nimbus terms section (commitment, fees, month-13 price, portability) answered only when asked, plus a rule for unknown details; removed 'let them decide",
+  "result": "deployed"
+ },
+ {
+  "id": "flush-c5",
+  "time": "1459",
+  "kind": "flush",
+  "label": "c5",
+  "file": "reviews/06_dev-1431r1/1_1446_change.md",
+  "branch_name": "coach-144648-order-placed-on-a-recap-questi",
+  "summary": "c5 (Order placed on a recap question instead of an explicit yes, so the sale doesn't count) superseded: c4 deployed first",
+  "result": "not decided · branch left · runs not started were skipped"
+ },
+ {
+  "id": "1507-dev-1459",
+  "time": "1507",
+  "kind": "measure",
+  "label": "dev-1459",
+  "branch_id": "01a21e9b-6fcf-79ca-ae62-ea888eb2941f",
+  "file": "runs/1507-dev-1459.json",
+  "summary": "dev-1459: 20 tests x1 (P-*)",
+  "result": "10/20 sales · €6348.0 · €317.4/run",
+  "sales": 10,
+  "runs": 20,
+  "revenue": 6348.0
+ },
+ {
+  "id": "07_dev-1459/1_1509",
+  "time": "1509",
+  "kind": "diagnosis r1",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/1_1509.md",
+  "runs_file": "runs/1507-dev-1459.json",
+  "summary": "Of 10 lost runs, 3 to 4 are correct no-sales (P-005, P-019, and P-014, where the buyer pays €12 and even 10% off the €15 plan is €13.50); P-006 ended at once on",
+  "result": "2 problems · $0.26",
+  "problems": [
+   {
+    "title": "On a detail Pablo doesn't have, he leads with 'I don't have it' instead of answering the concern with what Nimbus does offer, so ready buyers walk",
+    "change_target": "prompt",
+    "sales_lost": 5,
+    "status": "proposed"
+   },
+   {
+    "title": "Discounts are off-policy (3% step) and come packaged with commitment and month-13 talk, with no choice to stay at list price",
+    "change_target": "prompt",
+    "sales_lost": 1,
+    "status": "proposed"
+   }
+  ]
  }
 ]

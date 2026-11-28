@@ -25,7 +25,8 @@ DATA = ROOT / "dashboard" / "data"
 DEV = "01a21e9b-6fcf-79ca-ae62-ea888eb2941f"
 GROUPS = {"P-": "public", "H-": "holdout", "T-": "training"}
 # Agent version live on development at a given local time (CHANGELOG): v4 deployed at 13:17.
-VERSIONS = [("00:00", "v1 · starting agent"), ("13:17", "v4 · needs-matching (coach c3)")]
+VERSIONS = [("00:00", "v1 · starting agent"), ("13:17", "v4 · needs-matching (coach c3)"),
+            ("14:59", "v6 · answers before the close (coach c4)")]
 
 
 def version_at(hhmm: str) -> str:

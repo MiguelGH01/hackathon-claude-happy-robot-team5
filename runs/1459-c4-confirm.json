@@ -1,0 +1,44 @@
+{
+ "label": "c4-confirm",
+ "branch_id": "01a22268-e883-72bf-925f-5602cd6c2370",
+ "at": "2026-11-28T14:59:17",
+ "repeats": 1,
+ "summary": {
+  "runs": 1,
+  "sales": 0,
+  "sale_rate": 0.0,
+  "revenue": 0.0,
+  "revenue_per_run": 0.0,
+  "errors": 0,
+  "per_test": {
+   "P-001": {
+    "sales": 0,
+    "runs": 1,
+    "revenue": 0.0
+   }
+  }
+ },
+ "rows": [
+  {
+   "test": "P-001",
+   "test_name": "P-001 Single, rents a small flat, works in an office, uses...",
+   "rep": 1,
+   "scenario_run_id": "ed50c821-c327-4e82-9c93-e8575b9ee29e",
+   "run_id": "ff5d6ace-bf8f-4a3b-bcdb-26f91fdd4c24",
+   "commit_id": "01a22268-f309-7414-a914-3cb3a1a50be1",
+   "status": "completed",
+   "lost": "no order",
+   "orders": 0,
+   "northstar": "not_applicable",
+   "sale": false,
+   "fee": 0.0,
+   "setup": 0.0,
+   "discount_pct": 0.0,
+   "budget": 35.0,
+   "over_budget": false,
+   "over_discount": false,
+   "revenue": 0.0,
+   "turns": 4
+  }
+ ]
+}

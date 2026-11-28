@@ -19,9 +19,9 @@ Pipelined (--depth, default 2), because HappyRobot's test system is the bottlene
   retire   candidates are compared and decided strictly in issue order (CHANGELOG order stays stable)
   flush    a deploy makes younger candidates stale (branched from the old development): they stop
            starting runs, are logged as superseded, and the next diagnosis starts from the new baseline
-  forward  (opt-in, --forward) after a deploy, the winner's own batch is the new baseline if development
-           now has exactly the branch's prompt, tools and initial message; off by default, because the
-           rule is a fresh measurement of development and the winning batch is optimistically biased
+  forward  after a deploy, the winner's own batch is the new baseline if development now has exactly the
+           branch's prompt, tools and initial message (on since v3.4 to save a re-measure; the winning batch
+           is optimistically biased, so --no-forward measures development fresh instead)
 --depth 1 is the old sequential loop.
 """
 
@@ -44,7 +44,8 @@ import pool as pool_step
 DEADLINE = "15:55"
 USE_HOLDOUT = True  # measure the H- buyers and require them in the gate (off with --no-holdout)
 PARALLEL = 20  # the shared pool's size; 20 ran clean at 14:09-14:27 (dev-public 1 error in 40, c4 0 in 80) with another batch running
-FORWARD_BASELINE = False  # --forward: reuse the winner's batch as the baseline (off: development is re-measured)
+CONFIRM_REGRESSIONS = False  # --confirm: re-run each regressed buyer before counting it (a lone batch of 1-4 tests)
+FORWARD_BASELINE = True  # after a deploy, the winner's own batch is the new baseline (--no-forward: re-measure development)
 
 
 def _late() -> bool:
@@ -127,7 +128,7 @@ async def _retire(rec: dict, cand: str, holdout_cand: str | None, base: str, hol
     _say(f"compare {base} → {cand}")
     cmp = compare_step.compare(base, cand, holdout_base if holdout_cand else None, holdout_cand)
     regs = cmp["public"]["regressions"]
-    if regs:
+    if regs and CONFIRM_REGRESSIONS:
         # 2 runs per test is noisy: re-run each regressed test twice more before calling it a regression.
         _say(f"confirm regressions {regs} on {rec['branch_name']}")
         confirm = await measure_step.measure(f"{cand}-confirm", rec["branch_id"], repeats, "P-", regs, PARALLEL,
@@ -393,13 +394,18 @@ def main() -> None:
     p.add_argument("--no-holdout", action="store_true", help="public tests only: skip the holdout and its gate")
     p.add_argument("--no-training", action="store_true", help="don't measure the T- training buyers for the diagnosis")
     p.add_argument("--depth", type=int, default=2, help="candidates in flight at once (1 = the old sequential loop)")
-    p.add_argument("--forward", action="store_true",
-                   help="after a deploy, reuse the winner's batch as the baseline when development has the same config")
+    p.add_argument("--no-forward", action="store_true",
+                   help="after a deploy, re-measure development instead of reusing the winner's batch as the baseline")
+    p.add_argument("--no-precheck", action="store_true", help="skip Opus's pre-check of each change")
+    p.add_argument("--confirm", action="store_true", help="re-run each regressed buyer before counting it (off: count it from the batch)")
     a = p.parse_args()
     global USE_HOLDOUT, FORWARD_BASELINE, USE_TRAINING
     USE_HOLDOUT = not a.no_holdout
     USE_TRAINING = not a.no_training
-    FORWARD_BASELINE = a.forward
+    FORWARD_BASELINE = not a.no_forward
+    change_step.USE_PRECHECK = not a.no_precheck
+    global CONFIRM_REGRESSIONS
+    CONFIRM_REGRESSIONS = a.confirm
     arch = None
     if a.arch is not None:
         import arch as arch_step

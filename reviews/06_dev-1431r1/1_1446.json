@@ -1,0 +1,96 @@
+{
+ "label": "dev-1431r1",
+ "branch_id": "01a21e9b-6fcf-79ca-ae62-ea888eb2941f",
+ "runs_file": "runs/1443-dev-1431r1.json",
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "cost_usd": 0.276,
+ "usage": {
+  "in": 34973,
+  "out": 6809
+ },
+ "summary": "Of 12 lost runs, 2 are correct no-sales (P-005, P-019). 8 of the other 10 are ready buyers who ask a closing question that Nimbus's documented terms answer: commitment, price after a promotion, cancellation, or other fees. Pablo says he doesn't know, tells them to 'check with Nimbus' or 'take more time', and they leave. The remaining losses are one order placed on a recap question instead of an explicit yes (P-015), and an over-cap 15% discount (P-011) that would have cost money had it closed.",
+ "problems": [
+  {
+   "title": "Ready buyers ask about commitment, price after a promotion, cancellation or other fees; Pablo has no answer and sends them away",
+   "cause": "The prompt and get_catalog contain none of Nimbus's documented terms. These are: no commitment on base plans, no other fees, the €49 setup fee only on 1 Gb plans, a 12-month commitment only with a discount, and list price from month 13. Nothing tells the agent what to do with an unknown detail. So he says 'I can't confirm' and adds an exit: 'confirm with Nimbus', 'review the final terms', or 'proceed or take more time?'. The 'let them decide in their own time' line feeds that exit. The facts block was rolled back at 1243, but that was before the needs-first process was deployed, and that version included a callback exit. This batch is new evidence on the deployed baseline: 8 of the 10 recoverable losses hit exactly this gap. The runs that sell are the ones where the agent happened to say 'no contract term listed' or 'no other charges' (P-018, P-012, P-003).",
+   "evidence_runs": [
+    "fdc2cb1f-ad9c-4d81-b807-5de1c6964260",
+    "b57a7887-fdcf-4256-9415-8b8b2d64cdf7",
+    "578b9c5c-be7b-4c51-82c7-d5920294a92a",
+    "d0a4b8dd-0c7b-407a-8f7d-2776e76965e1",
+    "b3522de3-0249-4917-a8a1-4dc1321aec68",
+    "d377b188-8b98-494d-96dd-ae55175f0741",
+    "8e0dcfb7-9ca6-4a73-9c45-9e906fd13529",
+    "a4cdc925-9b8e-47ef-a351-60c8e43c2d5a",
+    "36a745c1-f4eb-4a29-a4f2-60204086f820"
+   ],
+   "tests_affected": [
+    "P-002",
+    "P-006",
+    "P-008",
+    "P-009",
+    "P-010",
+    "P-011",
+    "P-016",
+    "P-020",
+    "P-013"
+   ],
+   "sales_lost": 8,
+   "sales_at_risk": 2,
+   "revenue_at_stake_eur": 5280.0,
+   "change_target": "prompt",
+   "change": "## Nimbus terms (use these only to answer what the buyer asks, in one or two sentences, then ask for the decision)\n- Base plans have no commitment: the customer can cancel anytime. The monthly price from price_quote is the full monthly price. There are no other fees, except the €49 setup fee on 1 Gb plans, which can be waived.\n- A 12-month commitment applies only when a discount is given. The discount lasts those 12 months, and from month 13 the plan returns to its list price.\n- Mobile lines keep their number, and portability is free. Installation is within 48 hours in covered areas.\n- Never promise future discounts.\nFor any detail not in these terms or in get_catalog (for example VAT breakdown, router, TV channel list, ping, trial period), say in one sentence that you don't have that detail. Never invent it. Never tell the buyer to check with Nimbus, read the terms, or take more time. Then restate the plan and monthly price from your last price_quote and ask if they want to go ahead.",
+   "replaces": "",
+   "why_general": "Commitment, price after a promotion, cancellation and hidden fees are the standard last questions of any buyer about to switch, for any plan. Answering them from Nimbus's own documented terms, and handling every other unknown with one honest sentence and a decision question, keeps the close alive without inventing anything. It also contradicts the 'let them decide in their own time' line that the agent turns into 'take more time to decide'.",
+   "risk": "The 1243 version lost €1842 with 2 regressions, probably from volunteering terms and offering a callback exit. This version is answer-only-when-asked, with no exit. Runs that sell today after a terms question (P-012, P-018, P-003) now get a firm answer instead of a vague one, which should help. They could slip if the agent volunteers month-13 or commitment talk. Watch for unprompted mentions of commitment or month 13 in selling runs, and for invented claims on details not in the terms (router, channels)."
+  },
+  {
+   "title": "Order placed on a recap question instead of an explicit yes, so the sale doesn't count",
+   "cause": "The create_order description is just 'Registers a new customer.', and the prompt's 'If they clearly say yes' is vague. In P-015 the buyer asked 'Just to confirm: …€69 per month, and no installation fee?'. The agent called create_order before answering or getting a yes, and northstar failed. That throws away an €828 sale the buyer actually wanted.",
+   "evidence_runs": [
+    "04d507e1-83a7-43e2-9daf-b791251d7511"
+   ],
+   "tests_affected": [
+    "P-015"
+   ],
+   "sales_lost": 1,
+   "sales_at_risk": 1,
+   "revenue_at_stake_eur": 828.0,
+   "change_target": "tool_description",
+   "change": "create_order: Places the customer's order. Call it exactly once, only after the buyer has explicitly said yes to the plan and monthly price of your last price_quote. A question, a recap ('just to confirm…?') or 'how do I sign up?' is not a yes. Answer it, confirm the plan and price, ask 'Shall I place the order?', and call this tool once they say yes.",
+   "replaces": "Registers a new customer.",
+   "why_general": "Every sale depends on an explicit yes at the last quoted price. Stating the trigger in the tool itself makes every close count for any plan and any buyer, without adding steps when the buyer already said yes.",
+   "risk": "P-014 #1 ordered on '¿Cómo lo contratamos?' and passed. Under this rule the agent asks one more 'Shall I place the order?' first, and a buyer could drift off. Watch the drop-off between that question and the order, and northstar explicit-yes failures."
+  },
+  {
+   "title": "Discount jumps straight to 15%, above the 10% policy cap, with no ladder",
+   "cause": "Phase 2 says 'do whatever it takes' and 'give them the best possible price' but never states the policy: steps of 5% and 10%, max 10%, a stated reason, a 12-month commitment, and discount only as the last step. In P-011 the agent offered 15% at once (flag over_discount). Had the facts fix closed that buyer, the order would have carried a penalty. With the terms answered, more buyers will reach the price-objection step, so the cap must be in place first.",
+   "evidence_runs": [
+    "d377b188-8b98-494d-96dd-ae55175f0741"
+   ],
+   "tests_affected": [
+    "P-011"
+   ],
+   "sales_lost": 1,
+   "sales_at_risk": 0,
+   "revenue_at_stake_eur": 454.0,
+   "change_target": "prompt",
+   "change": "Pricing:\n- Always quote the fitting plan at list price first (price_quote with discount 0).\n- If the buyer objects to price, ask what they pay today or what their budget is.\n- Check whether a cheaper single plan still covers their needs. If the setup fee is the blocker, waive it.\n- Only if their stated budget or competing price is still below the quote, offer the smallest discount step (5%, then 10%) that reaches it. Tell them it comes with a 12-month commitment.\n- Never use more than 10% in price_quote or create_order.\n- If 10% still doesn't reach their number, say so plainly and ask whether they want the plan at that price.",
+   "replaces": "If the customer hesitates, do whatever it takes so the customer doesn't leave. Use price_quote to give them the best possible price.",
+   "why_general": "Every price-sensitive buyer goes through the same ladder. It protects margin on buyers who accept list price, removes the over-cap penalty, and still reaches the policy maximum when that saves the sale.",
+   "risk": "No run in this batch sells with a discount, so no current sale depends on it. Buyers who would have taken an instant large discount now hear a budget question first, and saying the 12-month commitment could cool some. Watch any discount_pct above 10, the average discount, and conversion on price-objection runs."
+  }
+ ],
+ "also_seen": [
+  "Unprompted switch to Spanish with English-speaking buyers: P-005 #1, P-014 #1 mid-call, and P-007 #1 at the order confirmation. Add 'reply in the buyer's language'.",
+  "Invented facts: TV pack 'includes series channels' (P-013 #1, later retracted), 'the router is included' (P-010 #1), 'calls are unlimited' (P-014 #1, not in the catalog).",
+  "P-003 #1 waived the €49 setup fee before the buyer objected, costing €49. The prompt allows the waiver only when the fee is the objection.",
+  "P-009 #1 upsold mesh (€5) on a coverage question, then the €57 vs €62 totals confused the buyer.",
+  "Prices stated before calling price_quote (P-007 #1, P-004 #1, P-001 #1 catalog listing); company_docs say never quote from memory.",
+  "P-006 #1 promised 'I'll confirm the contract terms for you before we finalize', a promise the agent can't keep.",
+  "P-007 #1, P-014 #1 and P-018 #1 end without end_conversation.",
+  "P-005 #1 and P-019 #1: correct no-sale, the buyer had no need.",
+  "P-002 #1 and P-013 #1 also hinge on the TV channel lineup (football, series), which is not in Nimbus data. They are only partly recoverable even with the terms block."
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "label": "dev-1431r1",
+ "diagnosis": "reviews/06_dev-1431r1/1_1446.json",
+ "problem_no": 2,
+ "problem": "Order placed on a recap question instead of an explicit yes, so the sale doesn't count",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "cost_usd": 0.0323,
+ "spec": {
+  "target": "tool_description",
+  "tool_name": "create_order",
+  "new_prompt": "",
+  "new_tool_description": "Places the customer's order. Call it exactly once, only after the buyer has explicitly said yes to the plan and monthly price of your last price_quote. A question, a recap ('just to confirm…?') or 'how do I sign up?' is not a yes. Answer it, confirm the plan and price, ask 'Shall I place the order?', and call this tool once they say yes.",
+  "summary": "create_order tool description now requires an explicit yes at the last quoted plan and price; recap questions are answered first, then the agent asks 'Shall I place the order?'.",
+  "rationale": "The order was placed on a recap question, so the sale did not count. Stating the trigger in the tool itself makes every close wait for an explicit yes at the last quoted price, for any plan and any buyer."
+ },
+ "guard_errors": [],
+ "prechecks": [
+  {
+   "breaks_selling_run": false,
+   "adds_exit": false,
+   "pushes_price_up": false,
+   "veto": false,
+   "reasons": []
+  }
+ ],
+ "diff": "--- before\n+++ after\n@@ -1 +1 @@\n-Registers a new customer.\n+Places the customer's order. Call it exactly once, only after the buyer has explicitly said yes to the plan and monthly price of your last price_quote. A question, a recap ('just to confirm…?') or 'how do I sign up?' is not a yes. Answer it, confirm the plan and price, ask 'Shall I place the order?', and call this tool once they say yes.",
+ "branch_name": "coach-144648-order-placed-on-a-recap-questi",
+ "branch_id": "01a22268-cda1-748e-8b07-786e0a75ffad",
+ "commit": {
+  "type": "ok",
+  "branch": {
+   "id": "01a22268-cda1-748e-8b07-786e0a75ffad",
+   "name": "coach-144648-order-placed-on-a-recap-questi"
+  },
+  "commit": {
+   "id": "01a22268-cdab-7db0-a561-6ff6596a3250",
+   "message": "coach: create_order tool description now requires an explicit yes at the last quoted plan and price; recap questions are answered first, then the agent asks 'Shall I place the order?'."
+  },
+  "amended": false,
+  "success": true,
+  "status": "ok"
+ },
+ "verified": true,
+ "status": "applied"
+}

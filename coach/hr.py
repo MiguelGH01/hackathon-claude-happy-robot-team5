@@ -5,6 +5,7 @@ No model is involved here. Tokens are cached in coach/.auth/ (gitignored).
 
 import asyncio
 import json
+import re
 import threading
 import webbrowser
 from contextlib import asynccontextmanager
@@ -117,6 +118,11 @@ async def connect():
                 yield session
 
 
+# Error results worth retrying: HappyRobot or the network failing for a moment (seen mid-batch as isError results).
+TRANSIENT = re.compile(r"fetch failed|internal server error|timed? ?out|timeout|econnreset|socket hang up|"
+                       r"bad gateway|service unavailable|gateway time|too many requests|rate limit|\b(429|50[0234])\b", re.I)
+
+
 async def call(session: ClientSession, tool: str, retries: int = 4, **args):
     """Call a tool and return its JSON result (or raw text if it isn't JSON).
 
@@ -125,15 +131,22 @@ async def call(session: ClientSession, tool: str, retries: int = 4, **args):
     for attempt in range(retries + 1):
         try:
             res = await session.call_tool(tool, args)
-            break
         except MCPError as e:
             if attempt == retries:
                 raise
             wait = 3 * 2 ** attempt
             print(f"  ! {tool}: {e} — retry in {wait}s")
             await asyncio.sleep(wait)
-    if getattr(res, "isError", False) or getattr(res, "is_error", False):
-        raise RuntimeError(f"{tool} failed: {res.content}")
+            continue
+        if not (getattr(res, "isError", False) or getattr(res, "is_error", False)):
+            break
+        # An error result: retry it only when it looks like the server or network failing, not a bad request.
+        text = "".join(getattr(c, "text", "") for c in res.content)
+        if attempt == retries or not TRANSIENT.search(text):
+            raise RuntimeError(f"{tool} failed: {res.content}")
+        wait = 3 * 2 ** attempt
+        print(f"  ! {tool}: {text[:120]} — retry in {wait}s")
+        await asyncio.sleep(wait)
     if getattr(res, "structuredContent", None):
         return res.structuredContent
     text = "".join(getattr(c, "text", "") for c in res.content)

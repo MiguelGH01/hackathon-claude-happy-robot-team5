@@ -1,0 +1,41 @@
+{
+ "outcome": "deployed",
+ "gate_pass": true,
+ "gate": [
+  "PASS public sales +2 (need ≥ +2)",
+  "PASS public revenue €+1332.0 (need ≥ €+0.0)",
+  "PASS regressions ['P-001'] (max 1)",
+  "PASS new discount penalties none",
+  "PASS holdout off for this run (run.py --no-holdout): public tests only"
+ ],
+ "verdict": {
+  "general_rule": true,
+  "no_trick": true,
+  "no_contradiction": true,
+  "facts_accurate": true,
+  "veto": false,
+  "reasons": []
+ },
+ "judge_cost_usd": 0.025,
+ "ship": {
+  "pull_request_id": "01a22274-4259-7548-bead-eb5ad590f65d",
+  "merge": {
+   "type": "ok",
+   "pull_request": {
+    "id": "01a22274-4259-7548-bead-eb5ad590f65d",
+    "status": "merged",
+    "merged_commit_id": "01a22274-5431-7e77-b188-11ed82fc98ed",
+    "target_branch_id": "01a21e9b-6fcf-79ca-ae62-ea888eb2941f"
+   },
+   "success": true,
+   "status": "ok"
+  },
+  "deployment": {
+   "deployment": "Deployment 2fc98ed",
+   "commit_id": "01a22274-5431-7e77-b188-11ed82fc98ed",
+   "auto": true
+  }
+ },
+ "change": "reviews/06_dev-1431r1/1_1446_change-p1.json",
+ "compare": "reviews/05_c4/1_1457_compare.json"
+}

@@ -133,6 +133,9 @@ const STEPS = {
   arch: {title: "Architecture", model: "Sonnet 5.5 · medium (rewrites) / code (workflow)", ai: true, changed: true, what: "Tries whole ways of organising Pablo against each other: prompt structures, the agent's model, a company-facts tool, agent settings.",
     how: "Rewrites go through the guard and pre-check; workflow changes are applied by code. Then code checks the main path and that the three tools are unchanged with one create_order (pricing and outside services are never touched), and each branch meets the same buyers and gate; the best one that passes is kept.",
     retry: "runs once before the cycles (run.py --arch)", foot: ["12 archetypes", "~$0.10/rewrite, $0 workflow + test runs"]},
+  decide34: {title: "Decide", model: "code + Opus veto", ai: true, changed: true, what: "Ship it or throw it away, straight from the branch's batch.",
+    how: "+2 sales or more, revenue not down, at most one regression, no new discount penalty. A buyer who stopped buying counts as a regression at once (no lone re-run; --confirm brings it back). Opus can only veto. Ship = merge and deploy; the winner's batch becomes the next baseline.",
+    foot: ["judge · high", "~$0.03"]},
   measure33: {title: "Measure", model: "code", what: "What's live on development, at its current commit: the 20 public buyers, once each.",
     how: "Scored like the jury (price_quote before the order, order = last quote, plan covers the needs, discount within the live 10 % max). Re-measured after any push to development.",
     foot: ["20 runs · 20 at once", "$0.00"], changed: true},
@@ -175,7 +178,14 @@ const STEPS = {
 };
 
 const VERSIONS = [
-  {id: "v3.3", time: "14:45", title: "Public buyers only, once each", status: "running now",
+  {id: "v3.4", time: "15:10", title: "No lone re-runs, no re-measure after a deploy", status: "running now",
+    steps: ["measure33", "diagnose2", "change", "precheck", "branch33", "decide34", "log"],
+    cost: "~$0.45–0.65", minutes: "~10 min per candidate, nothing added after a deploy",
+    changed: ["Step <b>Confirm</b> is off (<code>--confirm</code> brings it back): a buyer who stopped buying counts from the branch's own batch.",
+      "After a deploy the winner's batch is the new baseline when development has exactly its prompt, tools and greeting (<code>--no-forward</code> measures development again).",
+      "HappyRobot answers like 'fetch failed' or 'Internal server error' are retried with backoff instead of counting the call as not sold.", "Pre-check unchanged (it runs no HappyRobot test); <code>--no-precheck</code> skips it."],
+    why: "Cycle 1 of the 14:45 run: c4 went 8/20 → 10/20 sales (<span class=\"good\">+€1,332</span>) and shipped, but it waited 2 min for a lone re-run of P-001 and then 5 min re-measuring development, while the 20 slots sat almost idle. c4's P-003 and 3-4 of c5's calls were lost to a 'fetch failed' from HappyRobot that the loop did not retry."},
+  {id: "v3.3", time: "14:45", title: "Public buyers only, once each",
     steps: ["measure33", "diagnose2", "change", "precheck", "branch33", "confirm", "decide23", "log"],
     cost: "~$0.45–0.65", minutes: "~5 min per candidate (one wave of 20); the next change is prepared meanwhile",
     changed: "Run options <code>--no-holdout</code>, the new <code>--no-training</code> and <code>--repeats 1</code>: the loop measures, diagnoses and gates on the 20 public buyers, one call each, so a batch is one wave of 20. A baseline only counts if it has the same calls per buyer; the x1 baseline (dev-1431r1) is the first call of each buyer from dev-1431, same commit. Each step is again appended to dashboard/data/live.csv for the Scoreboard. Jury scoring and the pipeline stay.",

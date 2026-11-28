@@ -30,6 +30,17 @@ One line per measurement, diagnosis and cycle, oldest first. Written by the coac
 | 1428 | decision | Rewrote the Phase 2 closing rule: answer any question in one honest sentence, restate plan, price and setup fee, ask for the decision, and call create_order onc | rolled back (branch left, nothing deployed) | `reviews/05_c4/1_1428_decision.md` |
 | 1440 | measure | dev-1431: 20 tests x2 (P-*) | 16/40 sales · €9674.0 · €241.85/run | `runs/1440-dev-1431.json` |
 | 1443 | measure | dev-1431r1: rep 1 of each P- test from dev-1431 (same commit), the x1 baseline | 8/20 sales · €4573.0 · €228.65/run | `runs/1443-dev-1431r1.json` |
+| 1446 | diagnosis r1 | Of 12 lost runs, 2 are correct no-sales (P-005, P-019) | 3 problems · $0.28 | `reviews/06_dev-1431r1/1_1446.md` |
+| 1446 | change | create_order tool description now requires an explicit yes at the last quoted plan and price; recap questions are answered first, then the agent asks 'Shall I p | applied · $0.032 | `reviews/06_dev-1431r1/1_1446_change.md` |
+| 1446 | change | Added a Nimbus terms section (commitment, fees, month-13 price, portability) answered only when asked, plus a rule for unknown details; removed 'let them decide | applied · $0.050 | `reviews/06_dev-1431r1/1_1446_change-p1.md` |
+| 1453 | measure | c5: 20 tests x1 (P-*) | 4/20 sales · €3361.0 · €168.05/run | `runs/1453-c5.json` |
+| 1457 | measure | c4: 20 tests x1 (P-*) | 10/20 sales · €5905.0 · €295.25/run | `runs/1457-c4.json` |
+| 1457 | compare | dev-1431r1 → c4 | public +2 sales, €+1332.0 · regressions 1 | `reviews/05_c4/1_1457_compare.md` |
+| 1459 | measure | c4-confirm: 1 tests x1 (P-*) | 0/1 sales · €0.0 · €0.0/run | `runs/1459-c4-confirm.json` |
+| 1459 | decision | Added a Nimbus terms section (commitment, fees, month-13 price, portability) answered only when asked, plus a rule for unknown details; removed 'let them decide | deployed | `reviews/05_c4/1_1459_decision.md` |
+| 1459 | flush | c5 (Order placed on a recap question instead of an explicit yes, so the sale doesn't count) superseded: c4 deployed first | not decided · branch left · runs not started were skipped | `reviews/06_dev-1431r1/1_1446_change.md` |
+| 1507 | measure | dev-1459: 20 tests x1 (P-*) | 10/20 sales · €6348.0 · €317.4/run | `runs/1507-dev-1459.json` |
+| 1509 | diagnosis r1 | Of 10 lost runs, 3 to 4 are correct no-sales (P-005, P-019, and P-014, where the buyer pays €12 and even 10% off the €15 plan is €13.50); P-006 ended at once on | 2 problems · $0.26 | `reviews/07_dev-1459/1_1509.md` |
 
 ## Problems found and what happened to them
 
@@ -41,3 +52,8 @@ One line per measurement, diagnosis and cycle, oldest first. Written by the coac
 | 1253 | Agent pitches a fixed 'best plan' instead of matching needs, and talks itself out of a plan that already fits | prompt | deployed |
 | 1253 | Discounts improvised: over the 15% cap, given unasked or too large, or stopping one step short of winning | prompt | proposed |
 | 1253 | On any unknown detail the agent sends a ready buyer away instead of asking for the decision on what is known | prompt | proposed |
+| 1446 | Ready buyers ask about commitment, price after a promotion, cancellation or other fees; Pablo has no answer and sends them away | prompt | deployed |
+| 1446 | Order placed on a recap question instead of an explicit yes, so the sale doesn't count | tool_description | superseded (c4 deployed first; this branch is on the old development) |
+| 1446 | Discount jumps straight to 15%, above the 10% policy cap, with no ladder | prompt | proposed |
+| 1509 | On a detail Pablo doesn't have, he leads with 'I don't have it' instead of answering the concern with what Nimbus does offer, so ready buyers walk | prompt | proposed |
+| 1509 | Discounts are off-policy (3% step) and come packaged with commitment and month-13 talk, with no choice to stay at list price | prompt | proposed |
