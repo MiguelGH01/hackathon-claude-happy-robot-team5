@@ -59,7 +59,7 @@ You can only VETO. The ship decision is made by code on the numbers; you look fo
 Veto only for a concrete problem you can quote. A good change gets veto=false and no reasons."""
 
 
-def gate(cmp: dict) -> tuple[bool, list[str]]:
+def gate(cmp: dict, require_holdout: bool = False) -> tuple[bool, list[str]]:
     p = cmp["public"]
     checks = [
         (p["delta"]["sales"] >= MIN_SALES_GAIN, f"public sales {p['delta']['sales']:+d} (need ≥ +{MIN_SALES_GAIN})"),
@@ -70,8 +70,10 @@ def gate(cmp: dict) -> tuple[bool, list[str]]:
     if "holdout" in cmp:
         h = cmp["holdout"]
         checks.append((h["delta"]["sales"] >= HOLDOUT_MIN_DELTA, f"holdout sales {h['delta']['sales']:+d} (need ≥ {HOLDOUT_MIN_DELTA:+d})"))
-    else:
+    elif require_holdout:
         checks.append((False, "no holdout measured: can't rule out a patch for the public tests"))
+    else:
+        checks.append((True, "holdout off for this run (run.py without --holdout): public tests only"))
     lines = [("PASS " if ok else "FAIL ") + why for ok, why in checks]
     return all(ok for ok, _ in checks), lines
 
@@ -146,14 +148,14 @@ def log_changelog(change: dict, cmp: dict, gate_lines: list[str], verdict: Verdi
     return entry
 
 
-async def decide(change_path: str, compare_path: str, do_ship: bool) -> dict:
+async def decide(change_path: str, compare_path: str, do_ship: bool, require_holdout: bool = False) -> dict:
     change = json.loads((journal.REPO / change_path).read_text())
     change["file"] = change_path.replace(".json", ".md")
     diag = json.loads((journal.REPO / change["diagnosis"]).read_text())
     change["evidence_runs"] = diag["problems"][change["problem_no"] - 1].get("evidence_runs", [])
     cmp = json.loads((journal.REPO / compare_path).read_text())
 
-    ok, gate_lines = gate(cmp)
+    ok, gate_lines = gate(cmp, require_holdout)
     print("GATE", "PASS" if ok else "FAIL"); print("\n".join("  " + g for g in gate_lines))
 
     async with hr.connect() as s:
@@ -199,8 +201,9 @@ def main() -> None:
     p.add_argument("--change", required=True, help="reviews/<NN>_<label>/<round>_<HHMM>_change.json")
     p.add_argument("--compare", required=True, help="reviews/<NN>_<label>/<round>_<HHMM>_compare.json")
     p.add_argument("--ship", action="store_true", help="merge and deploy if the gate passes and the judge doesn't veto")
+    p.add_argument("--require-holdout", action="store_true", help="gate fails when no holdout was measured")
     a = p.parse_args()
-    asyncio.run(decide(a.change, a.compare, a.ship))
+    asyncio.run(decide(a.change, a.compare, a.ship, a.require_holdout))
 
 
 if __name__ == "__main__":

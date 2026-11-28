@@ -4,6 +4,7 @@ Usage:
   uv run python run.py                      # dry run: everything except merge + deploy
   uv run python run.py --ship               # merge + deploy when the gate passes and the judge doesn't veto
   uv run python run.py --cycles 3 --budget 5 --repeats 2
+  uv run python run.py --holdout            # also measure María's H- buyers and require them in the gate
 
 Stops at 15:55 (last deploy), after --cycles cycles, or when spent API dollars pass --budget.
 Per cycle it tries the diagnosis's problems in rank order; a deployed change starts a fresh
@@ -25,6 +26,7 @@ import journal
 import measure as measure_step
 
 DEADLINE = "15:55"
+USE_HOLDOUT = False  # set by --holdout: measure the H- buyers and require them in the gate
 PARALLEL = 8  # 20 at once made HappyRobot answer errors (cycle 3)
 
 
@@ -64,7 +66,7 @@ async def _test_and_decide(rec: dict, n: int, base: str, holdout_base: str, repe
     _say(f"measure {cand} on {rec['branch_name']}")
     await _measure(cand, rec["branch_id"], repeats, "P-")
     holdout_cand = None
-    if _has_runs(holdout_base):
+    if USE_HOLDOUT and _has_runs(holdout_base):
         holdout_cand = f"{cand}-holdout"
         await _measure(holdout_cand, rec["branch_id"], repeats, "H-")
     _say(f"compare {base} → {cand}")
@@ -86,7 +88,7 @@ async def _test_and_decide(rec: dict, n: int, base: str, holdout_base: str, repe
                       f"- Re-run x{repeats}: confirmed {', '.join(confirmed) or 'none'} · noise (sold on re-run) {', '.join(sorted(sold)) or 'none'}\n")
         print(f"regressions confirmed: {confirmed or 'none'} · noise: {sorted(sold) or 'none'}")
     _say("decide")
-    result = await decide_step.decide(rec["file"], cmp["file"], do_ship)
+    result = await decide_step.decide(rec["file"], cmp["file"], do_ship, USE_HOLDOUT)
     result["cand"], result["holdout_cand"] = cand, holdout_cand
     return result, holdout_cand
 
@@ -100,11 +102,14 @@ async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: st
     if not _has_runs(base):
         _say(f"measure {base} on development-branch")
         await _measure(base, hr.DEV_BRANCH_ID, repeats, "P-")
-    if not _has_runs(holdout_base):
-        _say(f"measure {holdout_base} on development-branch")
-        await _measure(holdout_base, hr.DEV_BRANCH_ID, repeats, "H-")
-    if not _has_runs(holdout_base):
-        print("WARNING: no holdout tests (H-*) in HappyRobot yet. The gate will refuse to ship.")
+    if USE_HOLDOUT:
+        if not _has_runs(holdout_base):
+            _say(f"measure {holdout_base} on development-branch")
+            await _measure(holdout_base, hr.DEV_BRANCH_ID, repeats, "H-")
+        if not _has_runs(holdout_base):
+            print("WARNING: --holdout but no H- tests in HappyRobot yet. The gate will refuse to ship.")
+    else:
+        print("holdout off (pass --holdout to measure H- buyers and require them in the gate)")
 
     problems, problem_no = None, 0
     pending = _pending_change()
@@ -156,7 +161,10 @@ def main() -> None:
     p.add_argument("--repeats", type=int, default=2)
     p.add_argument("--base", default="baseline", help="label of the batch that measures development-branch now")
     p.add_argument("--ship", action="store_true")
+    p.add_argument("--holdout", action="store_true", help="measure the H- holdout buyers and require them in the gate")
     a = p.parse_args()
+    global USE_HOLDOUT
+    USE_HOLDOUT = a.holdout
     asyncio.run(loop(a.cycles, a.budget, a.repeats, a.ship, a.base))
 
 

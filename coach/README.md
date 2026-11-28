@@ -21,6 +21,7 @@ uv sync
 uv run python hr.py                 # first time: sign in to HappyRobot in the browser
 uv run python run.py                # dry run: no merge/deploy
 uv run python run.py --ship --cycles 3 --budget 5
+uv run python run.py --ship --holdout       # also measure the H- holdout buyers and require them
 ```
 
 Needs `HAPPYROBOT_API_KEY` and `ANTHROPIC_API_KEY` in the repo's `.env`.

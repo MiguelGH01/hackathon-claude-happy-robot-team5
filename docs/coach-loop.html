@@ -113,6 +113,11 @@ const STEPS = {
     foot: ["40 runs · 8 at a time", "$0.00"], changed: true},
   branch22: {title: "Measure branch", model: "code", what: "The rule goes on its own branch and meets the same buyers, plus buyers it never saw.",
     how: "María's holdout buyers tell us the rule works in general, not just for the 20. 8 runs at a time.", foot: ["40 + holdout · 8 at a time", "$0.00"], changed: true},
+  branch23: {title: "Measure branch", model: "code", what: "The rule goes on its own branch and meets the same 20 buyers.",
+    how: "With --holdout it also meets María's holdout buyers, which the diagnosis never saw. 8 runs at a time.", foot: ["40 runs (+ holdout)", "$0.00"], changed: true},
+  decide23: {title: "Decide", model: "code + Opus veto", ai: true, what: "Ship it or throw it away.",
+    how: "Numbers decide: +2 sales or more, revenue not down, at most one confirmed regression, and with --holdout the unseen buyers not worse. Opus can only say no, for a trick or a special case. Ship = merge and deploy in one step.",
+    foot: ["judge · high", "~$0.03"], changed: true},
   diagnose1: {title: "Diagnose", model: "Opus 5.5 · high", ai: true, what: "Finds the one reason we lose the most sales.",
     how: "Reads the lost calls, groups them by why they failed and points to the calls that prove it. Not proven, no change.",
     foot: ["~40k in · 5k out", "~$0.27"]},
@@ -140,7 +145,12 @@ const STEPS = {
 };
 
 const VERSIONS = [
-  {id: "v2.2", time: "13:10", title: "Fewer tests at once", status: "next run",
+  {id: "v2.3", time: "13:15", title: "Holdout on demand", status: "next run",
+    steps: ["measure22", "diagnose2", "change", "precheck", "branch23", "confirm", "decide23", "log"],
+    cost: "~$0.45–0.65", minutes: "~12–16 min",
+    changed: "The holdout is a run option (<code>--holdout</code>), off by default. Off: the branch meets the 20 public buyers only and the gate decides on them. On: María's holdout buyers are measured too and must not get worse.",
+    why: "The holdout buyers aren't in HappyRobot yet, so the gate refused every change. Cycle 3 (needs-matching) went 18 → 20 sales, <span class=\"good\">+€2,943</span>, and could not ship for that alone."},
+  {id: "v2.2", time: "13:10", title: "Fewer tests at once",
     steps: ["measure22", "diagnose2", "change", "precheck", "branch22", "confirm", "decide2", "log"],
     cost: "~$0.45–0.65", minutes: "~12–16 min",
     changed: "8 test runs at a time instead of 20, and each running test checks its status every 20 s instead of every 10 s.",
