@@ -42,7 +42,8 @@ def setup(deploy: set[str]) -> None:
     journal.INDEX_JSON, journal.INDEX_MD = tmp / "reviews/index.json", tmp / "reviews/INDEX.md"
     pool_step.POOL = pool_step.TestPool(8)
     run.USE_HOLDOUT, run.FORWARD_BASELINE = False, False
-    run._late = lambda: False
+    run._late = lambda *a, **k: False
+    run.USE_FINAL = False  # the final check reads real reviews and ships: kept out of the scheduling test
     bases = iter(f"dev{i}" for i in range(1, 99))
 
     async def baseline(repeats):

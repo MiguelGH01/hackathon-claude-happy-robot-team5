@@ -33,7 +33,8 @@ def _apply_diff(text: str, diff: str) -> str | None:
         return f.read_text() if p.returncode == 0 else None
 
 
-async def main(change_path: str, live_batch: str, ship: bool) -> None:
+async def main(change_path: str, live_batch: str, ship: bool) -> dict | None:
+    """Returns decide's record plus "label" (the merge's batch), or None when the diff doesn't apply."""
     rec = json.loads((journal.REPO / change_path).read_text())
     async with hr.connect() as s:
         name = f"merge-{datetime.now():%H%M%S}-{rec['branch_name'].removeprefix('coach-')[:24]}"
@@ -55,7 +56,7 @@ async def main(change_path: str, live_batch: str, ship: bool) -> None:
            "spec": {**rec["spec"], **({"new_prompt": merged} if merged else {}), "summary": summary}, "status": "applied (merge)"}
     path = Path(cmp["file"]).parent / f"{journal.stamp()}_merge_change.json"
     (journal.REPO / path).write_text(json.dumps(new, indent=1))
-    await decide.decide(str(path), cmp["file"], ship)
+    return {**await decide.decide(str(path), cmp["file"], ship), "label": label}
 
 
 if __name__ == "__main__":

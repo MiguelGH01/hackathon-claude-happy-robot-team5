@@ -52,8 +52,43 @@ CONFIRM_REGRESSIONS = False  # --confirm: re-run each regressed buyer before cou
 FORWARD_BASELINE = True  # after a deploy, the winner's own batch is the new baseline (--no-forward: re-measure development)
 
 
-def _late() -> bool:
-    return datetime.now().strftime("%H:%M") >= DEADLINE
+def _late(reserve_min: int = 0) -> bool:
+    """Past DEADLINE, or within `reserve_min` minutes of it (time kept for the final check)."""
+    h, m = map(int, DEADLINE.split(":"))
+    cut = h * 60 + m - reserve_min
+    return datetime.now().hour * 60 + datetime.now().minute >= cut
+
+
+USE_FINAL = True  # --no-final: skip the final check (ship the best measured candidate, then try merges onto it)
+FINAL_RESERVE = 6  # minutes before DEADLINE when no new cycle starts, so the final check has time
+FINAL_MERGES = 2  # merges tried on top of the final winner
+
+
+async def _final_check(base: str, do_ship: bool) -> None:
+    """End of the run: ship the best candidate measured on `base` that the judge didn't veto (none ships if
+    one already did in this run), then merge the next best ones onto it, each measured and gated like any change."""
+    import merge as merge_step
+    import ship_best as ship_best_step
+    _say(f"final check: best measured candidate on {base}")
+    res = await ship_best_step.main(base, dry=not do_ship)
+    win = res and res.get("winner")
+    if not win:
+        _say("final check: nothing to ship"); return
+    if not res.get("shipped"):
+        _say(f"final check: would ship {win['cand']} (dry run)"); return
+    _say(f"final check: shipped {win['cand']} ({win['sales']:+d} sales, €{win['revenue']:+.0f})")
+    live = win["cand"]
+    for c in res["ranked"][:FINAL_MERGES]:
+        if _late():
+            _say(f"final check: past {DEADLINE}, no more merges"); break
+        _say(f"final check: merge {c['cand']} onto {live}")
+        try:
+            r = await merge_step.main(c["change"], live, do_ship)
+        except Exception as e:  # noqa: BLE001 - a failed merge leaves what is live untouched
+            _say(f"final check: merge {c['cand']} failed: {str(e)[:120]}"); continue
+        if r and r.get("outcome") == "deployed":
+            live = r["label"]
+            _say(f"final check: merge with {c['cand']} deployed")
 
 
 RUN_ID = datetime.now().strftime("%H:%M")
@@ -302,6 +337,7 @@ async def _new_baseline(rec: dict, cand: str, holdout_cand: str | None, repeats:
 async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: str | None, arch: list[str] | None = None,
                depth: int = 2) -> None:
     spent = 0.0
+    arch_deployed = False
     n = len([e for e in journal.load() if e["kind"] == "change"])  # continue numbering across restarts
     base = base or await _baseline(repeats)
     holdout_base = f"{base}-holdout"
@@ -322,6 +358,7 @@ async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: st
         res = await arch_step.search(arch, base, repeats, do_ship, dry=False)
         spent += sum(r.get("cost_usd", 0) for r in res["ranked"])
         if res["deployed"]:
+            arch_deployed = True
             base = res["deployed"]["base"]
             holdout_base = res["deployed"]["holdout"] or holdout_base
             _say(f"architecture {res['winner']['archetype']} deployed: baseline now `{base}`")
@@ -329,6 +366,7 @@ async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: st
     inflight: deque[Candidate] = deque()
     flushed: list[Candidate] = []  # awaited before returning, so their started runs finish and get logged
     problems, problem_no, diag_file, issued, why = None, 0, None, 0, None
+    deployed_any = bool(arch_deployed)
     if not _late():
         for rec in _pending_changes(base)[:max(cycles, 0)]:
             n += 1; issued += 1
@@ -341,7 +379,7 @@ async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: st
             if _late():
                 why = f"past {DEADLINE}: stop"; break
             # Issue: keep up to `depth` candidates in flight.
-            while len(inflight) < depth and issued < cycles and spent < budget and not _late():
+            while len(inflight) < depth and issued < cycles and spent < budget and not _late(FINAL_RESERVE if USE_FINAL else 0):
                 if problems is None or problem_no >= len(problems):
                     if inflight:
                         break  # re-diagnose only after every candidate is decided: the diagnosis reads their outcome
@@ -371,6 +409,7 @@ async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: st
             print(f"spent so far: ${spent:.2f} · {pool_step.POOL.line()}")
 
             if result["outcome"] == "deployed":
+                deployed_any = True
                 # development-branch changed: younger candidates are stale, the next diagnosis starts from it.
                 _flush(list(inflight), c)
                 flushed += inflight
@@ -387,6 +426,8 @@ async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: st
         spent += sum(r.get("cost_usd", 0) for r in done if isinstance(r, dict))
     if why:
         _say(why)
+    if USE_FINAL and not deployed_any and not _late():
+        await _final_check(base, do_ship)
     _say(f"loop done · spent ${spent:.2f} · baseline now `{base}` · {pool_step.POOL.line()}")
 
 def main() -> None:
@@ -405,6 +446,7 @@ def main() -> None:
     p.add_argument("--no-forward", action="store_true",
                    help="after a deploy, re-measure development instead of reusing the winner's batch as the baseline")
     p.add_argument("--no-precheck", action="store_true", help="skip Opus's pre-check of each change")
+    p.add_argument("--no-final", action="store_true", help="skip the final check (ship the best measured candidate, then merges)")
     p.add_argument("--confirm", action="store_true", help="re-run each regressed buyer before counting it (off: count it from the batch)")
     a = p.parse_args()
     global USE_HOLDOUT, FORWARD_BASELINE, USE_TRAINING
@@ -414,6 +456,8 @@ def main() -> None:
     change_step.USE_PRECHECK = not a.no_precheck
     global CONFIRM_REGRESSIONS
     CONFIRM_REGRESSIONS = a.confirm
+    global USE_FINAL
+    USE_FINAL = not a.no_final
     arch = None
     if a.arch is not None:
         import arch as arch_step

@@ -1,0 +1,15 @@
+{
+ "outcome": "deployed",
+ "gate_pass": null,
+ "gate": [
+  "shipped by ship_best at 15:52 (v20)"
+ ],
+ "verdict": null,
+ "judge_cost_usd": 0,
+ "ship": {
+  "pr": "01a222a4",
+  "deployment": "ddccd3d"
+ },
+ "change": "reviews/07_dev-1459/3_1523_change-p2.json",
+ "compare": "reviews/11_c10/1_1528_compare.json"
+}

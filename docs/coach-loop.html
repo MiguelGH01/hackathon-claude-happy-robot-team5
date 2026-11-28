@@ -136,6 +136,9 @@ const STEPS = {
   decide34: {title: "Decide", model: "code + Opus veto", ai: true, changed: true, what: "Ship it or throw it away, straight from the branch's batch.",
     how: "+2 sales or more, revenue not down, at most one regression, no new discount penalty. A buyer who stopped buying counts as a regression at once (no lone re-run; --confirm brings it back). Opus can only veto. Ship = merge and deploy; the winner's batch becomes the next baseline.",
     foot: ["judge · high", "~$0.03"]},
+  final37: {title: "Final check", model: "code + Opus veto", ai: true, changed: true, what: "End of the run: ship the best candidate measured, then merge the next best onto it.",
+    how: "If nothing shipped during the run, ship_best ranks every candidate measured on the baseline (no judge veto, sales and revenue up) and ships the best. Then merge puts each of the next two on top of what is live, measures the merge on the 20 buyers and lets the gate and the judge decide. New cycles stop 6 min before the deadline to leave time for it.",
+    retry: "--no-final skips it", foot: ["1 ship + up to 2 merges × 20 runs", "~$0.03 per merge"]},
   measure33: {title: "Measure", model: "code", what: "What's live on development, at its current commit: the 20 public buyers, once each.",
     how: "Scored like the jury (price_quote before the order, order = last quote, plan covers the needs, discount within the live 10 % max). Re-measured after any push to development.",
     foot: ["20 runs · 20 at once", "$0.00"], changed: true},
@@ -181,7 +184,14 @@ const STEPS = {
 };
 
 const VERSIONS = [
-  {id: "v3.6", time: "15:52", title: "Two extra coach functions: ship the best, merge onto live", status: "running now",
+  {id: "v3.7", time: "16:10", title: "Final check: ship the best, then merge", status: "running now",
+    steps: ["measure33", "arch35", "diagnose2", "change", "precheck", "branch33", "decide34", "final37", "log"],
+    cost: "~$0.45–0.65 per cycle + ~$0.03 per merge", minutes: "cycles until 6 min before the deadline, then ~2 min per merge",
+    changed: ["New last step <b>Final check</b>: when a run has shipped nothing, <code>ship_best</code> ships the best candidate measured on its baseline that the judge didn't veto, and <code>merge</code> then tries the next two on top of it, each measured and gated like any change (<code>--no-final</code> skips it).",
+      "New cycles stop 6 minutes before the deadline so the final check has time.",
+      "A change shipped by ship_best is recorded as deployed, so it is never shipped twice."],
+    why: "On dev-1459 twelve candidates each missed the +2 gate by one sale; the best one without a veto, c10 (language rule, <span class=\"good\">10/20 → 12/20, +€684</span>), only shipped at 15:52 because ship_best was run by hand, and the merges with c8 and c12 were run by hand too (both measured worse and were rolled back). Now the coach does both itself at the end of every run."},
+  {id: "v3.6", time: "15:52", title: "Two extra coach functions: ship the best, merge onto live",
     steps: ["measure33", "arch35", "diagnose2", "change", "precheck", "branch33", "decide34", "log"],
     cost: "~$0.03 per merge decision + 20 test runs", minutes: "ship_best: under a minute · merge: ~2 min (one wave of 20)",
     changed: ["Fix: <code>arch.py</code> imported <code>run.py</code> as a second module, so the architecture search ignored the run's options (it demanded a holdout under <code>--no-holdout</code>). <code>run.py</code> now registers itself as <code>run</code>.",
