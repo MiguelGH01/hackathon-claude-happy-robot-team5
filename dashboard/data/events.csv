@@ -1,4 +1,5 @@
 coach,cycle,date,time,decision
+team,v2,,12:43,"rolled back (branch left, nothing deployed)"
 team,v1,,12:10,starting agent (baseline)
 first,c0,2026-11-28,,baseline
 first,c1,2026-11-28,10:32,candidate (awaiting PR approval)
