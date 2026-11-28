@@ -2,7 +2,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: ShowMe look (cyan #00D4E6, slate ink, Manrope + DM Mono). The loop is a track: first half of the steps left to right, second half back right to left. A version picker redraws it; the history below lists every version. */
+/* Layout: ShowMe look (cyan #00D4E6, slate ink, Manrope + DM Mono). The loop is a ring: a regular polygon with one vertex per step, read clockwise from the top. A version picker redraws it; the history below lists every version. */
 :root{--bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--faint:#94a3b8;--line:#e5e7eb;--tint:#f0fdfd;
 --cyan:#00D4E6;--cyan-ink:#0b8f9c;--track:#b3f3f9;--new:#7c3aed;--new-bg:#f5f3ff;--new-line:#ddd6fe;
 --good:#15803d;--bad:#b91c1c;--on-cyan:#0f172a;
@@ -26,30 +26,54 @@ h1{font-size:2.1rem;font-weight:800;letter-spacing:-.03em;margin:4px 0 0;display
 .total b{font:500 1.4rem var(--mono);font-variant-numeric:tabular-nums}
 .total small{color:var(--muted);font-size:.78rem}
 
-/* loop track; --cols is set from the step count */
-.loop{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:34px 30px;padding:22px;border:2px dashed var(--track);border-radius:28px}
-.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 28px rgba(15,23,42,.06);min-width:0}
-.step.is-new{border-color:var(--new-line);background:linear-gradient(var(--new-bg),var(--card) 60%)}
-.step::after{content:"";position:absolute;width:14px;height:14px;border-top:3px solid var(--cyan);border-right:3px solid var(--cyan);border-radius:2px}
-.step[data-arrow="right"]::after{top:50%;right:-24px;transform:translateY(-50%) rotate(45deg)}
-.step[data-arrow="left"]::after{top:50%;left:-24px;transform:translateY(-50%) rotate(-135deg)}
-.step[data-arrow="down"]::after{left:50%;bottom:-25px;transform:translateX(-50%) rotate(135deg)}
-.step[data-arrow="up"]::after{left:50%;top:-25px;transform:translateX(-50%) rotate(-45deg)}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.num{font:500 .75rem var(--mono);color:var(--faint)}
-.chips{display:flex;gap:6px;flex-wrap:wrap}
+/* the loop as a ring: one vertex per step on a regular polygon, titles at the vertices, details in a tooltip */
+.ring-wrap{display:flex;justify-content:center}
+.ring{position:relative;width:min(100%,780px);aspect-ratio:1;max-width:100%}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ring .face{fill:var(--tint);stroke:var(--track);stroke-width:.35;stroke-dasharray:1.2 1}
+.ring .orbit{fill:none;stroke:var(--line);stroke-width:.2}
+.ring .edge{stroke:var(--cyan);stroke-width:.55;fill:none;stroke-linecap:round}
+.ring .edge.back{stroke-dasharray:1.4 1.1}
+.ring .tip{fill:var(--cyan)}
+.node{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:.45rem;
+  background:none;border:0;padding:0;cursor:pointer;color:var(--ink);font:inherit;width:clamp(84px,17%,140px);text-align:center}
+.node .disc{width:clamp(34px,6.2vw,50px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  font:500 clamp(.72rem,1.4vw,.9rem) var(--mono);background:var(--card);color:var(--cyan-ink);border:2px solid var(--cyan);
+  box-shadow:0 0 0 5px var(--bg);transition:transform .18s ease,box-shadow .18s ease;font-variant-numeric:tabular-nums}
+.node.ai .disc{background:var(--cyan);color:var(--on-cyan)}
+.node.is-new .disc,.node.is-changed .disc{border-color:var(--new)}
+.node.is-new .disc{box-shadow:0 0 0 5px var(--bg),0 0 0 8px var(--new-line)}
+.node .label{font-weight:700;font-size:clamp(.74rem,1.55vw,.95rem);line-height:1.2;text-wrap:balance}
+.node .flag{font:500 .62rem var(--mono);color:var(--new);letter-spacing:.04em;margin-top:-.2rem}
+.node:hover .disc,.node:focus-visible .disc,.node[aria-expanded="true"] .disc{transform:scale(1.12)}
+.node:focus-visible{outline:none}
+.node:focus-visible .label{text-decoration:underline;text-decoration-color:var(--cyan);text-underline-offset:3px}
+.core{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:38%;text-align:center;display:flex;flex-direction:column;gap:.35rem;align-items:center;pointer-events:none}
+.core .eyebrow{font-size:.66rem}
+.core b{font-weight:800;font-size:clamp(.95rem,2.2vw,1.35rem);letter-spacing:-.02em}
+.core span{font-size:clamp(.7rem,1.4vw,.82rem);color:var(--muted);line-height:1.4}
+.core .mono{font-family:var(--mono);color:var(--cyan-ink)}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;font-size:.78rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid var(--cyan)}
+.legend i.ai{background:var(--cyan)}
+.legend i.nw{border-color:var(--new)}
+/* tooltip */
+.tt{position:absolute;z-index:5;width:min(300px,86%);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;
+  box-shadow:0 18px 40px rgba(15,23,42,.16);display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.tt[hidden]{display:none}
+.tt .top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tt .num{font:500 .72rem var(--mono);color:var(--faint)}
+.tt .chips{display:flex;gap:6px;flex-wrap:wrap}
 .badge{font:500 .66rem var(--mono);padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .badge.ai{color:var(--cyan-ink);border-color:var(--track);background:var(--tint)}
 .badge.new{color:var(--new);border-color:var(--new-line);background:var(--new-bg)}
-h2{font-size:1rem;font-weight:700;margin:0;text-wrap:balance}
-.what{font-size:.84rem;line-height:1.45;margin:0}
-.how{font-size:.78rem;color:var(--muted);line-height:1.45;margin:0}
-.foot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.74rem;color:var(--faint);padding-top:7px;border-top:1px solid var(--line);margin-top:auto}
-.foot b{font:500 .9rem var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
-.retry{font:500 .7rem var(--mono);color:var(--new);margin:0}
-.hub{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px 14px;text-align:center;font-size:.85rem;color:var(--muted)}
-.hub b{color:var(--ink);font-weight:800}
-.hub .mono{font-family:var(--mono)}
+.tt h2{font-size:1rem;font-weight:800;margin:0;text-wrap:balance}
+.tt .what{font-size:.86rem;line-height:1.45;margin:0}
+.tt .how{font-size:.78rem;color:var(--muted);line-height:1.5;margin:0}
+.tt .retry{font:500 .7rem var(--mono);color:var(--new);margin:0}
+.tt .foot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.74rem;color:var(--faint);padding-top:7px;border-top:1px solid var(--line)}
+.tt .foot b{font:500 .9rem var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.hint{text-align:center;font-size:.78rem;color:var(--faint);margin:-18px 0 0}
 
 /* version history */
 section h3{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin:0 0 4px}
@@ -71,12 +95,10 @@ section > p{color:var(--muted);margin:0 0 16px;max-width:65ch;line-height:1.5}
 .vbody ul{margin:0;padding-left:18px}
 .bad{color:var(--bad)}.good{color:var(--good)}
 
-@media (max-width:860px){
- .loop{grid-template-columns:minmax(0,1fr)!important;gap:26px;padding:16px}
- .step{grid-area:auto!important}
- .step[data-arrow]::after{left:50%;right:auto;top:auto;bottom:-21px;transform:translateX(-50%) rotate(135deg)}
- .step[data-last]::after{display:none}
- .hub{order:-1}
+@media (max-width:560px){
+ .node{width:clamp(70px,22%,96px)}
+ .core{width:44%}
+ .tt{left:0!important;right:0;width:100%;top:auto!important;bottom:-8px;transform:translateY(100%)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -89,7 +111,9 @@ section > p{color:var(--muted);margin:0 0 16px;max-width:65ch;line-height:1.5}
 <div class="totals" id="totals"></div>
 </header>
 
-<div class="loop" id="loop"></div>
+<div class="ring-wrap"><div class="ring" id="loop"></div></div>
+<div class="legend" aria-hidden="true"><span><i class="ai"></i>uses a model</span><span><i></i>code only</span><span><i class="nw"></i>new or changed in this version</span></div>
+<p class="hint">Point at a step, or tap it, to see what it does.</p>
 
 <section>
 <h3>How the loop changed</h3>
@@ -280,6 +304,7 @@ const hashOf = id => id.replace(".", "-");
 const byHash = h => VERSIONS.find(v => hashOf(v.id) === h.replace("#", ""));
 
 function render(v) {
+  pinned = null;
   const i = VERSIONS.indexOf(v), prev = VERSIONS[i + 1];
   const prevSteps = new Set((prev ? prev.steps : []).map(id => STEPS[id].title));
   const n = v.steps.length, cols = Math.ceil(n / 2);
@@ -289,26 +314,73 @@ function render(v) {
     `<div class="total main"><small>One run of the loop</small><b>${v.cost}</b><small>${v.minutes} · 20 buyers × 2</small></div>` +
     `<div class="total"><small>Models</small><b>${v.steps.filter(id => STEPS[id].ai).length} of ${n}</b><small>steps use a model; the rest is code</small></div>`;
 
+  // ring: vertex k of a regular n-gon, clockwise from the top (viewBox 0..100)
+  const R = 38, C = 50, pt = k => { const a = -Math.PI / 2 + 2 * Math.PI * k / n; return [C + R * Math.cos(a), C + R * Math.sin(a)]; };
+  const pts = v.steps.map((_, k) => pt(k));
+  const gap = 5.2;  // keep arrows off the discs
+  const edge = (p, q, back) => {
+    const dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    const x1 = p[0] + ux * gap, y1 = p[1] + uy * gap, x2 = q[0] - ux * gap, y2 = q[1] - uy * gap;
+    const h = 1.6, w = 1.1, bx = x2 - ux * h, by = y2 - uy * h;
+    return `<line class="edge${back ? " back" : ""}" x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}"/>` +
+      `<polygon class="tip" points="${x2},${y2} ${bx - uy * w},${by + ux * w} ${bx + uy * w},${by - ux * w}"/>`;
+  };
+  const svg = `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <circle class="orbit" cx="50" cy="50" r="${R + 7}"/>
+    <polygon class="face" points="${pts.map(p => p.join(",")).join(" ")}"/>
+    ${pts.map((p, k) => edge(p, pts[(k + 1) % n], k === n - 1)).join("")}</svg>`;
+  const nodes = v.steps.map((id, k) => {
+    const s = STEPS[id];
+    const isNew = prev && !prevSteps.has(s.title);
+    const changed = prev && !isNew && s.changed && !prev.steps.includes(id);
+    const [x, y] = pts[k];
+    const flag = isNew ? `new ${v.id}` : changed ? `changed ${v.id}` : "";
+    return `<button type="button" class="node${s.ai ? " ai" : ""}${isNew ? " is-new" : ""}${changed ? " is-changed" : ""}" data-k="${k}"
+      style="left:${x}%;top:${y}%" aria-expanded="false" aria-describedby="tt">
+      <span class="disc">${String(k + 1).padStart(2, "0")}</span><span class="label">${esc(s.title)}</span>${flag ? `<span class="flag">${esc(flag)}</span>` : ""}</button>`;
+  }).join("");
+  const core = `<div class="core"><span class="eyebrow">${esc(v.id)} · ${esc(v.time)}</span><b>development-branch</b>
+    <span>what's live and scored</span><span class="mono">${esc(v.cost)}</span><span>${esc(v.minutes)}</span></div>`;
   const loop = document.getElementById("loop");
-  loop.style.setProperty("--cols", cols);
-  loop.innerHTML = `<div class="hub"><b>development-branch</b><span>what's live and scored</span><span class="mono">start 18/40 · €10,592 → live 20/40 · €13,534</span><span>stops at 15:55 or at the $ budget</span></div>` +
-    v.steps.map((id, k) => {
-      const s = STEPS[id];
-      const isNew = prev && !prevSteps.has(s.title);
-      const changed = prev && !isNew && s.changed && !prev.steps.includes(id);
-      const topRow = k < cols, col = topRow ? k + 1 : cols - (k - cols);
-      const arrow = topRow ? (k === cols - 1 ? "down" : "right") : (k === n - 1 ? "up" : "left");
-      const chips = `<span class="badge${s.ai ? " ai" : ""}">${esc(s.model)}</span>` +
-        (isNew ? `<span class="badge new">new ${v.id}</span>` : changed ? `<span class="badge new">changed ${v.id}</span>` : "");
-      return `<div class="step${isNew ? " is-new" : ""}" style="grid-area:${topRow ? 1 : 2}/${col}" data-arrow="${arrow}"${k === n - 1 ? " data-last" : ""}>
-        <div class="top"><span class="num">${String(k + 1).padStart(2, "0")}</span><div class="chips">${chips}</div></div>
-        <h2>${esc(s.title)}</h2><p class="what">${esc(s.what)}</p><p class="how">${esc(s.how)}</p>
-        ${s.retry ? `<p class="retry">${esc(s.retry)}</p>` : ""}
-        <div class="foot">${esc(s.foot[0])}<b>${esc(s.foot[1])}</b></div></div>`;
-    }).join("");
+  loop.innerHTML = svg + core + nodes + `<div class="tt" id="tt" role="tooltip" hidden></div>`;
+  loop.dataset.v = v.id;
 
   document.querySelectorAll(".v").forEach(li => li.classList.toggle("shown", li.dataset.v === v.id));
 }
+
+// tooltip: hover or focus shows a step's details; a tap pins it; Escape or a tap elsewhere closes it
+function tipFor(btn) {
+  const v = VERSIONS.find(x => x.id === document.getElementById("loop").dataset.v), i = VERSIONS.indexOf(v), prev = VERSIONS[i + 1];
+  const k = +btn.dataset.k, id = v.steps[k], s = STEPS[id];
+  const prevSteps = new Set((prev ? prev.steps : []).map(x => STEPS[x].title));
+  const isNew = prev && !prevSteps.has(s.title), changed = prev && !isNew && s.changed && !prev.steps.includes(id);
+  const tt = document.getElementById("tt");
+  tt.innerHTML = `<div class="top"><span class="num">step ${String(k + 1).padStart(2, "0")} of ${v.steps.length}</span><div class="chips">
+      <span class="badge${s.ai ? " ai" : ""}">${esc(s.model)}</span>${isNew ? `<span class="badge new">new ${v.id}</span>` : changed ? `<span class="badge new">changed ${v.id}</span>` : ""}</div></div>
+    <h2>${esc(s.title)}</h2><p class="what">${esc(s.what)}</p><p class="how">${esc(s.how)}</p>
+    ${s.retry ? `<p class="retry">${esc(s.retry)}</p>` : ""}<div class="foot">${esc(s.foot[0])}<b>${esc(s.foot[1])}</b></div>`;
+  tt.hidden = false;
+  const ring = document.getElementById("loop"), r = ring.getBoundingClientRect(), b = btn.getBoundingClientRect();
+  if (window.matchMedia("(max-width:560px)").matches) return;  // phone: CSS docks it under the ring
+  const cx = b.left + b.width / 2 - r.left, cy = b.top + b.height / 2 - r.top, w = tt.offsetWidth, h = tt.offsetHeight;
+  let left = cx < r.width / 2 ? cx + b.width / 2 + 10 : cx - b.width / 2 - 10 - w;
+  left = Math.max(0, Math.min(r.width - w, left));
+  const top = Math.max(0, Math.min(r.height - h, cy - h / 2));
+  tt.style.left = left + "px"; tt.style.top = top + "px";
+}
+function tipHide() { const tt = document.getElementById("tt"); if (tt) tt.hidden = true; document.querySelectorAll(".node[aria-expanded=true]").forEach(b => b.setAttribute("aria-expanded", "false")); }
+let pinned = null;
+document.addEventListener("pointerover", e => { const b = e.target.closest(".node"); if (b && !pinned) tipFor(b); });
+document.addEventListener("pointerout", e => { const b = e.target.closest(".node"); if (b && !pinned && !b.contains(e.relatedTarget)) tipHide(); });
+document.addEventListener("focusin", e => { const b = e.target.closest(".node"); if (b) tipFor(b); });
+document.addEventListener("focusout", e => { if (e.target.closest(".node") && !pinned) tipHide(); });
+document.addEventListener("click", e => {
+  const b = e.target.closest(".node");
+  if (b) { const same = pinned === b; tipHide(); pinned = same ? null : b; if (!same) { tipFor(b); b.setAttribute("aria-expanded", "true"); } return; }
+  if (pinned && !e.target.closest(".tt")) { pinned = null; tipHide(); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") { pinned = null; tipHide(); } });
+window.addEventListener("resize", tipHide);
 
 function show(v, push) {
   render(v);
