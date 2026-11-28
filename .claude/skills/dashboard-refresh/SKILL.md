@@ -21,3 +21,24 @@ description: Refresh the team's Coach Scoreboard - run dashboard/collect.py to p
 
 The dashboard is a claude.ai Artifact: teammates open the link once it is
 shared from its Share menu; editors can refresh it too.
+
+## Runs now (the loop scoreboard, `dashboard/LOOP_ARTIFACT_URL`)
+
+Its first tab shows one card per branch measured in the last 3 hours (latest
+public P- and training T- batch, and both together: calls finished, sold, %,
+€, € per call, one square per call) and everyone's test calls on HappyRobot in
+the last 30 minutes. `coach/measure.py` writes each batch's live state to
+`dashboard/data/progress/` (gitignored) as calls move; only batches measured
+on this machine get a card.
+
+1. `python3 dashboard/live.py` → `dashboard/data/progress.csv`, `platform.csv`
+   (`live.csv` is written by `coach/run.py`).
+2. Upload `progress.csv`, `platform.csv` and `live.csv` to the loop scoreboard
+   (Artifact tool, `url` from `dashboard/LOOP_ARTIFACT_URL`, `asset: true`, one
+   call each).
+3. One `ArtifactData` `batch` of `update`s on `datasets/progress`,
+   `datasets/platform`, `datasets/live`: `source.url` = the new `/_blob/<id>`,
+   `updated: {at: <now UTC ISO>, by: "dashboard/live.py"}`, each pinned with
+   `if_version` (read the datasets once to get the versions).
+
+While batches run, repeat every 3 minutes (`/loop 3m` or a cron in Claude Code).
