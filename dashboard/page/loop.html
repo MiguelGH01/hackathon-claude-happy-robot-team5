@@ -129,7 +129,7 @@
   <div class="lg-pane" id="earnings" role="tabpanel" aria-labelledby="tabbtn-earnings" hidden>
     <section id="sold-public">
       <h2>Public buyers (P): what each version sold</h2>
-      <p class="lg-note">One row per buyer, one column per version of the agent that was live on development. Each cell: calls sold out of calls made, and € per call (12 × monthly fee + setup fee per sale). It counts every call we have on that version: our measurements and the hackathon scorer's own runs. An empty cell means that buyer wasn't called on that version yet.</p>
+      <p class="lg-note">One row per buyer, one column per version of the agent that was live on development. Per version: <b>sold</b> = calls sold out of calls made; <b>average €</b> = € per call, the sum of each call's value divided by the calls (a sale is worth 12 × monthly fee + setup fee, a call that doesn't sell is worth 0, so 200 + 100 + 0 averages 100). It counts every call we have on that version: our measurements and the hackathon scorer's own runs. An empty cell means that buyer wasn't called on that version yet.</p>
       <div class="lg-scroll">
         <table>
           <thead><tr data-draw="head-public"></tr></thead>
@@ -141,7 +141,7 @@
 
     <section id="sold-training">
       <h2>Training buyers (T): what each version sold</h2>
-      <p class="lg-note">Our own buyers, built like the public ones; T-21…T-24 are the BlueWave buyers added with the 13:45 market update. Same cells as above.</p>
+      <p class="lg-note">Our own buyers, built like the public ones; T-21…T-24 are the BlueWave buyers added with the 13:45 market update. Same columns as above.</p>
       <div class="lg-scroll">
         <table>
           <thead><tr data-draw="head-training"></tr></thead>
@@ -190,16 +190,18 @@
   const head = (group) => (tr) => {
     const rows = bv(); tr.replaceChildren();
     const vs = rows ? versionsOf(rows.filter((r) => r.group === group)) : [];
-    for (const [t, cls] of [['Buyer', ''], ['Who', ''], ...vs.map((v) => [v, 'num'])]) { const th = document.createElement('th'); th.textContent = t; if (cls) th.className = cls; tr.append(th); }
+    for (const [t, cls] of [['Buyer', ''], ['Who', ''], ...vs.flatMap((v) => [[v + ' · sold', 'num'], [v + ' · average €', 'num']])]) { const th = document.createElement('th'); th.textContent = t; if (cls) th.className = cls; tr.append(th); }
   };
-  const cell = (td, r) => {
-    td.className = 'num';
-    if (!r) { td.textContent = '—'; return; }
-    const sold = +r.sold, calls = +r.calls, eur = +r.eur_per_call;
+  // two cells per version: calls sold out of calls made, and the average € per call (sum of € / calls)
+  const cells = (tr, r, test, v) => {
+    const a = tr.insertCell(), b = tr.insertCell(); a.className = b.className = 'num';
+    if (!r) { a.textContent = '—'; b.textContent = '—'; return; }
+    const sold = +r.sold, calls = +r.calls;
     const p = document.createElement('span'); p.className = 'lg-pill' + (sold === 0 ? ' down' : sold === calls ? ' up' : '');
-    p.textContent = `${sold}/${calls} sold`;
-    const e = document.createElement('div'); e.className = 'lg-sub'; e.textContent = `${lgEur(eur)} per call`;
-    td.append(p, e);
+    p.textContent = `${sold}/${calls}`; a.append(p);
+    b.textContent = lgEur(+r.eur_per_call);
+    a.setAttribute('data-source', 'by_version'); a.setAttribute('data-field', 'sold'); a.setAttribute('data-where', `test=${test}&version=${encodeURIComponent(v)}`);
+    b.setAttribute('data-source', 'by_version'); b.setAttribute('data-field', 'eur_per_call'); b.setAttribute('data-where', `test=${test}&version=${encodeURIComponent(v)}`);
   };
   const rowsFor = (group) => (tb) => {
     const q = dash.data('by_version'); tb.replaceChildren();
@@ -210,8 +212,7 @@
       const tr = tb.insertRow(); const mine = rs.filter((r) => r.test === t);
       tr.insertCell().textContent = t;
       const who = tr.insertCell(); who.className = 'who'; who.textContent = mine[0].name;
-      for (const v of vs) { const r = mine.find((x) => x.version === v); const td = tr.insertCell(); cell(td, r);
-        if (r) { td.setAttribute('data-source', 'by_version'); td.setAttribute('data-field', 'sold'); td.setAttribute('data-where', `test=${t}&version=${encodeURIComponent(v)}`); } }
+      for (const v of vs) cells(tr, mine.find((x) => x.version === v), t, v);
     }
   };
   const footFor = (group) => (tf) => {
@@ -219,14 +220,15 @@
     if (q.status !== 'ok' || !q.data) return;
     const rows = bv(); if (!rows) return;
     const vs = versionsOf(rows.filter((r) => r.group === group));
-    const tr = tf.insertRow(); tr.insertCell().textContent = 'All buyers'; const w = tr.insertCell(); w.className = 'who'; w.textContent = 'sold out of calls made, € per call';
+    const tr = tf.insertRow(); tr.insertCell().textContent = 'All buyers'; const w = tr.insertCell(); w.className = 'who'; w.textContent = 'sold out of calls made · average € per call';
     for (const v of vs) {
-      const t = q.data.find((r) => r.group === group && r.version === v); const td = tr.insertCell(); td.className = 'num';
-      if (!t) { td.textContent = '—'; continue; }
-      const p = document.createElement('span'); p.textContent = `${t.sold}/${t.calls} sold · ${lgPct(t.sale_rate)}`;
-      p.setAttribute('data-source', 'version_totals'); p.setAttribute('data-field', 'sold'); p.setAttribute('data-where', `group=${group}&version=${encodeURIComponent(v)}`);
-      const e = document.createElement('div'); e.className = 'lg-sub'; e.textContent = `${lgEur(t.eur_per_call)} per call`;
-      td.append(p, e);
+      const t = q.data.find((r) => r.group === group && r.version === v);
+      const a = tr.insertCell(), b = tr.insertCell(); a.className = b.className = 'num';
+      if (!t) { a.textContent = '—'; b.textContent = '—'; continue; }
+      a.textContent = `${t.sold}/${t.calls} · ${lgPct(t.sale_rate)}`;
+      a.setAttribute('data-source', 'version_totals'); a.setAttribute('data-field', 'sold'); a.setAttribute('data-where', `group=${group}&version=${encodeURIComponent(v)}`);
+      b.textContent = lgEur(t.eur_per_call);
+      b.setAttribute('data-source', 'version_totals'); b.setAttribute('data-field', 'eur_per_call'); b.setAttribute('data-where', `group=${group}&version=${encodeURIComponent(v)}`);
     }
   };
   for (const g of ['public', 'training']) {
