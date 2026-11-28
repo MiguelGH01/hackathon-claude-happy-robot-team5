@@ -25,7 +25,7 @@ import journal
 import measure as measure_step
 
 DEADLINE = "15:55"
-PARALLEL = 20
+PARALLEL = 8  # 20 at once made HappyRobot answer errors (cycle 3)
 
 
 def _late() -> bool:
