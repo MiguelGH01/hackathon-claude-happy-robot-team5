@@ -5,7 +5,8 @@ Usage:
 
 Flow: create branch coach-<HHMM>-<slug> from development-branch → Sonnet writes the change →
 code guards (only the allowed field changed, no new numbers that aren't Nimbus's, tool names intact)
-→ apply with update_prompt / update_tool → commit → read back and verify.
+→ pre-check (Opus replays the top-revenue selling calls with the new text; vetoes exits and side effects)
+→ up to 3 attempts, each failure fed back to Sonnet → apply with update_prompt / update_tool → commit → read back and verify.
 Never touches development-branch. Writes reviews/<NN>_<runs>/<round>_<HHMM>_change.md (+ .json).
 """
 
@@ -51,7 +52,51 @@ Apply exactly that one change, nothing else:
 - Facts and numbers must come from Nimbus's data below. Never invent prices, fees, terms or features.
 - Never rename tools or change their parameters. Never add anything meant to trick the buyer.
 - One general rule, not a list of "if the buyer says X, say Y".
+- Never give the agent an exit from the sale: no "offer a callback", "check with Nimbus", "send the details". When a detail is unknown, it says so in one sentence and still asks for the decision on what is known.
+- Never make the agent volunteer a higher later price, a fee or a discount nobody asked for.
 Return the complete new prompt (or the complete new tool description)."""
+
+
+PRECHECK_MODEL = "claude-opus-5-5"
+PRECHECK_EFFORT = "high"
+PRECHECK_PRICE_IN, PRECHECK_PRICE_OUT = 4.0, 20.0
+
+
+class PreCheck(BaseModel):
+    breaks_selling_run: bool = Field(description="True if the change would likely make one of the selling calls below end without the sale")
+    adds_exit: bool = Field(description="True if it gives the agent a way to end without closing: offering a callback, 'check with Nimbus', 'send you the details', waiting")
+    pushes_price_up: bool = Field(description="True if it makes the agent volunteer a higher later price, extra fees or a discount nobody asked for")
+    veto: bool
+    reasons: list[str] = Field(description="Quote the new text and the call it would break; empty if none")
+
+
+PRECHECK_SYSTEM = """You review ONE change to a telecom sales agent's prompt BEFORE it is tested, to catch side effects early.
+You get the diff and transcripts of calls that SELL today with the current prompt. Replay each call in your head with the new prompt: would the agent now say or do something that loses that sale?
+Veto (veto=true) only for a concrete risk you can quote: new text that would make a selling call end without the order, that gives the agent an exit (callback, 'verify with Nimbus', 'I'll send details'), or that makes it volunteer a higher later price, a fee or an unasked discount. Otherwise veto=false and no reasons."""
+
+
+def _selling_runs(label: str, k: int = 3) -> str:
+    """Transcripts of the k highest-revenue sales in the batch, one per test: what the change must not break."""
+    rows = json.loads(journal.runs_file(label).read_text())["rows"]
+    seen, picked = set(), []
+    for r in sorted((r for r in rows if r.get("sale") and r["test"].startswith("P-")), key=lambda r: -r.get("revenue", 0)):
+        if r["test"] not in seen:
+            seen.add(r["test"]); picked.append(r)
+        if len(picked) == k:
+            break
+    return "\n\n".join(context.run_header(r) + "\n" + context.compact_transcript(r["run_id"]) for r in picked)
+
+
+def precheck(spec, diff: str, selling: str) -> tuple[PreCheck, float]:
+    resp = anthropic.Anthropic().messages.parse(
+        model=PRECHECK_MODEL, max_tokens=8000, system=PRECHECK_SYSTEM,
+        messages=[{"role": "user", "content": f"## Change\n{spec.summary}\n\n```diff\n{diff}\n```\n\n## Calls that sell today\n{selling}\n\nReview it."}],
+        output_format=PreCheck, output_config={"effort": PRECHECK_EFFORT},
+    )
+    if resp.stop_reason == "refusal":
+        raise RuntimeError(f"pre-check refused: {resp.stop_details}")
+    cost = resp.usage.input_tokens / 1e6 * PRECHECK_PRICE_IN + resp.usage.output_tokens / 1e6 * PRECHECK_PRICE_OUT
+    return resp.parsed_output, cost
 
 
 def _numbers(text: str) -> set[str]:
@@ -119,8 +164,9 @@ async def change(label: str, problem_no: int) -> dict:
         print(f"writing change for: {problem['title']} ({MODEL}, effort {EFFORT}) …")
         client = anthropic.Anthropic()
         messages = [{"role": "user", "content": user}]
-        cost, errors = 0.0, []
-        for attempt in (1, 2):
+        cost, errors, checks = 0.0, [], []
+        selling = await asyncio.to_thread(_selling_runs, label)
+        for attempt in (1, 2, 3):
             resp = client.messages.parse(
                 model=MODEL, max_tokens=16000, system=SYSTEM, messages=messages,
                 output_format=ChangeSpec, output_config={"effort": EFFORT},
@@ -130,12 +176,20 @@ async def change(label: str, problem_no: int) -> dict:
             spec: ChangeSpec = resp.parsed_output
             cost += resp.usage.input_tokens / 1e6 * PRICE_IN + resp.usage.output_tokens / 1e6 * PRICE_OUT
             errors = guard(spec, cfg, facts)
-            print(f"attempt {attempt}: tokens in {resp.usage.input_tokens} out {resp.usage.output_tokens} · guard {errors or 'ok'}")
+            if not errors:
+                old_t = cfg["prompt"] if spec.target == "prompt" else str(cfg["tools"].get(spec.tool_name, ""))
+                new_t = spec.new_prompt if spec.target == "prompt" else spec.new_tool_description
+                pc, pc_cost = precheck(spec, _diff(old_t, new_t), selling)
+                cost += pc_cost
+                checks.append(pc.model_dump())
+                if pc.veto:
+                    errors = [f"pre-check: {r}" for r in pc.reasons] or ["pre-check veto"]
+            print(f"attempt {attempt}: tokens in {resp.usage.input_tokens} out {resp.usage.output_tokens} · {errors or 'guard ok · pre-check ok'}")
             if not errors:
                 break
             messages += [
                 {"role": "assistant", "content": resp.content},
-                {"role": "user", "content": f"The change failed these checks: {errors}. Fix only that and return the full change again."},
+                {"role": "user", "content": f"The change failed these checks: {errors}. Keep the fix for the problem, remove only what causes these, and return the full change again."},
             ]
         old = cfg["prompt"] if spec.target == "prompt" else str(cfg["tools"].get(spec.tool_name, ""))
         new = spec.new_prompt if spec.target == "prompt" else spec.new_tool_description
@@ -143,11 +197,11 @@ async def change(label: str, problem_no: int) -> dict:
         record = {
             "label": label, "diagnosis": str(diag_path.relative_to(journal.REPO)), "problem_no": problem_no,
             "problem": problem["title"], "model": MODEL, "effort": EFFORT, "cost_usd": round(cost, 4),
-            "spec": spec.model_dump(), "guard_errors": errors, "diff": diff, "branch_name": branch_name,
+            "spec": spec.model_dump(), "guard_errors": errors, "prechecks": checks, "diff": diff, "branch_name": branch_name,
         }
         if errors:
-            print("GUARD FAILED, nothing applied:", errors)
-            record["status"] = "rejected by guard"
+            print("REJECTED after 3 attempts, nothing applied:", errors)
+            record["status"] = "rejected by pre-check" if any(e.startswith("pre-check") for e in errors) else "rejected by guard"
         else:
             branch_id = await _branch_id(s, branch_name)
             target = {"type": "branch", "use_case_id": hr.WORKFLOW_ID, "branch_id": branch_id}

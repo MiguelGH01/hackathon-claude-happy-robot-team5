@@ -54,7 +54,7 @@ h2{font-size:1rem;font-weight:700;margin:0}
 <header>
 <div><div class="eyebrow">Team 5 · Nimbus × HappyRobot</div><h1>Coach Loop</h1></div>
 <div class="totals">
-<div class="total main"><small>One run of the loop</small><b>~$0.55</b><small>~7 min · 20 tests × 2</small></div>
+<div class="total main"><small>One run of the loop</small><b>~$0.45–0.65</b><small>~8–11 min · 20 tests × 2</small></div>
 <div class="total"><small>Per test</small><b>~$0.03</b><small>2 runs · ~$0.014 each</small></div>
 </div>
 </header>
@@ -80,15 +80,15 @@ h2{font-size:1rem;font-weight:700;margin:0}
 
 <div class="step p2" tabindex="0">
 <div class="top"><span class="num">02</span><span class="badge ai">Opus 5.5 · high</span></div>
-<h2>Diagnose</h2><p class="what">Finds the one reason we lose the most money.</p>
-<div class="foot">~80k in · 4k out<b>~$0.40</b></div>
-<div class="tip">Opus reads the calls we lost and groups them by why they failed. It picks the reason that costs us the most and points to the exact calls that prove it. If it can't prove it, nothing changes.</div></div>
+<h2>Diagnose</h2><p class="what">Finds the fix worth the most money, net.</p>
+<div class="foot">~40k in · 5k out<b>~$0.30</b></div>
+<div class="tip">Opus reads the lost calls, the calls that sell and the past reviews. It ranks fixes by money won minus sales put at risk, fixes how Pablo sells before adding facts, and never proposes a way out of the sale (a callback, "check with Nimbus"). Every fix points to the calls that prove it.</div></div>
 
 <div class="step p3" tabindex="0">
-<div class="top"><span class="num">03</span><span class="badge ai">Sonnet 5.5 · medium</span></div>
-<h2>Change</h2><p class="what">Writes one general rule on a separate branch.</p>
-<div class="foot">~12k in · 2k out<b>~$0.05</b></div>
-<div class="tip">Sonnet copies the live agent into a new branch and adds one rule that fixes that reason for any buyer, not just the ones we saw. It never touches prices or the tests.</div></div>
+<div class="top"><span class="num">03</span><span class="badge ai">Sonnet 5.5 · Opus pre-check</span></div>
+<h2>Change</h2><p class="what">One general rule, checked before testing.</p>
+<div class="foot">up to 3 tries<b>~$0.10–0.25</b></div>
+<div class="tip">Sonnet writes one rule that fixes the reason for any buyer. Code checks it (no invented numbers, tools intact), then Opus replays the three best-selling calls with the new rule: if it would lose one of them, opens a way out, or makes Pablo announce a higher price nobody asked about, Sonnet fixes it. Only then it goes on a new branch.</div></div>
 
 <div class="step p4" tabindex="0">
 <div class="top"><span class="num">04</span><span class="badge">no model</span></div>
@@ -99,8 +99,8 @@ h2{font-size:1rem;font-weight:700;margin:0}
 <div class="step p5" tabindex="0">
 <div class="top"><span class="num">05</span><span class="badge ai">rules + Opus veto</span></div>
 <h2>Decide</h2><p class="what">Ship it or throw it away.</p>
-<div class="foot">judge · medium<b>~$0.10</b></div>
-<div class="tip">The numbers decide first: more sales, the unseen buyers don't get worse, and nobody who used to buy stops buying. Then Opus can still say no if the rule looks like a trick or a special case. If it passes, it goes live.</div></div>
+<div class="foot">judge · high<b>~$0.03</b></div>
+<div class="tip">A buyer who used to buy and now doesn't is called again twice, so one unlucky call isn't mistaken for a regression. Then the numbers decide: more sales, the unseen buyers don't get worse, nobody who used to buy stops buying. Opus can still say no if the rule looks like a trick or a special case. If it passes, it goes live.</div></div>
 
 <div class="step p6" tabindex="0">
 <div class="top"><span class="num">06</span><span class="badge">no model</span></div>

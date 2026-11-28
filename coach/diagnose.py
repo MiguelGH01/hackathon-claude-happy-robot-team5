@@ -40,6 +40,7 @@ class Problem(BaseModel):
     evidence_runs: list[str] = Field(description="Run ids that show it (from the headers)")
     tests_affected: list[str] = Field(description="Test codes affected, e.g. P-007")
     sales_lost: int = Field(description="Runs in this batch that lost (or put at risk) a sale for this cause")
+    sales_at_risk: int = Field(description="Runs that SELL today that this change could break, and why in `risk`")
     revenue_at_stake_eur: float
     change_target: Literal["prompt", "initial_message", "tool_description"]
     change: str = Field(description="ONE general rule to add/replace, written as it would read in the agent's prompt")
@@ -50,7 +51,7 @@ class Problem(BaseModel):
 
 class Diagnosis(BaseModel):
     summary: str = Field(description="Two sentences: where sales are lost overall")
-    problems: list[Problem] = Field(description="At most 3, ranked by sales lost then revenue")
+    problems: list[Problem] = Field(description="At most 3, ranked by expected net revenue (won minus at risk), process before facts")
     also_seen: list[str] = Field(description="Other issues, one line each")
 
 
@@ -65,7 +66,10 @@ How you think:
 4. General, not patches: the change must be one rule that helps any buyer. If you find yourself writing "if the buyer says X, say Y", find the rule underneath.
 5. No stricter side effects: the change must not block sales that work today.
 6. One source: say which existing prompt text the rule replaces or contradicts.
-7. Build on history: the reviews index lists past problems and what happened to each change (deployed, rolled back). Don't re-propose a rolled-back change unless these runs show new evidence; don't re-diagnose a problem a deployed change already fixed unless it still loses sales here.
+7. Rank by expected NET revenue: sales it would win minus sales it could put at risk among calls that sell today. Read the selling runs too.
+8. Process before facts: fix how the agent sells (ask needs before offering, offer the cheapest plan that fits, discount only as the last step, ask for the decision, order right after a clear yes) before adding knowledge on top. A fact added to a broken process can backfire (e.g. a discount nobody asked for now comes with a month-13 price the agent has to announce).
+9. Never propose an exit from the sale (offer a callback, "check with Nimbus", "I'll send details"), or volunteering a later price, a fee or an unasked discount. Unknown detail → one honest sentence, then ask for the decision on what is known.
+10. Build on history: the reviews index lists past problems and what happened to each change (deployed, rolled back). Don't re-propose a rolled-back change unless these runs show new evidence; don't re-diagnose a problem a deployed change already fixed unless it still loses sales here.
 
 What can change: the agent's prompt, its initial message, and the descriptions of its three tools. Never the catalog, prices, policy, or tool names/parameters. Facts the agent is missing can be added to its prompt only if they come from Nimbus's own data below; never invent facts or prices. Never propose tricking the buyer.
 

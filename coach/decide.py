@@ -129,7 +129,9 @@ def log_changelog(change: dict, cmp: dict, gate_lines: list[str], verdict: Verdi
         f"€{p['before']['revenue']} → €{p['after']['revenue']}"
         + (f" · holdout {cmp['holdout']['before']['sales']}/{cmp['holdout']['before']['runs']} → "
            f"{cmp['holdout']['after']['sales']}/{cmp['holdout']['after']['runs']}" if "holdout" in cmp else " · holdout not measured")
-        + f" · regressions: {', '.join(p['regressions']) or 'none'}",
+        + f" · regressions: {', '.join(p['regressions']) or 'none'}"
+        + (f" (suspected {', '.join(p['regression_check']['suspected'])}, re-run: {', '.join(p['regression_check']['noise']) or 'none'} sold → noise)"
+           if p.get("regression_check") else ""),
         "gate:     " + " · ".join(gate_lines),
         "judge:    " + ("no veto" if verdict and not verdict.veto else "VETO: " + "; ".join(verdict.reasons) if verdict else "not run"),
     ]

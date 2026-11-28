@@ -69,6 +69,22 @@ async def _test_and_decide(rec: dict, n: int, base: str, holdout_base: str, repe
         await _measure(holdout_cand, rec["branch_id"], repeats, "H-")
     _say(f"compare {base} → {cand}")
     cmp = compare_step.compare(base, cand, holdout_base if holdout_cand else None, holdout_cand)
+    regs = cmp["public"]["regressions"]
+    if regs:
+        # 2 runs per test is noisy: re-run each regressed test twice more before calling it a regression.
+        _say(f"confirm regressions {regs} on {rec['branch_name']}")
+        confirm = await measure_step.measure(f"{cand}-confirm", rec["branch_id"], repeats, "P-", regs, PARALLEL)
+        sold = {r["test"] for r in confirm["rows"] if r.get("sale")}
+        confirmed = [t for t in regs if t not in sold]
+        cmp["public"]["regression_check"] = {"suspected": regs, "confirmed": confirmed, "noise": sorted(sold),
+                                             "runs_file": str(journal.runs_file(f"{cand}-confirm").relative_to(journal.REPO))}
+        cmp["public"]["regressions"] = confirmed
+        path = journal.REPO / cmp["file"]
+        path.write_text(json.dumps({k: v for k, v in cmp.items() if k != "file"}, indent=1))
+        md = path.with_suffix(".md")
+        md.write_text(md.read_text() + f"\n## Regression check\n- Suspected: {', '.join(regs)}\n"
+                      f"- Re-run x{repeats}: confirmed {', '.join(confirmed) or 'none'} · noise (sold on re-run) {', '.join(sorted(sold)) or 'none'}\n")
+        print(f"regressions confirmed: {confirmed or 'none'} · noise: {sorted(sold) or 'none'}")
     _say("decide")
     result = await decide_step.decide(rec["file"], cmp["file"], do_ship)
     result["cand"], result["holdout_cand"] = cand, holdout_cand
