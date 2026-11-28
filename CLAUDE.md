@@ -74,6 +74,14 @@ run tests ──► read lost calls ──► diagnose ──► change one thin
 7. **Log** in `CHANGELOG.md` (evidence, change, result), deployed or rolled
    back. Back to 1.
 
+**Architecture search (prompt-only, optional):** `run.py --arch` (or
+`arch.py`) first tries whole structures of the same agent against each other:
+phases, a stage checklist, compact rules, tools that carry the process, a new
+opener. It changes only what the rules allow (prompt, initial message, tool
+descriptions; never tool names or parameters). Each archetype runs through the
+same guard, pre-check, branch measure (public + holdout) and gate; only the
+best one that passes can ship, and only with `--ship`.
+
 **Anti-overfitting:** the holdout suite uses the same persona template as the
 public tests with different needs, budgets and objections. A change that helps
 public but not holdout is a patch, not a rule — drop it.

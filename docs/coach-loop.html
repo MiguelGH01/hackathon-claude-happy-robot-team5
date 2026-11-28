@@ -118,6 +118,9 @@ const STEPS = {
   change: {title: "Change", model: "Sonnet 5.5 · medium", ai: true, what: "Writes one general rule, for any buyer.",
     how: "Code checks it first: no invented numbers or prices, all three tools intact.",
     foot: ["~5k in · 1k out", "~$0.02/try"]},
+  arch: {title: "Architecture", model: "Sonnet 5.5 · medium", ai: true, changed: true, what: "Tries whole ways of organising Pablo against each other: phases, a stage checklist, compact rules, tools that carry the process, a new opener.",
+    how: "Prompt-only: just the prompt, the greeting and tool descriptions. Each archetype goes through the same guard, pre-check, branch measure and gate; the best one that passes is kept.",
+    retry: "runs once before the cycles (run.py --arch)", foot: ["5 archetypes", "~$0.10/archetype + its test runs"]},
   precheck: {title: "Pre-check", model: "Opus 5.5 · high", ai: true, what: "Replays the three best-selling calls with the new rule.",
     how: "Says no if the rule would lose one of them, open a way out (a callback, \"check with Nimbus\") or make Pablo announce a higher price nobody asked about.",
     retry: "no → back to Change · max 3 tries", foot: ["before any test runs", "~$0.06/try"]},
@@ -136,7 +139,12 @@ const STEPS = {
 };
 
 const VERSIONS = [
-  {id: "v2.1", time: "12:58", title: "Survives server errors", status: "running now",
+  {id: "v3", time: "14:05", title: "Architecture search before the fixes", status: "running now",
+    steps: ["measure21", "arch", "diagnose2", "change", "precheck", "branch", "confirm", "decide2", "log"],
+    cost: "~$0.45–0.65 + ~$0.10 per archetype", minutes: "~8–11 min + ~5 min per archetype",
+    changed: "New step <b>Architecture</b> (optional, <code>run.py --arch</code>): before the one-problem fixes, the coach measures whole-prompt structures against the baseline and keeps the best one that passes the gate.",
+    why: "Every change so far was a small edit to one prompt; the team wanted to know whether a different structure of the same prompt sells more, within the prompt-only rule."},
+  {id: "v2.1", time: "12:58", title: "Survives server errors",
     steps: ["measure21", "diagnose2", "change", "precheck", "branch", "confirm", "decide2", "log"],
     cost: "~$0.45–0.65", minutes: "~8–11 min",
     changed: "Calls to HappyRobot retry with backoff. One test run that fails no longer stops the whole batch, and a run that never finished is left out of the comparison.",

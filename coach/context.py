@@ -35,6 +35,26 @@ async def agent_config(s, branch_id: str) -> dict:
     }
 
 
+async def tool_configs(s, branch_id: str) -> dict:
+    """Full config of each sales tool (name, description, message, parameters) on a branch."""
+    out = {}
+    for name, node_id in TOOL_NODES.items():
+        t = await hr.call(s, "get_node_schema", node_id=node_id, target=_target(branch_id))
+        out[name] = t.get("current_values", {}) if isinstance(t, dict) else {}
+    return out
+
+
+async def initial_message(s, branch_id: str) -> str | None:
+    """The agent's greeting, or None if this account can't read it (get_prompt_editing_context)."""
+    try:
+        r = await hr.call(s, "get_prompt_editing_context", target=_target(branch_id),
+                          prompt_node_id=PROMPT_NODE, tool_node_id=None, retries=1)
+    except Exception:
+        return None
+    node = r.get("prompt_node", {}) if isinstance(r, dict) else {}
+    return node.get("initial_message")
+
+
 async def nimbus_facts(s) -> dict:
     """Nimbus's read-only catalog, extras, discount policy and company docs (Twin)."""
     sql = (

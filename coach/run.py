@@ -4,6 +4,7 @@ Usage:
   uv run python run.py                      # dry run: everything except merge + deploy
   uv run python run.py --ship               # merge + deploy when the gate passes and the judge doesn't veto
   uv run python run.py --cycles 3 --budget 5 --repeats 2
+  uv run python run.py --arch [phases checklist …]   # architecture search first (see arch.py)
 
 Stops at 15:55 (last deploy), after --cycles cycles, or when spent API dollars pass --budget.
 Per cycle it tries the diagnosis's problems in rank order; a deployed change starts a fresh
@@ -91,7 +92,7 @@ async def _test_and_decide(rec: dict, n: int, base: str, holdout_base: str, repe
     return result, holdout_cand
 
 
-async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: str) -> None:
+async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: str, arch: list[str] | None = None) -> None:
     spent = 0.0
     n = len([e for e in journal.load() if e["kind"] == "change"])  # continue numbering across restarts
     holdout_base = f"{base}-holdout"
@@ -105,6 +106,16 @@ async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: st
         await _measure(holdout_base, hr.DEV_BRANCH_ID, repeats, "H-")
     if not _has_runs(holdout_base):
         print("WARNING: no holdout tests (H-*) in HappyRobot yet. The gate will refuse to ship.")
+
+    if arch and not _late():
+        import arch as arch_step
+        _say(f"architecture search: {', '.join(arch)}")
+        res = await arch_step.search(arch, base, repeats, do_ship, dry=False)
+        spent += sum(r.get("cost_usd", 0) for r in res["ranked"])
+        if res["deployed"]:
+            base = res["deployed"]["base"]
+            holdout_base = res["deployed"]["holdout"] or holdout_base
+            _say(f"architecture {res['winner']['archetype']} deployed: baseline now `{base}`")
 
     problems, problem_no = None, 0
     pending = _pending_change()
@@ -156,8 +167,14 @@ def main() -> None:
     p.add_argument("--repeats", type=int, default=2)
     p.add_argument("--base", default="baseline", help="label of the batch that measures development-branch now")
     p.add_argument("--ship", action="store_true")
+    p.add_argument("--arch", nargs="*", metavar="ARCHETYPE",
+                   help="run an architecture search first (prompt-only); no names = all archetypes (see arch.py --list)")
     a = p.parse_args()
-    asyncio.run(loop(a.cycles, a.budget, a.repeats, a.ship, a.base))
+    arch = None
+    if a.arch is not None:
+        import arch as arch_step
+        arch = a.arch or sorted(arch_step.ARCHETYPES)
+    asyncio.run(loop(a.cycles, a.budget, a.repeats, a.ship, a.base, arch))
 
 
 if __name__ == "__main__":

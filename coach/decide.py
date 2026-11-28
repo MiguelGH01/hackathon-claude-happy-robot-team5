@@ -123,7 +123,8 @@ def log_changelog(change: dict, cmp: dict, gate_lines: list[str], verdict: Verdi
         f"## v{v} · {datetime.now():%H:%M} · {outcome}",
         "made by:  coach (diagnose: Opus 5.5 · change: Sonnet 5.5 · compare/gate: code · judge: Opus 5.5, veto only)",
         f"evidence: {change['problem']} — runs {', '.join(e[:8] for e in evidence[:6])}"
-        + (f" (+{len(evidence) - 6} more)" if len(evidence) > 6 else "") + f" · `{change['diagnosis']}`",
+        + (f" (+{len(evidence) - 6} more)" if len(evidence) > 6 else "")
+        + (f" · `{change['diagnosis']}`" if change.get("diagnosis") else " · architecture search (no diagnosis; evidence = this comparison)"),
         f"change:   {change['spec']['summary']} · branch `{change['branch_name']}` · diff in `{change['file']}`",
         f"result:   public {p['before']['sales']}/{p['before']['runs']} → {p['after']['sales']}/{p['after']['runs']} sales, "
         f"€{p['before']['revenue']} → €{p['after']['revenue']}"
@@ -149,8 +150,11 @@ def log_changelog(change: dict, cmp: dict, gate_lines: list[str], verdict: Verdi
 async def decide(change_path: str, compare_path: str, do_ship: bool) -> dict:
     change = json.loads((journal.REPO / change_path).read_text())
     change["file"] = change_path.replace(".json", ".md")
-    diag = json.loads((journal.REPO / change["diagnosis"]).read_text())
-    change["evidence_runs"] = diag["problems"][change["problem_no"] - 1].get("evidence_runs", [])
+    if change.get("diagnosis"):
+        diag = json.loads((journal.REPO / change["diagnosis"]).read_text())
+        change["evidence_runs"] = diag["problems"][change["problem_no"] - 1].get("evidence_runs", [])
+    else:  # architecture search: evidence is the comparison itself
+        change.setdefault("evidence_runs", [])
     cmp = json.loads((journal.REPO / compare_path).read_text())
 
     ok, gate_lines = gate(cmp)

@@ -11,6 +11,7 @@ that needs no judgment; models only where judgment is needed.
 | 4 Compare: test by test, public + holdout | `compare.py` | none |
 | 5 Decide: code gate; judge can only veto; ship = PR, merge, deploy | `decide.py` | Opus 5.5, high (veto only) |
 | 6 Log: CHANGELOG entry + reviews index | `decide.py`, `journal.py` | none |
+| 0 Architecture (optional): whole-prompt structures vs each other, prompt-only | `arch.py` | Sonnet 5.5, medium (+ pre-check, gate, judge as above) |
 | Loop | `run.py` | — |
 
 ## Run
@@ -21,6 +22,9 @@ uv sync
 uv run python hr.py                 # first time: sign in to HappyRobot in the browser
 uv run python run.py                # dry run: no merge/deploy
 uv run python run.py --ship --cycles 3 --budget 5
+uv run python arch.py --list                      # architecture archetypes
+uv run python arch.py --only phases --repeats 2   # test one, no shipping
+uv run python run.py --arch --cycles 2            # architecture round, then the usual cycles
 ```
 
 Needs `HAPPYROBOT_API_KEY` and `ANTHROPIC_API_KEY` in the repo's `.env`.

@@ -49,7 +49,11 @@ cd coach && uv sync
 uv run python hr.py                               # first time: sign in to HappyRobot
 uv run python run.py                              # dry run: no merge or deploy
 uv run python run.py --ship --cycles 3 --budget 5 # ships, stops at 15:55
+uv run python arch.py --only phases --repeats 2   # architecture search: test one structure
 ```
+`arch.py` compares whole prompt structures (phases, checklist, compact rules,
+tools that carry the process, opener) within the prompt-only rule. See
+`coach/README.md`.
 It needs `HAPPYROBOT_API_KEY` and `ANTHROPIC_API_KEY` in `.env`. Only one
 person runs `--ship` at a time. `coach/loop.sh` is the first coach (legacy).
 It refuses to run unless `COACH_LEGACY=1`, and never alongside `run.py --ship`.
