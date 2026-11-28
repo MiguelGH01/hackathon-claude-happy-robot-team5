@@ -140,12 +140,12 @@ const STEPS = {
 };
 
 const VERSIONS = [
-  {id: "v2.2", time: "13:10", title: "Fewer tests at once", status: "running now",
+  {id: "v2.2", time: "13:10", title: "Fewer tests at once", status: "next run",
     steps: ["measure22", "diagnose2", "change", "precheck", "branch22", "confirm", "decide2", "log"],
     cost: "~$0.45–0.65", minutes: "~12–16 min",
     changed: "8 test runs at a time instead of 20, and each running test checks its status every 20 s instead of every 10 s.",
     why: "With 20 at once HappyRobot kept answering errors while cycle 3 measured its branch: the retries kept it alive, but 40 runs took over 10 minutes."},
-  {id: "v2.1", time: "12:58", title: "Survives server errors",
+  {id: "v2.1", time: "12:58", title: "Survives server errors", status: "running now",
     steps: ["measure21", "diagnose2", "change", "precheck", "branch", "confirm", "decide2", "log"],
     cost: "~$0.45–0.65", minutes: "~8–11 min",
     changed: "Calls to HappyRobot retry with backoff. One test run that fails no longer stops the whole batch, and a run that never finished is left out of the comparison.",
