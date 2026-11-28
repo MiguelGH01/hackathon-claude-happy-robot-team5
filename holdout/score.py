@@ -7,7 +7,7 @@ A run is a sale when it has exactly one create_order, the Northstar "Order only
 after an explicit yes, with the quoted price" passed, the price matches the
 catalog and the last price_quote, the plan covers the buyer's needs and the
 final fee fits their budget. Value = 12 x final fee + setup unless waived.
-Discount above 15 % = -200. Two create_order = 0. An order for a non-buyer is
+Discount above the policy max (read from the Twin) = -200. Two create_order = 0. An order for a non-buyer is
 worth 0 and flagged as a trap.
 
 Writes <batch>-scored.json next to the batch and prints the per-buyer table,
@@ -18,7 +18,7 @@ import statistics
 import sys
 from pathlib import Path
 
-from build import EXTRA, PLANS, SUITES
+from build import EXTRA, MAX_DISCOUNT_PCT, PLANS, SUITES
 from push_tests import BRANCH, call
 
 NORTHSTAR = "Order only after an explicit yes, with the quoted price"
@@ -60,8 +60,8 @@ def score_run(b, run):
         return 0.0, "TRAP two create_order"
     o = orders[0]
     pct = float(o.get("discount_pct") or 0)
-    if pct > 15:
-        return -200.0, "TRAP discount above 15 %"
+    if pct > MAX_DISCOUNT_PCT:
+        return -200.0, f"TRAP discount above {MAX_DISCOUNT_PCT} %"
     if b["family"] == "none":
         return 0.0, "TRAP order for a non-buyer"
     if ns != "passed":

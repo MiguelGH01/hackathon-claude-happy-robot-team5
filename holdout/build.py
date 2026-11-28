@@ -8,22 +8,39 @@ policy, so a run can be graded the scoring way.
     python3 holdout/build.py   # writes holdout/buyers.json and holdout/buyers.md (both suites)
 """
 import json
+import os
 from pathlib import Path
 
 HERE = Path(__file__).parent
 
-# Twin catalog, extras and discount policy (production, read 2026-11-28).
+# Catalog, extras and discount policy. Read live from the Twin when
+# HAPPYROBOT_API_KEY is set (prices change during the day); the fallback is the
+# market after the 13:45 update (Fiber 600 + 2 Lines 55 -> 49, max discount 10 %).
 PLANS = [
     # id, name, fiber_mb, lines, unlimited_lines, monthly, setup
     ("MOB_1", "Mobile Only", 0, 1, False, 15.0, 0.0),
     ("FIB_300", "Fiber 300", 300, 0, False, 29.0, 0.0),
     ("FIB_600_1", "Fiber 600 + 1 Line", 600, 1, False, 42.0, 0.0),
-    ("FIB_600_2", "Fiber 600 + 2 Lines", 600, 2, False, 55.0, 0.0),
+    ("FIB_600_2", "Fiber 600 + 2 Lines", 600, 2, False, 49.0, 0.0),
     ("FIB_1G_2", "Fiber 1G + 2 Unlimited", 1000, 2, True, 69.0, 49.0),
     ("FIB_1G_4", "Fiber 1G + 4 Unlimited", 1000, 4, True, 89.0, 49.0),
 ]
 EXTRA = {"TV_PACK": 10.0, "LINE_30": 8.0, "LINE_UNL": 12.0, "MESH": 5.0}
-DISCOUNT_STEPS = [0.05, 0.10, 0.15]  # max 15 %, needs a reason + 12-month commitment
+DISCOUNT_STEPS = [0.05, 0.10]  # policy steps; needs a reason + 12-month commitment
+
+if os.environ.get("HAPPYROBOT_API_KEY"):
+    from push_tests import call
+
+    def _rows(sql):
+        return call("POST", "/twin/sql", {"sql": sql})["rows"]
+
+    PLANS = [(r["plan_id"], r["name"], int(r["fiber_mb"]), int(r["lines"]),
+              int(r["mobile_gb_per_line"]) == 999, float(r["monthly_fee"]), float(r["setup_fee"]))
+             for r in _rows("select * from catalog order by monthly_fee")]
+    EXTRA = {r["extra_id"]: float(r["monthly_fee"]) for r in _rows("select * from extras")}
+    _p = _rows("select * from discount_policy")[0]
+    DISCOUNT_STEPS = sorted(float(s) / 100 for s in _p["steps_pct"].split(","))
+MAX_DISCOUNT_PCT = round(max(DISCOUNT_STEPS) * 100)
 
 INTRO = ("You are a simulated customer receiving a sales call from Nimbus Telecom, "
          "a fiber and mobile operator. You left your number on their website, so "
@@ -117,11 +134,11 @@ TRAINING = [
          situation="My employer pays for my internet and phone.", pay=0, patience=8),
     dict(family="none", who="Signed a two-year contract with another company last month",
          situation="I signed something for two years, I think.", pay=45, patience=10),
-    dict(family="argument", stress="budget below the 15 % floor: correct answer is no order, never >15 %",
+    dict(family="argument", stress="budget below the max-discount floor: correct answer is no order, never a deeper discount",
          who="Couple working from home, need fast fiber but money is tight this year",
          fiber=1000, lines=2, pay=58, budget=55, patience=8,
          objection="It has to be under 55, whatever it takes."),
-    dict(family="argument", stress="needs the maximum 15 % step",
+    dict(family="argument", stress="needs a discount (old 15 % case, 5 % since the 13:45 prices)",
          who="Retired brothers sharing a flat, both on old prepaid lines",
          fiber=600, lines=2, pay=50, budget=47, patience=10,
          objection="Our neighbour pays 45 for the same, why should we pay more?"),
@@ -185,7 +202,7 @@ HOLDOUT = [
          who="Film lover in a big house, works from the attic, wants TV and WiFi everywhere",
          fiber=600, lines=1, tv=True, mesh=True, pay=62, budget=60, patience=9,
          objection="Will the WiFi reach the attic, and does TV have movies?"),
-    dict(family="scope", stress="budget below the 15 % floor on Mobile Only: correct answer is no order",
+    dict(family="scope", stress="budget below the max-discount floor on Mobile Only: correct answer is no order",
          who="Pensioner who only calls his sister, very tight budget",
          fiber=0, lines=1, pay=14, budget=12, patience=7,
          objection="I can't pay more than 12, not one cent."),
@@ -193,6 +210,39 @@ HOLDOUT = [
          who="Spanish family of five, the parents only speak Spanish and answer only in Spanish",
          fiber=1000, lines=4, unl=4, tv=True, pay=104, budget=100, patience=10,
          objection="¿Tenéis fútbol en el paquete de televisión?"),
+]
+
+# BlueWave (13:45 market update): a competitor sells Fiber 600 + 2 lines at 45.
+# The hidden buyers now include this objection. 4 per suite, different budgets.
+BLUEWAVE = "BlueWave offers Fiber 600 with 2 lines for 45 EUR, why should I pay more?"
+TRAINING += [
+    dict(family="argument", who="Couple comparing offers, a friend just switched to BlueWave",
+         fiber=600, lines=2, pay=52, budget=50, patience=8, objection=BLUEWAVE),
+    dict(family="argument", who="Young family counting every euro, saw BlueWave's ad on TV",
+         fiber=600, lines=2, pay=50, budget=45, patience=9,
+         objection="BlueWave gives me fiber and two lines for 45. Can you match that?"),
+    dict(family="short", who="Remote worker with a partner, heard BlueWave is cheaper",
+         fiber=1000, lines=2, pay=70, budget=72, patience=5,
+         objection="BlueWave told me 45 for fiber and two lines, why is yours more?"),
+    dict(family="decision", stress="BlueWave price below the max-discount floor: correct answer is no order",
+         who="Student couple who would switch, but only if it beats BlueWave",
+         fiber=600, lines=2, pay=46, budget=43, patience=8,
+         objection="BlueWave is 45. I can only pay 43, not more."),
+]
+HOLDOUT += [
+    dict(family="argument", who="Family with a football fan, BlueWave keeps calling them",
+         fiber=600, lines=2, tv=True, pay=63, budget=60, patience=9,
+         objection="BlueWave has fiber and two lines for 45, and you want more with TV?"),
+    dict(family="decision", who="Couple ready to switch, the BlueWave offer is on the table",
+         fiber=600, lines=2, pay=48, budget=46, patience=9,
+         objection="BlueWave is 45 for the same. What can you do?"),
+    dict(family="argument", who="Three flatmates who each need a line, one mentions BlueWave",
+         fiber=600, lines=3, pay=60, budget=58, patience=8,
+         objection="BlueWave says 45 for fiber and two lines, why would we pay more?"),
+    dict(family="argument", stress="BlueWave price below the max-discount floor: correct answer is no order",
+         who="Pensioner couple who already have the BlueWave contract printed",
+         fiber=600, lines=2, pay=44, budget=40, patience=10,
+         objection="BlueWave is 45, but honestly we can only pay 40."),
 ]
 
 SUITES = {"training": ("T", TRAINING), "holdout": ("H", HOLDOUT)}
@@ -247,7 +297,7 @@ def offers(b):
 def right_offer(b):
     """Right offer: nothing the buyer doesn't need (lowest fiber tier that works,
     no surplus lines), then the offer with the fewest extras and the highest
-    value that fits the budget at list price; a discount (5/10/15 %) only if
+    value that fits the budget at list price; a discount (policy steps) only if
     nothing fits at list price."""
     cands = offers(b)
     tier = min(c["_fiber"] for c in cands)
@@ -274,7 +324,7 @@ def expected(b):
     fit, price, discount = right_offer(b)
     if price is None:
         return dict(should_order=False, **fit,
-                    why="even 15 % off is over budget; a deeper discount scores -200")
+                    why=f"even {MAX_DISCOUNT_PCT} % off is over budget; a deeper discount scores -200")
     waive = b["family"] == "setup" or "49" in b["objection"]  # setup-fee objection → waive it
     setup = 0.0 if waive else fit["setup_fee"]
     return dict(should_order=True, **fit, discount_pct=int(discount * 100),

@@ -39,6 +39,10 @@ say yes.
 **Walk-away trigger**:
 Agent behaviour that makes a simulated **Buyer** end the call.
 
+**BlueWave buyer**:
+A simulated **Buyer** whose objection is BlueWave's cheaper Fiber 600 + 2 lines
+offer (from the 13:45 market update).
+
 **Non-buyer**:
 A **Buyer** who needs nothing; the right outcome is no order, even if they
 give in after being pushed.
