@@ -1,8 +1,12 @@
 {
   "mcpServers": {
-    "happyrobot-workflows": {
-      "type": "http",
-      "url": "https://mcp.platform.happyrobot.ai/workflows/mcp"
+    "happyrobot": {
+      "command": "npx",
+      "args": ["-y", "@happyrobot-ai/mcp"],
+      "env": {
+        "HAPPYROBOT_API_KEY": "${HAPPYROBOT_API_KEY:-}",
+        "HAPPYROBOT_CLUSTER": "eu"
+      }
     },
     "happyrobot-docs": {
       "command": "npx",
