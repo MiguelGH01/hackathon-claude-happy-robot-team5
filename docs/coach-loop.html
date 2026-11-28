@@ -118,6 +118,9 @@ const STEPS = {
   decide23: {title: "Decide", model: "code + Opus veto", ai: true, what: "Ship it or throw it away.",
     how: "Numbers decide: +2 sales or more, revenue not down, at most one confirmed regression, and with --holdout the unseen buyers not worse. Opus can only say no, for a trick or a special case. Ship = merge and deploy in one step.",
     foot: ["judge · high", "~$0.03"], changed: true},
+  measure25: {title: "Measure", model: "code", what: "What's live on development, at its current commit, every public buyer twice.",
+    how: "Any push to development (a deploy, a teammate's merge, new tests) makes the old baseline stale, so it is measured again. A sale only counts if the buyer clearly said yes, within budget and policy.",
+    foot: ["40 runs · 8 at a time", "$0.00"], changed: true},
   diagnose1: {title: "Diagnose", model: "Opus 5.5 · high", ai: true, what: "Finds the one reason we lose the most sales.",
     how: "Reads the lost calls, groups them by why they failed and points to the calls that prove it. Not proven, no change.",
     foot: ["~40k in · 5k out", "~$0.27"]},
@@ -145,7 +148,12 @@ const STEPS = {
 };
 
 const VERSIONS = [
-  {id: "v2.4", time: "13:18", title: "First change live", status: "next run",
+  {id: "v2.5", time: "13:25", title: "Baseline follows development", status: "next run",
+    steps: ["measure25", "diagnose2", "change", "precheck", "branch23", "confirm", "decide23", "log"],
+    cost: "~$0.45–0.65", minutes: "~12–16 min (+12 after each deploy)",
+    changed: "Before diagnosing, and again after every deploy, the loop checks development's current commit. If no measurement matches it, it measures development again (dev-HHMM) and compares the next change against that.",
+    why: "After cycle 3 went live, the saved baseline (18/40) was from before it. A new change would have been credited with cycle 3's +2 sales and +€2,943 and could have shipped while making things worse."},
+  {id: "v2.4", time: "13:18", title: "First change live",
     steps: ["measure22", "diagnose2", "change", "precheck", "branch23", "confirm", "decide23", "log"],
     cost: "~$0.45–0.65", minutes: "~12–16 min",
     changed: "Ship can be run again safely: it reuses the open PR, skips a merge that already happened, and waits for development's auto-deploy (on merge) before deploying by hand.",

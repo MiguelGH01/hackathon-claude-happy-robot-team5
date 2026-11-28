@@ -62,7 +62,11 @@ run tests ──► read lost calls ──► diagnose ──► change one thin
 ## The loop (one cycle)
 
 1. **Measure.** Run every public test against `development-branch` 2–3 times
-   (runs vary). Record sales and revenue per test.
+   (runs vary). Record sales and revenue per test. **The baseline is always
+   development at its current commit:** every push to development (a coach
+   deploy, a teammate's merge, new tests) makes the previous baseline stale.
+   `coach/run.py` checks development's commit and re-measures it (`dev-<HHMM>`)
+   when no batch matches; never compare a branch against an older baseline.
 2. **Read.** For each lost sale, `view_run`; one line: where it was lost, why.
 3. **Diagnose.** Group by cause; pick the one costing the most sales.
 4. **Change one thing.** `create_branch` from `development-branch`, change only
