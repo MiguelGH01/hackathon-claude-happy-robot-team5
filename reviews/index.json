@@ -150,7 +150,7 @@
     "title": "Agent pitches a fixed 'best plan' instead of matching needs, and talks itself out of a plan that already fits",
     "change_target": "prompt",
     "sales_lost": 2,
-    "status": "testing on coach-1253-agent-pitches-a-fixed-best-pla"
+    "status": "rolled back"
    },
    {
     "title": "Discounts improvised: over the 15% cap, given unasked or too large, or stopping one step short of winning",
@@ -176,5 +176,61 @@
   "branch_id": "01a22201-4da8-75fe-8ed3-3b37bd248a1a",
   "summary": "Phase 1: ask for needs if unknown, recommend the cheapest single plan covering them, treat included extras as a fit, waive the setup fee when it is the only obj",
   "result": "applied · $0.038"
+ },
+ {
+  "id": "1255-baseline-holdout",
+  "time": "1255",
+  "kind": "measure",
+  "label": "baseline-holdout",
+  "branch_id": "01a21e9b-6fcf-79ca-ae62-ea888eb2941f",
+  "file": "runs/1255-baseline-holdout.json",
+  "summary": "baseline-holdout: 0 tests x2 (H-*)",
+  "result": "0/0 sales · €0 · €0/run",
+  "sales": 0,
+  "runs": 0,
+  "revenue": 0
+ },
+ {
+  "id": "1308-c3",
+  "time": "1308",
+  "kind": "measure",
+  "label": "c3",
+  "branch_id": "01a22201-4da8-75fe-8ed3-3b37bd248a1a",
+  "file": "runs/1308-c3.json",
+  "summary": "c3: 20 tests x2 (P-*)",
+  "result": "20/40 sales · €13534.4 · €338.36/run",
+  "sales": 20,
+  "runs": 40,
+  "revenue": 13534.4
+ },
+ {
+  "id": "03_c3/1_1308_compare",
+  "time": "1308",
+  "kind": "compare",
+  "label": "c3",
+  "file": "reviews/03_c3/1_1308_compare.md",
+  "summary": "baseline → c3",
+  "result": "public +2 sales, €+2942.8 · regressions 1"
+ },
+ {
+  "id": "1312-c3-confirm",
+  "time": "1312",
+  "kind": "measure",
+  "label": "c3-confirm",
+  "branch_id": "01a22201-4da8-75fe-8ed3-3b37bd248a1a",
+  "file": "runs/1312-c3-confirm.json",
+  "summary": "c3-confirm: 1 tests x2 (P-*)",
+  "result": "0/2 sales · €0.0 · €0.0/run",
+  "sales": 0,
+  "runs": 2,
+  "revenue": 0.0
+ },
+ {
+  "id": "03_c3/1_1312_decision",
+  "time": "1312",
+  "kind": "decision",
+  "file": "reviews/03_c3/1_1312_decision.md",
+  "summary": "Phase 1: ask for needs if unknown, recommend the cheapest single plan covering them, treat included extras as a fit, waive the setup fee when it is the only obj",
+  "result": "rolled back (branch left, nothing deployed)"
  }
 ]

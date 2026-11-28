@@ -18,6 +18,11 @@ One line per measurement, diagnosis and cycle, oldest first. Written by the coac
 | 1251 | measure | baseline-holdout: 0 tests x2 (H-*) | 0/0 sales · €0 · €0/run | `runs/1251-baseline-holdout.json` |
 | 1253 | diagnosis r2 | Most lost sales come from how Pablo sells, not from missing plans | 3 problems · $0.37 | `reviews/01_baseline/2_1253.md` |
 | 1253 | change | Phase 1: ask for needs if unknown, recommend the cheapest single plan covering them, treat included extras as a fit, waive the setup fee when it is the only obj | applied · $0.038 | `reviews/01_baseline/2_1253_change.md` |
+| 1255 | measure | baseline-holdout: 0 tests x2 (H-*) | 0/0 sales · €0 · €0/run | `runs/1255-baseline-holdout.json` |
+| 1308 | measure | c3: 20 tests x2 (P-*) | 20/40 sales · €13534.4 · €338.36/run | `runs/1308-c3.json` |
+| 1308 | compare | baseline → c3 | public +2 sales, €+2942.8 · regressions 1 | `reviews/03_c3/1_1308_compare.md` |
+| 1312 | measure | c3-confirm: 1 tests x2 (P-*) | 0/2 sales · €0.0 · €0.0/run | `runs/1312-c3-confirm.json` |
+| 1312 | decision | Phase 1: ask for needs if unknown, recommend the cheapest single plan covering them, treat included extras as a fit, waive the setup fee when it is the only obj | rolled back (branch left, nothing deployed) | `reviews/03_c3/1_1312_decision.md` |
 
 ## Problems found and what happened to them
 
@@ -26,6 +31,6 @@ One line per measurement, diagnosis and cycle, oldest first. Written by the coac
 | 1217 | Agent can't answer commitment / price-stability / extra-fee questions, so ready buyers walk away | prompt | rolled back |
 | 1217 | Discounts given without policy: over the 15% cap, jumping straight to max, or stopping short of an allowed step | prompt | proposed |
 | 1217 | Agent rejects a plan that already covers the need within budget, and doesn't use the setup-fee waiver | prompt | proposed |
-| 1253 | Agent pitches a fixed 'best plan' instead of matching needs, and talks itself out of a plan that already fits | prompt | testing on coach-1253-agent-pitches-a-fixed-best-pla |
+| 1253 | Agent pitches a fixed 'best plan' instead of matching needs, and talks itself out of a plan that already fits | prompt | rolled back |
 | 1253 | Discounts improvised: over the 15% cap, given unasked or too large, or stopping one step short of winning | prompt | proposed |
 | 1253 | On any unknown detail the agent sends a ready buyer away instead of asking for the decision on what is known | prompt | proposed |

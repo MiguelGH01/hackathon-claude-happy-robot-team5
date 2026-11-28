@@ -1,0 +1,51 @@
+{
+ "label": "c3-confirm",
+ "branch_id": "01a22201-4da8-75fe-8ed3-3b37bd248a1a",
+ "at": "2026-11-28T13:12:15",
+ "repeats": 2,
+ "summary": {
+  "runs": 2,
+  "sales": 0,
+  "sale_rate": 0.0,
+  "revenue": 0.0,
+  "revenue_per_run": 0.0,
+  "errors": 1,
+  "per_test": {
+   "P-006": {
+    "sales": 0,
+    "runs": 2,
+    "revenue": 0.0
+   }
+  }
+ },
+ "rows": [
+  {
+   "test": "P-006",
+   "test_name": "P-006 Nurse on night shifts, picks up between naps, fiber...",
+   "rep": 1,
+   "sale": false,
+   "revenue": 0.0,
+   "error": "HTTP Error 429: Too Many Requests"
+  },
+  {
+   "test": "P-006",
+   "test_name": "P-006 Nurse on night shifts, picks up between naps, fiber...",
+   "rep": 2,
+   "scenario_run_id": "6ce47c6e-91d0-4c82-8c48-fa2731b518f2",
+   "run_id": "693a3633-7319-4e74-87a8-4e3d4c07bab8",
+   "commit_id": "01a22201-564e-7a99-aa9a-c9e0ac22c887",
+   "status": "completed",
+   "orders": 0,
+   "northstar": "not_applicable",
+   "sale": false,
+   "fee": 0.0,
+   "setup": 0.0,
+   "discount_pct": 0.0,
+   "budget": 34.0,
+   "over_budget": false,
+   "over_discount": false,
+   "revenue": 0.0,
+   "turns": 5
+  }
+ ]
+}

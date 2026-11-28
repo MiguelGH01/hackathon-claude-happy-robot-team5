@@ -18,6 +18,7 @@ import json
 import os
 import re
 import time
+import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
@@ -42,10 +43,16 @@ def _api_key() -> str:
     return os.environ["HAPPYROBOT_API_KEY"]
 
 
-def _rest(path: str) -> dict:
+def _rest(path: str, retries: int = 5) -> dict:
     req = urllib.request.Request(REST + path, headers={"Authorization": "Bearer " + _api_key()})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+    for attempt in range(retries + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or attempt == retries:
+                raise
+            time.sleep(3 * 2 ** attempt)  # rate limited or server hiccup: back off and retry
 
 
 def _read_transcript(run_id: str) -> list[dict]:
