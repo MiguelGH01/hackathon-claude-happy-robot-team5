@@ -1,0 +1,111 @@
+<title>Team 5 Coach Loop</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: ShowMe look (cyan #00D4E6, slate ink, Manrope + DM Mono). Six steps on the corners of a hexagon, clockwise, hub in the middle */
+:root{--bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--faint:#94a3b8;--line:#e5e7eb;--tint:#f0fdfd;
+--cyan:#00D4E6;--cyan-ink:#0b8f9c;--track:#b3f3f9;--tip:#0f172a;--tipfg:#f8fafc;
+--font:"Manrope",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A0A0A;--card:#111827;--ink:#f1f5f9;--muted:#94a3b8;--faint:#64748b;--line:#1f2937;--tint:#06282b;--cyan-ink:#4de3f1;--track:#0b5961;--tip:#f1f5f9;--tipfg:#0f172a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A0A0A;--card:#111827;--ink:#f1f5f9;--muted:#94a3b8;--faint:#64748b;--line:#1f2937;--tint:#06282b;--cyan-ink:#4de3f1;--track:#0b5961;--tip:#f1f5f9;--tipfg:#0f172a;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px}
+main{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px}
+.eyebrow{font:500 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--cyan-ink)}
+h1{font-size:2.1rem;font-weight:800;letter-spacing:-.03em;margin:4px 0 0}
+.totals{display:flex;gap:12px;flex-wrap:wrap}
+.total{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;display:flex;flex-direction:column;gap:2px;min-width:170px}
+.total.main{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(0,212,230,.12)}
+.total b{font:500 1.5rem var(--mono);font-variant-numeric:tabular-nums}
+.total small{color:var(--muted);font-size:.78rem}
+
+.hex{position:relative;width:100%;aspect-ratio:1000/640}
+.hex svg{position:absolute;inset:0;width:100%;height:100%}
+.edge{stroke:var(--track);stroke-width:2.5;fill:none}
+.chev{stroke:var(--cyan);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.hub b{font-weight:800;font-size:1.05rem}
+.hub span{font:400 .8rem var(--mono);color:var(--muted)}
+.step{position:absolute;width:24%;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 28px rgba(15,23,42,.06);outline:none;transition:border-color .15s,box-shadow .15s;z-index:2}
+.step:hover,.step:focus-visible{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(0,212,230,.15);z-index:5}
+.p1{left:33%;top:14%}.p2{left:67%;top:14%}.p3{left:86%;top:50%}.p4{left:67%;top:86%}.p5{left:33%;top:86%}.p6{left:14%;top:50%}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.num{font:500 .75rem var(--mono);color:var(--faint)}
+.badge{font:500 .68rem var(--mono);padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.badge.ai{color:var(--cyan-ink);border-color:var(--track);background:var(--tint)}
+h2{font-size:1rem;font-weight:700;margin:0}
+.what{font-size:.82rem;color:var(--muted);line-height:1.4;margin:0}
+.foot{display:flex;justify-content:space-between;align-items:baseline;font-size:.74rem;color:var(--faint);padding-top:7px;border-top:1px solid var(--line)}
+.foot b{font:500 .92rem var(--mono);color:var(--ink)}
+.tip{position:absolute;left:50%;top:calc(100% + 10px);transform:translate(-50%,-4px);width:min(300px,84vw);background:var(--tip);color:var(--tipfg);font-size:.82rem;line-height:1.5;padding:12px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.p4 .tip,.p5 .tip{top:auto;bottom:calc(100% + 10px);transform:translate(-50%,4px)}
+.step:hover .tip,.step:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
+@media (max-width:820px){
+ .hex{aspect-ratio:auto;display:flex;flex-direction:column;gap:12px}
+ .hex svg{display:none}
+ .hub{position:static;transform:none;background:var(--tint);border:1px solid var(--track);border-radius:16px;padding:12px;order:-1}
+ .step{position:relative;left:auto;top:auto;width:auto;transform:none}
+ .tip,.p4 .tip,.p5 .tip{position:static;transform:none;width:auto;opacity:1;display:none;margin-top:4px}
+ .step:hover .tip,.step:focus-visible .tip{display:block;transform:none}
+}
+</style>
+<main>
+<header>
+<div><div class="eyebrow">Team 5 · Nimbus × HappyRobot</div><h1>Coach Loop</h1></div>
+<div class="totals">
+<div class="total main"><small>One run of the loop</small><b>~$0.55</b><small>~7 min · 20 tests × 2</small></div>
+<div class="total"><small>Per test</small><b>~$0.03</b><small>2 runs · ~$0.014 each</small></div>
+</div>
+</header>
+
+<div class="hex">
+<svg viewBox="0 0 1000 640" aria-hidden="true">
+<polygon class="edge" points="330,90 670,90 860,320 670,550 330,550 140,320"/>
+<g class="chev" transform="translate(500,90)"><path d="M-6,-8 L5,0 L-6,8"/></g>
+<g class="chev" transform="translate(765,205) rotate(50.4)"><path d="M-6,-8 L5,0 L-6,8"/></g>
+<g class="chev" transform="translate(765,435) rotate(129.6)"><path d="M-6,-8 L5,0 L-6,8"/></g>
+<g class="chev" transform="translate(500,550) rotate(180)"><path d="M-6,-8 L5,0 L-6,8"/></g>
+<g class="chev" transform="translate(235,435) rotate(230.4)"><path d="M-6,-8 L5,0 L-6,8"/></g>
+<g class="chev" transform="translate(235,205) rotate(-50.4)"><path d="M-6,-8 L5,0 L-6,8"/></g>
+</svg>
+
+<div class="hub"><b>development-branch</b><span>what's live and scored</span><span>18/40 sales today</span></div>
+
+<div class="step p1" tabindex="0">
+<div class="top"><span class="num">01</span><span class="badge">no model</span></div>
+<h2>Measure</h2><p class="what">Every public buyer, twice, against what's live.</p>
+<div class="foot">40 test runs<b>$0.00</b></div>
+<div class="tip">We call each of the 20 simulated buyers twice and count real sales: the buyer clearly said yes, the price fits their budget and the discount stays within policy.</div></div>
+
+<div class="step p2" tabindex="0">
+<div class="top"><span class="num">02</span><span class="badge ai">Opus 5.5 · high</span></div>
+<h2>Diagnose</h2><p class="what">Finds the one reason we lose the most money.</p>
+<div class="foot">~80k in · 4k out<b>~$0.40</b></div>
+<div class="tip">Opus reads the calls we lost and groups them by why they failed. It picks the reason that costs us the most and points to the exact calls that prove it. If it can't prove it, nothing changes.</div></div>
+
+<div class="step p3" tabindex="0">
+<div class="top"><span class="num">03</span><span class="badge ai">Sonnet 5.5 · medium</span></div>
+<h2>Change</h2><p class="what">Writes one general rule on a separate branch.</p>
+<div class="foot">~12k in · 2k out<b>~$0.05</b></div>
+<div class="tip">Sonnet copies the live agent into a new branch and adds one rule that fixes that reason for any buyer, not just the ones we saw. It never touches prices or the tests.</div></div>
+
+<div class="step p4" tabindex="0">
+<div class="top"><span class="num">04</span><span class="badge">no model</span></div>
+<h2>Measure branch</h2><p class="what">Same buyers on the branch, plus buyers it never saw.</p>
+<div class="foot">40 + holdout runs<b>$0.00</b></div>
+<div class="tip">We repeat the same calls on the new branch, and also call María's extra buyers that the diagnosis never looked at. That's how we know the rule works in general, not just for the 20.</div></div>
+
+<div class="step p5" tabindex="0">
+<div class="top"><span class="num">05</span><span class="badge ai">rules + Opus veto</span></div>
+<h2>Decide</h2><p class="what">Ship it or throw it away.</p>
+<div class="foot">judge · medium<b>~$0.10</b></div>
+<div class="tip">The numbers decide first: more sales, the unseen buyers don't get worse, and nobody who used to buy stops buying. Then Opus can still say no if the rule looks like a trick or a special case. If it passes, it goes live.</div></div>
+
+<div class="step p6" tabindex="0">
+<div class="top"><span class="num">06</span><span class="badge">no model</span></div>
+<h2>Log</h2><p class="what">Writes down what changed and why.</p>
+<div class="foot">written by code<b>$0.00</b></div>
+<div class="tip">We note what we saw, what we changed, the numbers before and after and the calls behind them, whether it shipped or not. The next round reads this first.</div></div>
+</div>
+</main>

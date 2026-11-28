@@ -116,6 +116,16 @@ but not tests.
 6. **One source.** A rule lives in one place of the prompt; before adding,
    check nothing already says it (or contradicts it).
 
+## Loop diagram (keep it current)
+
+`docs/coach-loop.html` is the picture of the coach loop (steps, model, effort,
+cost per run and per test), published as the artifact
+https://claude.ai/artifact/L2YrE7RF3CzaGQ5vi57hDc. **Whenever Claude Code
+changes how the loop works** (steps, models, effort, costs, stop rules in
+`coach/`), it updates `docs/coach-loop.html` in the same change and republishes
+that artifact (Artifact tool, `url` above). Claude Code does this, never the
+coach engine (API).
+
 ## Experiments (read before changing anything)
 
 Every coach test is recorded in `experiments/`: one file per experiment with
