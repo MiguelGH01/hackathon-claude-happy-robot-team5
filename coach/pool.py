@@ -1,6 +1,6 @@
 """The shared test-slot pool: one cap on HappyRobot test runs for the whole coach process. No model.
 
-HappyRobot's test system is the bottleneck (20 runs at once made it answer errors, so the cap is 8).
+HappyRobot's test system is the bottleneck. The cap is 20 (run.PARALLEL): 20 ran clean at 14:09-14:27; earlier errors at 20 came with teammates testing at the same time.
 Every batch (baseline, candidates, regression re-runs, architecture archetypes) takes its slots from
 this one pool, like instructions from one issue queue: when a batch drains (its last slow runs), the next
 batch's runs fill the free slots straight away instead of waiting for the whole batch to finish.
@@ -85,4 +85,4 @@ class TestPool:
                 f"{st['wall_s'] // 60} min · {st['avg_slots_used']} slots in use on average")
 
 
-POOL = TestPool(8)  # run.PARALLEL; the whole process shares it
+POOL = TestPool(20)  # run.PARALLEL; the whole process shares it

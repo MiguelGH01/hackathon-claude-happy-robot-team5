@@ -43,7 +43,7 @@ import pool as pool_step
 
 DEADLINE = "15:55"
 USE_HOLDOUT = True  # measure the H- buyers and require them in the gate (off with --no-holdout)
-PARALLEL = 8  # 20 at once made HappyRobot answer errors (cycle 3); the shared pool's size
+PARALLEL = 20  # the shared pool's size; 20 ran clean at 14:09-14:27 (dev-public 1 error in 40, c4 0 in 80) with another batch running
 FORWARD_BASELINE = False  # --forward: reuse the winner's batch as the baseline (off: development is re-measured)
 
 
@@ -56,9 +56,10 @@ def _say(msg: str) -> None:
 
 
 async def _measure(label: str, branch_id: str, repeats: int, prefix: str,
-                   priority: float = pool_step.BASELINE, stop: asyncio.Event | None = None) -> dict:
+                   priority: float = pool_step.BASELINE, stop: asyncio.Event | None = None,
+                   branch_name: str | None = None) -> dict:
     return await measure_step.measure(label, branch_id, repeats, prefix, None, PARALLEL,
-                                      pool=pool_step.POOL, priority=priority, stop=stop)
+                                      pool=pool_step.POOL, priority=priority, stop=stop, branch_name=branch_name)
 
 
 def _has_runs(label: str) -> bool:
@@ -90,11 +91,11 @@ async def _execute(rec: dict, cand: str, holdout_base: str, repeats: int,
                    priority: float = pool_step.CANDIDATE, stop: asyncio.Event | None = None) -> str | None:
     """Execute stage: the candidate's test batches (public, + holdout), through the shared pool."""
     _say(f"measure {cand} on {rec['branch_name']}")
-    await _measure(cand, rec["branch_id"], repeats, "P-", priority, stop)
+    await _measure(cand, rec["branch_id"], repeats, "P-", priority, stop, rec["branch_name"])
     holdout_cand = None
     if USE_HOLDOUT and _has_runs(holdout_base) and not (stop and stop.is_set()):
         holdout_cand = f"{cand}-holdout"
-        await _measure(holdout_cand, rec["branch_id"], repeats, "H-", priority, stop)
+        await _measure(holdout_cand, rec["branch_id"], repeats, "H-", priority, stop, rec["branch_name"])
     return holdout_cand
 
 
@@ -114,7 +115,7 @@ async def _retire(rec: dict, cand: str, holdout_cand: str | None, base: str, hol
         # 2 runs per test is noisy: re-run each regressed test twice more before calling it a regression.
         _say(f"confirm regressions {regs} on {rec['branch_name']}")
         confirm = await measure_step.measure(f"{cand}-confirm", rec["branch_id"], repeats, "P-", regs, PARALLEL,
-                                             pool=pool_step.POOL, priority=pool_step.CONFIRM)
+                                             pool=pool_step.POOL, priority=pool_step.CONFIRM, branch_name=rec["branch_name"])
         sold = {r["test"] for r in confirm["rows"] if r.get("sale")}
         confirmed = [t for t in regs if t not in sold]
         cmp["public"]["regression_check"] = {"suspected": regs, "confirmed": confirmed, "noise": sorted(sold),
@@ -156,6 +157,8 @@ async def _baseline(repeats: int) -> str:
         label = d.get("label", "")
         if d.get("branch_id") != hr.DEV_BRANCH_ID or label.endswith(("-holdout", "-confirm", "-training")) or not d.get("rows"):
             continue
+        if not all("lost" in r for r in d["rows"] if not r.get("error")) or any(r["test"].startswith("T-") for r in d["rows"]):
+            continue  # scored before the jury rules (no "lost" reason) or mixed with training buyers: not comparable
         if _batch_commit(path) == commit:
             print(f"baseline `{label}` matches development's commit {commit[-8:]}")
             await _training(label)

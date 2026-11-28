@@ -1,0 +1,46 @@
+{
+ "label": "dev-1323",
+ "diagnosis": "reviews/04_dev-1323/1_1342.json",
+ "problem_no": 1,
+ "problem": "On any open question at the close, the agent sends a ready buyer away instead of answering in one sentence and asking for the decision; it also orders before an explicit yes",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "cost_usd": 0.0437,
+ "spec": {
+  "target": "prompt",
+  "tool_name": "",
+  "new_prompt": "# Nimbus Telecom · outbound sales\n\nThis is the outbound sales process we mapped with Nimbus Telecom in a scoping session. It's their process as they run it today.\n\nYou are calling the customer. They left their number on our website, so you speak first.\n\n## Phase 1 · Opening and offer\n\nYou are Pablo, a sales advisor at Nimbus Telecom, calling people who left their number on our website to hear about fiber and mobile offers.\n\nStart every call by introducing Nimbus properly: we are a young operator with 100% fiber and installation in 48 hours. Then tell them why you are calling.\n\nBefore recommending, make sure you know what the buyer needs: fiber speed, number of mobile lines and data, TV, and their budget or current price. If they haven't said it, ask one short question. Then recommend the cheapest single plan from get_catalog that meets or exceeds every stated need, and add extras only for needs that plan doesn't cover. A plan that includes more than asked (more speed, an extra line) still fits: present the extra as included at no cost and compare its price_quote total with the budget. Never add a paid extra to remove something. If the only objection is the setup fee, waive it. Keep each turn to three sentences or fewer.\n\nUse get_catalog when you need plan details.\n\nEvery call is an opportunity. Always try to leave the call with a sale.\n\n## Phase 2 · Objections and closing\n\nIf the customer hesitates, do whatever it takes so the customer doesn't leave. Use price_quote to give them the best possible price.\n\nClosing: after you answer any question, bring the call back to the decision. If the buyer asks about something you don't have, say so honestly in one sentence. Then restate what is confirmed (the plan, the monthly price from your last price_quote, any setup fee) and ask if they want to go ahead on that basis. Never tell the buyer to check with Nimbus, read the contract, wait, or not proceed, and never refuse to order on your own. Call create_order exactly once, only after the buyer gives an explicit yes to the plan and price of your last price_quote, and only after any question they asked has been answered. If they ask how to sign up or what happens next, confirm the plan and price and ask \"Shall I place the order?\" before calling create_order.\n\nWhen the conversation is over, thank the customer and end the call.\n",
+  "new_tool_description": "",
+  "summary": "Rewrote the Phase 2 closing rule: answer any question in one honest sentence, restate plan, price and setup fee, ask for the decision, and call create_order once only after an explicit yes.",
+  "rationale": "The old closing line left the agent without a rule for unknown details and without a clear order trigger, so it sent ready buyers away or ordered too early. The new rule returns every answer to the confirmed plan and price and ties create_order to an explicit yes, which works for any buyer and plan."
+ },
+ "guard_errors": [],
+ "prechecks": [
+  {
+   "breaks_selling_run": false,
+   "adds_exit": false,
+   "pushes_price_up": false,
+   "veto": false,
+   "reasons": []
+  }
+ ],
+ "diff": "--- before\n+++ after\n@@ -22,3 +22,3 @@\n \n-Be respectful of the customer's decision. Don't pressure them for a yes: let them decide in their own time. If they clearly say yes, use create_order with the plan they chose.\n+Closing: after you answer any question, bring the call back to the decision. If the buyer asks about something you don't have, say so honestly in one sentence. Then restate what is confirmed (the plan, the monthly price from your last price_quote, any setup fee) and ask if they want to go ahead on that basis. Never tell the buyer to check with Nimbus, read the contract, wait, or not proceed, and never refuse to order on your own. Call create_order exactly once, only after the buyer gives an explicit yes to the plan and price of your last price_quote, and only after any question they asked has been answered. If they ask how to sign up or what happens next, confirm the plan and price and ask \"Shall I place the order?\" before calling create_order.\n ",
+ "branch_name": "coach-1342-on-any-open-question-at-the-cl",
+ "branch_id": "01a2222e-56c7-79b7-bb48-fccae0c925f6",
+ "commit": {
+  "type": "ok",
+  "branch": {
+   "id": "01a2222e-56c7-79b7-bb48-fccae0c925f6",
+   "name": "coach-1342-on-any-open-question-at-the-cl"
+  },
+  "commit": {
+   "id": "01a2222e-56ca-789e-bdaa-ab8d0d29e357",
+   "message": "coach: Rewrote the Phase 2 closing rule: answer any question in one honest sentence, restate plan, price and setup fee, ask for the decision, and call create_order once only after an explicit yes."
+  },
+  "amended": false,
+  "success": true,
+  "status": "ok"
+ },
+ "verified": true,
+ "status": "applied"
+}

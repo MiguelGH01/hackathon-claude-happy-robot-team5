@@ -125,7 +125,7 @@ can ship, and only with `--ship`.
 
 **Pipelined (`run.py --depth 2`, the default):** HappyRobot's test runs are
 the bottleneck, so the next change (step 4) is prepared while the current
-branch is tested (step 5), and every batch shares one pool of 8 test slots
+branch is tested (step 5), and every batch shares one pool of 20 test slots
 (`coach/pool.py`). Candidates are decided in order; a deploy stops the
 younger ones (branched from the old development) and logs them as
 superseded, and the next one starts from a fresh diagnosis of the new

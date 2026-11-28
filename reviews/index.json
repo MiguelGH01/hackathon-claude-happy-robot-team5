@@ -240,5 +240,48 @@
   "file": "reviews/03_c3/1_1317_decision.md",
   "summary": "Phase 1: ask for needs if unknown, recommend the cheapest single plan covering them, treat included extras as a fit, waive the setup fee when it is the only obj",
   "result": "deployed"
+ },
+ {
+  "id": "1423-c4",
+  "time": "1423",
+  "kind": "measure",
+  "label": "c4",
+  "branch_id": "01a2222e-56c7-79b7-bb48-fccae0c925f6",
+  "file": "runs/1423-c4.json",
+  "summary": "c4: 40 tests x2 (P-+T-*)",
+  "result": "41/80 sales · €27802.36 · €347.53/run",
+  "sales": 41,
+  "runs": 80,
+  "revenue": 27802.36
+ },
+ {
+  "id": "05_c4/1_1423_compare",
+  "time": "1423",
+  "kind": "compare",
+  "label": "c4",
+  "file": "reviews/05_c4/1_1423_compare.md",
+  "summary": "dev-1414 → c4",
+  "result": "public -5 sales, €-3455.76 · regressions 4"
+ },
+ {
+  "id": "1427-c4-confirm",
+  "time": "1427",
+  "kind": "measure",
+  "label": "c4-confirm",
+  "branch_id": "01a2222e-56c7-79b7-bb48-fccae0c925f6",
+  "file": "runs/1427-c4-confirm.json",
+  "summary": "c4-confirm: 4 tests x2 (P-+T-*)",
+  "result": "0/8 sales · €0.0 · €0.0/run",
+  "sales": 0,
+  "runs": 8,
+  "revenue": 0.0
+ },
+ {
+  "id": "05_c4/1_1428_decision",
+  "time": "1428",
+  "kind": "decision",
+  "file": "reviews/05_c4/1_1428_decision.md",
+  "summary": "Rewrote the Phase 2 closing rule: answer any question in one honest sentence, restate plan, price and setup fee, ask for the decision, and call create_order onc",
+  "result": "rolled back (branch left, nothing deployed)"
  }
 ]

@@ -86,7 +86,7 @@ def setup(deploy: set[str]) -> None:
 
     run._baseline = baseline
     measure_step.measure = measure
-    run._measure = lambda label, b, r, p, priority=pool_step.BASELINE, stop=None: measure(label, b, r, p, None, 8, pool_step.POOL, priority, stop)
+    run._measure = lambda label, b, r, p, priority=pool_step.BASELINE, stop=None, branch_name=None: measure(label, b, r, p, None, 8, pool_step.POOL, priority, stop)
     change_step.change = change
     compare_step.compare = compare
     decide_step.decide = decide

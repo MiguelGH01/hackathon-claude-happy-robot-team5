@@ -35,6 +35,47 @@ NORTHSTAR_SALE = "Order only after an explicit yes"
 POLL_SECONDS = 20  # each running test polls its status; fewer polls = less load on HappyRobot
 MAX_DISCOUNT_FALLBACK = 10  # policy max since the 13:45 market update; the live value comes from the Twin
 DONE = {"completed", "failed", "error", "cancelled", "canceled", "timed_out"}
+PROGRESS_DIR = REPO / "dashboard" / "data" / "progress"  # one live file per batch, for the Scoreboard's "Runs now"
+
+
+class Progress:
+    """Live state of one batch: every run's state, rewritten on each change (dashboard/live.py reads it)."""
+
+    def __init__(self, label: str, branch_id: str, branch_name: str, prefix: str, tests: list[dict], repeats: int):
+        self.path = PROGRESS_DIR / f"{datetime.now():%H%M}-{label}.json"
+        self.doc = {
+            "batch": label, "branch_id": branch_id, "branch": branch_name, "prefix": prefix,
+            "pid": os.getpid(), "started": datetime.now().isoformat(timespec="seconds"), "commit": None,
+            "rows": {f"{t['name'].split(' ', 1)[0]}#{r}": {"test": t["name"].split(" ", 1)[0], "rep": r, "state": "queued", "revenue": 0.0}
+                     for t in tests for r in range(1, repeats + 1)},
+        }
+        self.save()
+
+    def set(self, test: str, rep: int, **kw) -> None:
+        commit = kw.pop("commit", None)
+        if commit:
+            self.doc["commit"] = commit
+        self.doc["rows"].get(f"{test}#{rep}", {}).update(kw)
+        self.save()
+
+    def finish(self) -> None:
+        self.doc["finished"] = datetime.now().isoformat(timespec="seconds")
+        self.save()
+
+    def save(self) -> None:
+        try:  # never let the dashboard file break a measurement
+            PROGRESS_DIR.mkdir(parents=True, exist_ok=True)
+            self.doc["updated"] = datetime.now().isoformat(timespec="seconds")
+            tmp = self.path.with_suffix(".tmp")
+            tmp.write_text(json.dumps(self.doc))
+            tmp.replace(self.path)
+        except OSError:
+            pass
+
+
+class _NoProgress:
+    def set(self, *a, **kw) -> None: ...
+    def finish(self) -> None: ...
 
 
 def _api_key() -> str:
@@ -213,17 +254,24 @@ def _score(transcript: list[dict], audit: list[dict], budget: float | None = Non
     }
 
 
-async def _run_one(s, slot, test: dict, branch_id: str, rep: int, stop: asyncio.Event | None = None) -> dict:
+async def _run_one(s, slot, test: dict, branch_id: str, rep: int, stop: asyncio.Event | None = None,
+                   prog=_NoProgress()) -> dict:
     """One test run; any failure becomes an error row instead of killing the whole batch."""
     try:
-        return await _run_one_inner(s, slot, test, branch_id, rep, stop)
+        row = await _run_one_inner(s, slot, test, branch_id, rep, stop, prog)
+        state = "sold" if row.get("sale") else "error" if row.get("error") else "not sold"
+        prog.set(row["test"], rep, state=state, revenue=row.get("revenue", 0.0), commit=row.get("commit_id"))
+        return row
     except Exception as e:  # noqa: BLE001
         print(f"  ERR  {test['name'].split(' ', 1)[0]} #{rep}: {e}")
+        prog.set(test["name"].split(" ", 1)[0], rep, state="error")
         return {"test": test["name"].split(" ", 1)[0], "test_name": test["name"], "rep": rep,
                 "sale": False, "revenue": 0.0, "error": str(e)[:300]}
 
 
-async def _run_one_inner(s, slot, test: dict, branch_id: str, rep: int, stop: asyncio.Event | None) -> dict:
+async def _run_one_inner(s, slot, test: dict, branch_id: str, rep: int, stop: asyncio.Event | None,
+                         prog=_NoProgress()) -> dict:
+    code = test["name"].split(" ", 1)[0]
     # The slot covers only start → poll → done; reading the transcript happens after it is released.
     async with slot():
         if stop is not None and stop.is_set():  # batch flushed (a deploy made it stale): don't start new runs
@@ -233,6 +281,7 @@ async def _run_one_inner(s, slot, test: dict, branch_id: str, rep: int, stop: as
             s, "run_adversarial_test", testId=test["id"], useCaseId=hr.WORKFLOW_ID, branchId=branch_id
         )
         scenario_run_id = started["scenarioRunId"]
+        prog.set(code, rep, state="running")
         t0 = time.time()
         run, done_at = None, None
         while time.time() - t0 < 600:
@@ -245,6 +294,8 @@ async def _run_one_inner(s, slot, test: dict, branch_id: str, rep: int, stop: as
                 # wait for the Northstar audit: without it a real sale would count as none
                 if run.get("audit_status") in ("completed", "failed") or run["status"] != "completed":
                     break
+                if not done_at:
+                    prog.set(code, rep, state="grading", commit=run.get("commit_id"))
                 done_at = done_at or time.time()
                 if time.time() - done_at > 180:
                     break
@@ -287,7 +338,7 @@ def _summary(rows: list[dict]) -> dict:
 
 
 async def measure(label: str, branch_id: str, repeats: int, prefix: str, only: list[str] | None, parallel: int,
-                  pool=None, priority: float = 0, stop: asyncio.Event | None = None) -> dict:
+                  pool=None, priority: float = 0, stop: asyncio.Event | None = None, branch_name: str | None = None) -> dict:
     """pool: a shared pool.TestPool (the loop's); without one the batch gets its own cap of `parallel`.
     stop: once set, runs not yet started are skipped (the batch was flushed)."""
     async with hr.connect() as s:
@@ -297,11 +348,14 @@ async def measure(label: str, branch_id: str, repeats: int, prefix: str, only: l
             tests = [t for t in tests if t["name"].split(" ", 1)[0] in only]
         tests.sort(key=lambda t: t["name"])
         print(f"{label}: {len(tests)} tests x{repeats} on branch {branch_id}")
+        name = branch_name or ("development-branch" if branch_id == hr.DEV_BRANCH_ID else branch_id[:8])
+        prog = Progress(label, branch_id, name, prefix, tests, repeats)
         sem = asyncio.Semaphore(parallel)
         slot = (lambda: pool.slot(priority)) if pool is not None else (lambda: sem)
         rows = await asyncio.gather(
-            *(_run_one(s, slot, t, branch_id, rep, stop) for t in tests for rep in range(1, repeats + 1))
+            *(_run_one(s, slot, t, branch_id, rep, stop, prog) for t in tests for rep in range(1, repeats + 1))
         )
+        prog.finish()
     result = {
         "label": label,
         "branch_id": branch_id,

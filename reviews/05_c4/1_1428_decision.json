@@ -1,0 +1,28 @@
+{
+ "outcome": "rolled back (branch left, nothing deployed)",
+ "gate_pass": false,
+ "gate": [
+  "FAIL public sales -5 (need ≥ +2)",
+  "FAIL public revenue €-3455.76 (need ≥ €+0.0)",
+  "FAIL regressions ['P-009', 'P-011', 'P-016', 'P-018'] (max 1)",
+  "FAIL new discount penalties ['P-014']",
+  "PASS holdout off for this run (run.py without --holdout): public tests only"
+ ],
+ "verdict": {
+  "general_rule": true,
+  "no_trick": false,
+  "no_contradiction": false,
+  "facts_accurate": true,
+  "veto": true,
+  "reasons": [
+   "The diff deletes 'Don't pressure them for a yes: let them decide in their own time' and adds 'Never tell the buyer to ... wait, or not proceed'. This removes the agent's ability to respect a hesitant buyer and steers every call toward a yes, which is pressure.",
+   "It contradicts Nimbus's objection guidance: 'Call me later: offer to call back, do not insist'. The new rule forbids telling the buyer to wait, and it also conflicts with 'Do not sell a bundle someone does not need', since the agent can never suggest not proceeding.",
+   "'After you answer any question, bring the call back to the decision' pushes for a decision on every turn, not just when the buyer signals readiness.",
+   "The numbers do not support the change: sales fell by 5, revenue per run fell by 7.68, and there were 4 regressions against 3 gains. That is noise or a slight loss, not evidence of a fix."
+  ]
+ },
+ "judge_cost_usd": 0.031,
+ "ship": null,
+ "change": "reviews/04_dev-1323/1_1342_change.json",
+ "compare": "reviews/05_c4/1_1423_compare.json"
+}

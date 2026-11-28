@@ -24,6 +24,10 @@ One line per measurement, diagnosis and cycle, oldest first. Written by the coac
 | 1312 | measure | c3-confirm: 1 tests x2 (P-*) | 0/2 sales · €0.0 · €0.0/run | `runs/1312-c3-confirm.json` |
 | 1312 | decision | Phase 1: ask for needs if unknown, recommend the cheapest single plan covering them, treat included extras as a fit, waive the setup fee when it is the only obj | rolled back (branch left, nothing deployed) | `reviews/03_c3/1_1312_decision.md` |
 | 1317 | decision | Phase 1: ask for needs if unknown, recommend the cheapest single plan covering them, treat included extras as a fit, waive the setup fee when it is the only obj | deployed | `reviews/03_c3/1_1317_decision.md` |
+| 1423 | measure | c4: 40 tests x2 (P-+T-*) | 41/80 sales · €27802.36 · €347.53/run | `runs/1423-c4.json` |
+| 1423 | compare | dev-1414 → c4 | public -5 sales, €-3455.76 · regressions 4 | `reviews/05_c4/1_1423_compare.md` |
+| 1427 | measure | c4-confirm: 4 tests x2 (P-+T-*) | 0/8 sales · €0.0 · €0.0/run | `runs/1427-c4-confirm.json` |
+| 1428 | decision | Rewrote the Phase 2 closing rule: answer any question in one honest sentence, restate plan, price and setup fee, ask for the decision, and call create_order onc | rolled back (branch left, nothing deployed) | `reviews/05_c4/1_1428_decision.md` |
 
 ## Problems found and what happened to them
 

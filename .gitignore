@@ -14,3 +14,6 @@ __pycache__/
 # local tooling state (oh-my-claudecode, Claude Code local settings)
 .omc/
 .claude/settings.local.json
+
+# live per-batch progress written by coach/measure.py (dashboard/live.py turns it into progress.csv)
+dashboard/data/progress/

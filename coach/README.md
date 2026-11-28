@@ -12,7 +12,7 @@ that needs no judgment; models only where judgment is needed.
 | 5 Decide: code gate; judge can only veto; ship = PR, merge, deploy | `decide.py` | Opus 5.5, high (veto only) |
 | 6 Log: CHANGELOG entry + reviews index | `decide.py`, `journal.py` | none |
 | 0 Architecture (optional): prompt structures, model, facts tool, agent settings vs each other; organizer rules checked in code | `arch.py` | Sonnet 5.5, medium for rewrites; code for workflow changes (+ gate, judge) |
-| Loop, pipelined: next change prepared while the current one is tested; one shared pool of 8 test slots; in-order decisions; a deploy flushes younger candidates | `run.py`, `pool.py` | — |
+| Loop, pipelined: next change prepared while the current one is tested; one shared pool of 20 test slots; in-order decisions; a deploy flushes younger candidates | `run.py`, `pool.py` | — |
 
 ## Run
 
@@ -37,7 +37,7 @@ changes that were applied but never decided (made from the current baseline).
 **Pipeline (`--depth`, default 2).** HappyRobot's test runs are the bottleneck,
 so the loop never waits on them idly: while candidate k is tested, the change
 for problem k+1 is written, pre-checked and branched (model calls run in
-threads). Every batch takes runs from one pool of 8 slots (`pool.py`; regression
+threads). Every batch takes runs from one pool of 20 slots (`pool.py`; regression
 re-runs and the oldest candidate first). Candidates are decided in issue order.
 A deploy stops the younger candidates (branched from the old development), logs
 them as `superseded` in the index, and the next diagnosis starts from the new
