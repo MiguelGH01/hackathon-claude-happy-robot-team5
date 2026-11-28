@@ -130,6 +130,11 @@ but not tests.
 
 - **File names: time, not date** (one-day hackathon). Reviews and other
   dated notes go as `reviews/<HHMM>-<topic>.md`, e.g. `reviews/1122-baseline.md`.
+  The coach writes `runs/<HHMM>-<label>.json` (one measured batch) and
+  `reviews/<NN>_<label>/<round>_<HHMM>.md` (+ `.json`, diagnosis rounds of batch
+  NN), and keeps `reviews/INDEX.md` / `index.json`: one line per measurement,
+  diagnosis and cycle, with what happened to each proposed change. The coach's
+  models read the index and the latest reviews before diagnosing.
 - **Commit straight to `main`, no PRs.** Everyone has write access. Before
   every push: `git pull --rebase origin main`, resolve conflicts keeping
   everyone's work, then push (the `push` skill does it). Never force-push.

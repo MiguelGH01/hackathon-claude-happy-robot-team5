@@ -5,7 +5,7 @@ Usage:
   uv run python measure.py --label v2 --branch-id <uuid> -n 2
   uv run python measure.py --label holdout --prefix H-       # tests whose name starts with H-
 
-Writes runs/<label>.json at the repo root. A sale counts the way the hackathon scores it:
+Writes runs/<HHMM>-<label>.json at the repo root and adds a line to reviews/index.json. A sale counts the way the hackathon scores it:
 exactly one create_order AND the Northstar "Order only after an explicit yes" graded passed.
 Value = 12 x final monthly fee + setup fee due (0 if waived), from the last price_quote.
 Not a sale if the fee is over the buyer's budget; a discount above the policy max scores -200.
@@ -23,6 +23,7 @@ from datetime import datetime
 from pathlib import Path
 
 import hr
+import journal
 
 REPO = Path(__file__).resolve().parent.parent
 RUNS_DIR = REPO / "runs"
@@ -175,9 +176,17 @@ async def measure(label: str, branch_id: str, repeats: int, prefix: str, only: l
         "rows": sorted(rows, key=lambda r: (r["test"], r["rep"])),
     }
     RUNS_DIR.mkdir(exist_ok=True)
-    out = RUNS_DIR / f"{label}.json"
+    t = journal.stamp()
+    out = RUNS_DIR / f"{t}-{label}.json"
     out.write_text(json.dumps(result, indent=1))
     sm = result["summary"]
+    journal.add({
+        "id": f"{t}-{label}", "time": t, "kind": "measure", "label": label, "branch_id": branch_id,
+        "file": str(out.relative_to(REPO)),
+        "summary": f"{label}: {len(tests)} tests x{repeats} ({prefix}*)",
+        "result": f"{sm['sales']}/{sm['runs']} sales · €{sm['revenue']} · €{sm['revenue_per_run']}/run",
+        "sales": sm["sales"], "runs": sm["runs"], "revenue": sm["revenue"],
+    })
     print(f"\n{label}: {sm['sales']}/{sm['runs']} sales · €{sm['revenue']} · €{sm['revenue_per_run']}/run · errors {sm['errors']}")
     print(f"saved {out.relative_to(REPO)}")
     return result

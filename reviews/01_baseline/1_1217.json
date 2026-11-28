@@ -88,5 +88,6 @@
   "P-005 and P-019 (both runs each): the buyer had no need (just renewed, or moving abroad). Correctly closed, not counted as losses.",
   "P-015 #1 and P-016 #1 end without end_conversation after the buyer stalls.",
   "The agent switches to Spanish unprompted mid-call (P-014, P-006 #1, P-017), while the initial message is in English."
- ]
+ ],
+ "runs_file": "runs/1212-baseline.json"
 }
