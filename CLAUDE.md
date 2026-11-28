@@ -41,7 +41,8 @@ Configured in `.mcp.json` as the `happyrobot` server: the npm package
 (`https://platform.eu.happyrobot.ai/api/v2`); the US default answers 401.
 Sales agent: workflow "Nimbus sales agent (baseline)",
 id `01a21e9b-6fc9-76bc-be17-821d640073b0`.
-Docs MCP alongside it for the API reference. Built-in guides worth loading
+Docs MCP alongside it for the API reference: `happyrobot-docs`, remote at
+`https://docs.happyrobot.ai/mcp`, OAuth (run `/mcp` → Authenticate once). Built-in guides worth loading
 before workflow work: `/mcp__happyrobot-workflows__workflow-patterns`,
 `variable-guide`, `node-types`, `eval-guide`.
 
