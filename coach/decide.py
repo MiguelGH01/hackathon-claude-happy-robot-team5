@@ -16,6 +16,7 @@ import argparse
 import asyncio
 import json
 import re
+import statistics
 from datetime import datetime
 
 import anthropic
@@ -35,7 +36,9 @@ DEADLINE = "15:55"
 MIN_SALES_GAIN = 2       # public: at least +2 counted sales
 MIN_REVENUE_GAIN = 0.0   # public: revenue must not drop
 MAX_REGRESSIONS = 1      # public tests that sold before and never sell now
-HOLDOUT_MIN_DELTA = 0    # holdout sales must not drop
+# Holdout gate (team decision, holdout/README.md "The gate"): runs vary a lot, so the holdout blocks only
+# what can't be noise: a stable buyer lost, a value drop beyond 2 x the noise band, or a trap.
+HOLDOUT_NOISE_SD_FLOOR = 2081.0  # € spread of one holdout round on the unchanged agent (runs/1351-noise-holdout-v4)
 
 load_dotenv(journal.REPO / ".env")
 
@@ -59,6 +62,39 @@ You can only VETO. The ship decision is made by code on the numbers; you look fo
 Veto only for a concrete problem you can quote. A good change gets veto=false and no reasons."""
 
 
+def _rows(label: str) -> list[dict]:
+    try:
+        return [r for r in json.loads(journal.runs_file(label).read_text())["rows"] if not r.get("error")]
+    except FileNotFoundError:
+        return []
+
+
+def holdout_checks(h: dict) -> list[tuple[bool, str]]:
+    """The holdout never needs to improve; it blocks a change only on what can't be noise."""
+    base, cand = _rows(h["before"]["label"]), _rows(h["after"]["label"])
+    # 1. stable buyers lost: sold in every base run (2+ runs), sells in none now
+    lost = [t["test"] for t in h["tests"]
+            if (lambda b, a: b[1] >= 2 and b[0] == b[1] and a[1] > 0 and a[0] == 0)(
+                tuple(map(int, t["before"].split("/"))), tuple(map(int, t["after"].split("/"))))]
+    # 2. value drop beyond 2 x the noise band of the summed rounds
+    reps = sorted({r.get("rep", 1) for r in base}) or [1]
+    totals = [sum(r.get("revenue", 0) or 0 for r in base if r.get("rep", 1) == k) for k in reps]
+    sd = statistics.stdev(totals) if len(totals) > 1 else 0.0
+    band = 2 * max(sd, HOLDOUT_NOISE_SD_FLOOR) * len(reps) ** 0.5
+    drop = h["delta"]["revenue"]
+    # 3. new traps: discount above max, two orders, an order for a buyer with no budget (non-buyer).
+    #    Only more than the base had: traps the live agent already falls into don't block a change.
+    trap = lambda r: (r.get("over_discount") or (r.get("orders") or 0) > 1  # noqa: E731
+                      or ((r.get("orders") or 0) > 0 and r.get("budget") is None))
+    count = lambda rows, t: sum(1 for r in rows if r["test"] == t and trap(r))  # noqa: E731
+    traps = sorted(t for t in {r["test"] for r in cand} if count(cand, t) > count(base, t))
+    return [
+        (not lost, f"holdout stable buyers lost {lost or 'none'}"),
+        (drop >= -band, f"holdout revenue €{drop:+} (need ≥ €{-band:,.0f}: 2 x noise band)"),
+        (not traps, f"holdout new traps {traps or 'none'} (discount above max, two orders, order for a non-buyer)"),
+    ]
+
+
 def gate(cmp: dict, require_holdout: bool = False) -> tuple[bool, list[str]]:
     p = cmp["public"]
     checks = [
@@ -68,12 +104,11 @@ def gate(cmp: dict, require_holdout: bool = False) -> tuple[bool, list[str]]:
         (not p["new_penalties"], f"new discount penalties {p['new_penalties'] or 'none'}"),
     ]
     if "holdout" in cmp:
-        h = cmp["holdout"]
-        checks.append((h["delta"]["sales"] >= HOLDOUT_MIN_DELTA, f"holdout sales {h['delta']['sales']:+d} (need ≥ {HOLDOUT_MIN_DELTA:+d})"))
+        checks += holdout_checks(cmp["holdout"])
     elif require_holdout:
         checks.append((False, "no holdout measured: can't rule out a patch for the public tests"))
     else:
-        checks.append((True, "holdout off for this run (run.py without --holdout): public tests only"))
+        checks.append((True, "holdout off for this run (run.py --no-holdout): public tests only"))
     lines = [("PASS " if ok else "FAIL ") + why for ok, why in checks]
     return all(ok for ok, _ in checks), lines
 

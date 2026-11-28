@@ -4,7 +4,7 @@ Usage:
   uv run python run.py                      # dry run: everything except merge + deploy
   uv run python run.py --ship               # merge + deploy when the gate passes and the judge doesn't veto
   uv run python run.py --cycles 3 --budget 5 --repeats 2
-  uv run python run.py --holdout            # also measure María's H- buyers and require them in the gate
+  uv run python run.py --no-holdout         # skip María's H- buyers (by default they are measured and gate)
   uv run python run.py --arch [phases checklist …]   # architecture search first (see arch.py)
   uv run python run.py --depth 1            # no pipelining: one candidate at a time
 
@@ -42,7 +42,7 @@ import measure as measure_step
 import pool as pool_step
 
 DEADLINE = "15:55"
-USE_HOLDOUT = False  # set by --holdout: measure the H- buyers and require them in the gate
+USE_HOLDOUT = True  # measure the H- buyers and require them in the gate (off with --no-holdout)
 PARALLEL = 8  # 20 at once made HappyRobot answer errors (cycle 3); the shared pool's size
 FORWARD_BASELINE = False  # --forward: reuse the winner's batch as the baseline (off: development is re-measured)
 
@@ -273,15 +273,15 @@ async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: st
     base = base or await _baseline(repeats)
     holdout_base = f"{base}-holdout"
 
-    # Holdout baseline on development-branch, only with --holdout.
+    # Holdout baseline on development-branch (default; --no-holdout skips it).
     if USE_HOLDOUT:
         if not _has_runs(holdout_base):
             _say(f"measure {holdout_base} on development-branch")
             await _measure(holdout_base, hr.DEV_BRANCH_ID, repeats, "H-")
         if not _has_runs(holdout_base):
-            print("WARNING: --holdout but no H- tests in HappyRobot yet. The gate will refuse to ship.")
+            print("WARNING: holdout on but no H- tests in HappyRobot yet. The gate will refuse to ship.")
     else:
-        print("holdout off (pass --holdout to measure H- buyers and require them in the gate)")
+        print("holdout off (--no-holdout): public tests only")
 
     if arch and not _late():
         import arch as arch_step
@@ -365,13 +365,14 @@ def main() -> None:
     p.add_argument("--ship", action="store_true")
     p.add_argument("--arch", nargs="*", metavar="ARCHETYPE",
                    help="run an architecture search first; no names = all archetypes (see arch.py --list)")
-    p.add_argument("--holdout", action="store_true", help="measure the H- holdout buyers and require them in the gate")
+    p.add_argument("--holdout", action="store_true", help="(default now) measure the H- holdout buyers and require them in the gate")
+    p.add_argument("--no-holdout", action="store_true", help="public tests only: skip the holdout and its gate")
     p.add_argument("--depth", type=int, default=2, help="candidates in flight at once (1 = the old sequential loop)")
     p.add_argument("--forward", action="store_true",
                    help="after a deploy, reuse the winner's batch as the baseline when development has the same config")
     a = p.parse_args()
     global USE_HOLDOUT, FORWARD_BASELINE
-    USE_HOLDOUT = a.holdout
+    USE_HOLDOUT = not a.no_holdout
     FORWARD_BASELINE = a.forward
     arch = None
     if a.arch is not None:

@@ -22,7 +22,7 @@ uv sync
 uv run python hr.py                 # first time: sign in to HappyRobot in the browser
 uv run python run.py                # dry run: no merge/deploy
 uv run python run.py --ship --cycles 3 --budget 5
-uv run python run.py --ship --holdout       # also measure the H- holdout buyers and require them
+uv run python run.py --ship                 # holdout H- buyers are measured and gate by default (--no-holdout skips)
 uv run python arch.py --list                      # architecture archetypes
 uv run python arch.py --only phases --repeats 2   # test one, no shipping
 uv run python run.py --arch --cycles 2            # architecture round, then the usual cycles
