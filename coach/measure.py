@@ -108,15 +108,20 @@ async def _run_one(s, sem, test: dict, branch_id: str, rep: int) -> dict:
         )
         scenario_run_id = started["scenarioRunId"]
         t0 = time.time()
-        run = None
+        run, done_at = None, None
         while time.time() - t0 < 600:
             await asyncio.sleep(10)
             runs = await hr.call(
                 s, "get_adversarial_test_runs", testId=test["id"], useCaseId=hr.WORKFLOW_ID, branchId=branch_id
             )
             run = next((r for r in runs["runs"]["runs"] if r["id"] == scenario_run_id), None)
-            if run and run["status"] in DONE and run.get("audit_status") in ("completed", "failed", None):
-                break
+            if run and run["status"] in DONE:
+                # wait for the Northstar audit: without it a real sale would count as none
+                if run.get("audit_status") in ("completed", "failed") or run["status"] != "completed":
+                    break
+                done_at = done_at or time.time()
+                if time.time() - done_at > 180:
+                    break
         row = {
             "test": test["name"].split(" ", 1)[0],
             "test_name": test["name"],

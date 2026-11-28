@@ -42,7 +42,7 @@
     "title": "Agent can't answer commitment / price-stability / extra-fee questions, so ready buyers walk away",
     "change_target": "prompt",
     "sales_lost": 8,
-    "status": "testing on coach-1222-agent-can-t-answer-commitment"
+    "status": "rolled back"
    },
    {
     "title": "Discounts given without policy: over the 15% cap, jumping straight to max, or stopping short of an allowed step",
@@ -79,5 +79,48 @@
   "branch_id": "01a221e4-4133-7b37-a39c-6bd6384f2735",
   "summary": "Added a Nimbus facts section to the prompt so the agent answers commitment, price-stability and fee questions from documented terms, keeping the get_catalog lin",
   "result": "applied · $0.039"
+ },
+ {
+  "id": "1237-baseline-holdout",
+  "time": "1237",
+  "kind": "measure",
+  "label": "baseline-holdout",
+  "branch_id": "01a21e9b-6fcf-79ca-ae62-ea888eb2941f",
+  "file": "runs/1237-baseline-holdout.json",
+  "summary": "baseline-holdout: 0 tests x2 (H-*)",
+  "result": "0/0 sales · €0 · €0/run",
+  "sales": 0,
+  "runs": 0,
+  "revenue": 0
+ },
+ {
+  "id": "1243-c2",
+  "time": "1243",
+  "kind": "measure",
+  "label": "c2",
+  "branch_id": "01a221e4-4133-7b37-a39c-6bd6384f2735",
+  "file": "runs/1243-c2.json",
+  "summary": "c2: 20 tests x2 (P-*)",
+  "result": "18/40 sales · €8749.2 · €218.73/run",
+  "sales": 18,
+  "runs": 40,
+  "revenue": 8749.2
+ },
+ {
+  "id": "02_c2/1_1243_compare",
+  "time": "1243",
+  "kind": "compare",
+  "label": "c2",
+  "file": "reviews/02_c2/1_1243_compare.md",
+  "summary": "baseline → c2",
+  "result": "public +0 sales, €-1842.4 · regressions 2"
+ },
+ {
+  "id": "02_c2/1_1243_decision",
+  "time": "1243",
+  "kind": "decision",
+  "file": "reviews/02_c2/1_1243_decision.md",
+  "summary": "Added a Nimbus facts section to the prompt so the agent answers commitment, price-stability and fee questions from documented terms, keeping the get_catalog lin",
+  "result": "rolled back (branch left, nothing deployed)"
  }
 ]
