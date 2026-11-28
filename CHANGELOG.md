@@ -41,6 +41,6 @@ coach only.
 - Evidence: 7d327ab6 (football, €104 quote), 3357c3fd (series channels, €65), f3e5a1fc (ping figure; €69 already accepted on price).
 - Change: Prompt — on an unknown detail, say what we know that answers the concern, then remove the risk with a true fact (base plans: no commitment, leave anytime without penalty), then ask again; present extras included in a plan as value at no extra cost; turns capped at three sentences.
 - Eval: northstar — 0 fails on 20 runs.
-- EUR per buyer: c2 29.81 / 28.56 → **34.16** (13 orders, €683.25, 1 discount at 5%).
+- EUR per buyer: c2 29.81 / 28.56 → **34.16** (13 orders, €683.25, 1 discount at 5%); second batch (auto-run on PR #3 open) **31.41** (12 orders, €628.10). Average c3 32.8 vs c2 29.2 vs c1 28.0 vs deployed 26.74.
 - No-need buyers (P-005, P-019): still no order — the risk-reversal argument didn't create cancel-prone orders.
 - Why: gate passed (EUR > deployed and > c2 on both c2 batches, no eval regression, no trap order).

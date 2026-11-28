@@ -51,7 +51,8 @@
       "cycle": 3,
       "branch": "coach/c3-risk-free-close",
       "eur_per_buyer": [
-        34.16
+        34.16,
+        31.41
       ],
       "pr": 3
     }
