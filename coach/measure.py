@@ -30,6 +30,7 @@ RUNS_DIR = REPO / "runs"
 REST = "https://platform.eu.happyrobot.ai/api/v2"
 AGENT_NODE = "01a21e9b-6ff3-7995-b6d1-e845a231f315"
 NORTHSTAR_SALE = "Order only after an explicit yes"
+POLL_SECONDS = 20  # each running test polls its status; fewer polls = less load on HappyRobot
 MAX_DISCOUNT = 15  # discount_policy.max_pct in Twin; above it the sale scores -200
 DONE = {"completed", "failed", "error", "cancelled", "canceled", "timed_out"}
 
@@ -120,7 +121,7 @@ async def _run_one_inner(s, sem, test: dict, branch_id: str, rep: int) -> dict:
         t0 = time.time()
         run, done_at = None, None
         while time.time() - t0 < 600:
-            await asyncio.sleep(10)
+            await asyncio.sleep(POLL_SECONDS)
             runs = await hr.call(
                 s, "get_adversarial_test_runs", testId=test["id"], useCaseId=hr.WORKFLOW_ID, branchId=branch_id
             )
@@ -214,7 +215,7 @@ def main() -> None:
     p.add_argument("-n", "--repeats", type=int, default=2)
     p.add_argument("--prefix", default="P-", help="test name prefix: P- public, H- holdout")
     p.add_argument("--only", nargs="*", help="test codes, e.g. P-004 P-010")
-    p.add_argument("--parallel", type=int, default=20)
+    p.add_argument("--parallel", type=int, default=8)
     a = p.parse_args()
     asyncio.run(measure(a.label, a.branch_id, a.repeats, a.prefix, a.only, a.parallel))
 

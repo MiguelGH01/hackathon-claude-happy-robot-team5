@@ -15,10 +15,10 @@ main{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:36px}
 header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px}
 .eyebrow{font:500 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--cyan-ink)}
 h1{font-size:2.1rem;font-weight:800;letter-spacing:-.03em;margin:4px 0 0;display:flex;align-items:center;flex-wrap:wrap;gap:12px}
-.picker{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--track);background:var(--tint);border-radius:99px;letter-spacing:0}
-.picker button{font:500 .85rem var(--mono);color:var(--cyan-ink);background:none;border:0;border-radius:99px;padding:4px 11px;cursor:pointer}
-.picker button[aria-pressed="true"]{background:var(--cyan);color:var(--on-cyan)}
-.picker button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.picker{position:relative;display:inline-flex;align-items:center;letter-spacing:0}
+.picker select{appearance:none;-webkit-appearance:none;font:500 .9rem var(--mono);color:var(--cyan-ink);background:var(--tint);border:1px solid var(--track);border-radius:99px;padding:5px 34px 5px 14px;cursor:pointer;max-width:70vw}
+.picker::after{content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;border-right:2px solid var(--cyan-ink);border-bottom:2px solid var(--cyan-ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.picker select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .sub{font-size:.85rem;color:var(--muted);margin:6px 0 0}
 .totals{display:flex;gap:12px;flex-wrap:wrap}
 .total{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;display:flex;flex-direction:column;gap:2px;min-width:160px}
@@ -84,8 +84,7 @@ section > p{color:var(--muted);margin:0 0 16px;max-width:65ch;line-height:1.5}
 <header>
 <div>
 <div class="eyebrow">Team 5 · Nimbus × HappyRobot</div>
-<h1>Coach Loop <span class="picker" id="picker" role="group" aria-label="Loop version"></span></h1>
-<p class="sub" id="vsub"></p>
+<h1>Coach Loop <label class="picker"><span hidden>Loop version</span><select id="picker" aria-label="Loop version"></select></label></h1>
 </div>
 <div class="totals" id="totals"></div>
 </header>
@@ -109,6 +108,11 @@ const STEPS = {
   measure21: {title: "Measure", model: "code", what: "Every public buyer, twice, against what's live.",
     how: "A sale only counts if the buyer clearly said yes, the price fits their budget and the discount stays within policy. Server errors are retried; a run that never finishes doesn't stop the rest.",
     foot: ["40 test runs", "$0.00"], changed: true},
+  measure22: {title: "Measure", model: "code", what: "Every public buyer, twice, against what's live.",
+    how: "A sale only counts if the buyer clearly said yes, the price fits their budget and the discount stays within policy. 8 runs at a time, so HappyRobot isn't flooded; errors are retried.",
+    foot: ["40 runs · 8 at a time", "$0.00"], changed: true},
+  branch22: {title: "Measure branch", model: "code", what: "The rule goes on its own branch and meets the same buyers, plus buyers it never saw.",
+    how: "María's holdout buyers tell us the rule works in general, not just for the 20. 8 runs at a time.", foot: ["40 + holdout · 8 at a time", "$0.00"], changed: true},
   diagnose1: {title: "Diagnose", model: "Opus 5.5 · high", ai: true, what: "Finds the one reason we lose the most sales.",
     how: "Reads the lost calls, groups them by why they failed and points to the calls that prove it. Not proven, no change.",
     foot: ["~40k in · 5k out", "~$0.27"]},
@@ -139,12 +143,17 @@ const STEPS = {
 };
 
 const VERSIONS = [
-  {id: "v3", time: "14:05", title: "Architecture search before the fixes", status: "running now",
-    steps: ["measure21", "arch", "diagnose2", "change", "precheck", "branch", "confirm", "decide2", "log"],
-    cost: "~$0.45–0.65 + ~$0.10 per archetype", minutes: "~8–11 min + ~5 min per archetype",
+  {id: "v3", time: "14:05", title: "Architecture search before the fixes", status: "in review (PR)",
+    steps: ["measure22", "arch", "diagnose2", "change", "precheck", "branch22", "confirm", "decide2", "log"],
+    cost: "~$0.45–0.65 + ~$0.10 per archetype", minutes: "~12–16 min + ~6 min per archetype",
     changed: "New step <b>Architecture</b> (optional, <code>run.py --arch</code>): before the one-problem fixes, the coach measures whole-prompt structures against the baseline and keeps the best one that passes the gate.",
     why: "Every change so far was a small edit to one prompt; the team wanted to know whether a different structure of the same prompt sells more, within the prompt-only rule."},
-  {id: "v2.1", time: "12:58", title: "Survives server errors",
+  {id: "v2.2", time: "13:10", title: "Fewer tests at once", status: "next run",
+    steps: ["measure22", "diagnose2", "change", "precheck", "branch22", "confirm", "decide2", "log"],
+    cost: "~$0.45–0.65", minutes: "~12–16 min",
+    changed: "8 test runs at a time instead of 20, and each running test checks its status every 20 s instead of every 10 s.",
+    why: "With 20 at once HappyRobot kept answering errors while cycle 3 measured its branch: the retries kept it alive, but 40 runs took over 10 minutes."},
+  {id: "v2.1", time: "12:58", title: "Survives server errors", status: "running now",
     steps: ["measure21", "diagnose2", "change", "precheck", "branch", "confirm", "decide2", "log"],
     cost: "~$0.45–0.65", minutes: "~8–11 min",
     changed: "Calls to HappyRobot retry with backoff. One test run that fails no longer stops the whole batch, and a run that never finished is left out of the comparison.",
@@ -172,8 +181,7 @@ function render(v) {
   const prevSteps = new Set((prev ? prev.steps : []).map(id => STEPS[id].title));
   const n = v.steps.length, cols = Math.ceil(n / 2);
 
-  document.querySelectorAll("#picker button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v.id));
-  document.getElementById("vsub").textContent = `${v.id} · ${v.time} · ${v.title}` + (i === 0 ? " · latest" : "");
+  document.getElementById("picker").value = v.id;
   document.getElementById("totals").innerHTML =
     `<div class="total main"><small>One run of the loop</small><b>${v.cost}</b><small>${v.minutes} · 20 buyers × 2</small></div>` +
     `<div class="total"><small>Models</small><b>${v.steps.filter(id => STEPS[id].ai).length} of ${n}</b><small>steps use a model; the rest is code</small></div>`;
@@ -204,8 +212,9 @@ function show(v, push) {
   if (push) { try { history.replaceState(null, "", "#" + hashOf(v.id)); } catch (e) { location.hash = hashOf(v.id); } }
 }
 
-document.getElementById("picker").innerHTML = VERSIONS.slice().reverse()
-  .map(v => `<button type="button" data-v="${v.id}" aria-pressed="false">${v.id}</button>`).join("");
+const picker = document.getElementById("picker");
+picker.innerHTML = VERSIONS.map((v, i) => `<option value="${v.id}">${v.id} · ${v.time} · ${esc(v.title)}${i === 0 ? " (latest)" : ""}</option>`).join("");
+picker.addEventListener("change", () => show(VERSIONS.find(v => v.id === picker.value), true));
 document.getElementById("history").innerHTML = VERSIONS.map(v => {
   const changed = Array.isArray(v.changed) ? `<ul>${v.changed.map(c => `<li>${c}</li>`).join("")}</ul>` : v.changed;
   return `<li class="v" data-v="${v.id}"><div class="vhead"><button type="button" data-v="${v.id}">${v.id}</button>
