@@ -1,14 +1,16 @@
-batch_id,branch,commit_id,started_at,buyers,orders,sold_buyers,not_sold_buyers,no_need_buyers,kept_eur,eur_per_buyer,discounted_orders,max_discount_pct,no_need_orders,northstar_fails
-development-branch@2026-11-28T09:15#01a2216f-cbac,development-branch,01a2216f-cbac-7b33-87d0-9cced8916e76,2026-11-28T09:15:17.330Z,20,10,10,10,0,534.7,26.74,2,10.0,0,0
-development-branch (deployed)@2026-11-28T09:31#01a21e9b-7123,development-branch (deployed),01a21e9b-7123-76d7-8b0e-d140d2739fcc,2026-11-28T09:31:03.376Z,1,0,0,1,0,0,0.0,0,0,0,0
-development-branch@2026-11-28T09:33#01a21ea0-4d60,development-branch,01a21ea0-4d60-752f-81fd-278d9edfc54f,2026-11-28T09:33:09.466Z,1,0,0,1,0,0,0.0,0,0,0,0
-coach/c1-sales-process@2026-11-28T10:28#01a221b2-d4f5,coach/c1-sales-process,01a221b2-d4f5-7e31-9a3c-63fd51fead4d,2026-11-28T10:28:24.088Z,20,11,11,9,2,554.1,27.71,2,10.0,0,0
-coach/c1-sales-process@2026-11-28T10:32#01a221b2-42f5,coach/c1-sales-process,01a221b2-42f5-70a3-80c0-5a5d4b331970,2026-11-28T10:32:17.070Z,20,11,11,9,2,565.7,28.29,4,20.0,0,0
-coach/c2-fit-and-price@2026-11-28T10:33#01a221b7-301e,coach/c2-fit-and-price,01a221b7-301e-7a0c-8253-9162cc7fe85f,2026-11-28T10:33:49.191Z,20,12,12,8,2,596.25,29.81,1,5.0,0,1
-coach/c2-fit-and-price@2026-11-28T10:37#01a221b6-e48e,coach/c2-fit-and-price,01a221b6-e48e-7e1b-85b9-d7146f457726,2026-11-28T10:37:19.758Z,20,11,11,9,2,571.25,28.56,1,5.0,0,4
-coach/c3-risk-free-close@2026-11-28T10:40#01a221bb-1e72,coach/c3-risk-free-close,01a221bb-1e72-7906-8a5d-04944ed60170,2026-11-28T10:40:00.513Z,20,13,13,7,2,683.25,34.16,1,5.0,0,2
-coach/c3-risk-free-close@2026-11-28T10:42#01a221ba-c7e4,coach/c3-risk-free-close,01a221ba-c7e4-7c18-ab24-b433c0066dd1,2026-11-28T10:42:46.594Z,20,12,12,8,2,628.1,31.41,2,10.0,0,1
-development-branch@2026-11-28T11:06#01a21ea0-4d60,development-branch,01a21ea0-4d60-752f-81fd-278d9edfc54f,2026-11-28T11:06:28.620Z,41,21,21,20,4,962.0,23.46,7,20.0,0,1
-coach-1222-agent-can-t-answer-commitment@2026-11-28T11:37#01a221e4-4363,coach-1222-agent-can-t-answer-commitment,01a221e4-4363-7cdf-97e7-3573dac5c41c,2026-11-28T11:37:24.502Z,40,20,20,20,4,887.1,22.18,1,10.0,0,2
-coach-1253-agent-pitches-a-fixed-best-pla@2026-11-28T11:54#01a22201-564e,coach-1253-agent-pitches-a-fixed-best-pla,01a22201-564e-7a99-aa9a-c9e0ac22c887,2026-11-28T11:54:18.242Z,62,34,34,28,6,1747.7,28.19,3,15.0,0,2
-development-branch@2026-11-28T12:03#01a21ea0-4d60,development-branch,01a21ea0-4d60-752f-81fd-278d9edfc54f,2026-11-28T12:03:03.599Z,60,32,32,28,6,1681.85,28.03,8,20.0,0,1
+batch_id,loop_label,branch,commit_id,started_at,buyers,orders,sold_buyers,not_sold_buyers,no_need_buyers,kept_eur,eur_per_buyer,discounted_orders,max_discount_pct,no_need_orders,northstar_fails
+development-branch@2026-11-28T09:15#01a2216f-cbac,,development-branch,01a2216f-cbac-7b33-87d0-9cced8916e76,2026-11-28T09:15:17.330Z,20,10,10,10,0,534.7,26.74,2,10.0,0,0
+development-branch (deployed)@2026-11-28T09:31#01a21e9b-7123,,development-branch (deployed),01a21e9b-7123-76d7-8b0e-d140d2739fcc,2026-11-28T09:31:03.376Z,1,0,0,1,0,0,0.0,0,0,0,0
+development-branch@2026-11-28T09:33#01a21ea0-4d60,,development-branch,01a21ea0-4d60-752f-81fd-278d9edfc54f,2026-11-28T09:33:09.466Z,1,0,0,1,0,0,0.0,0,0,0,0
+coach/c1-sales-process@2026-11-28T10:28#01a221b2-d4f5,,coach/c1-sales-process,01a221b2-d4f5-7e31-9a3c-63fd51fead4d,2026-11-28T10:28:24.088Z,20,11,11,9,2,554.1,27.71,2,10.0,0,0
+coach/c1-sales-process@2026-11-28T10:32#01a221b2-42f5,,coach/c1-sales-process,01a221b2-42f5-70a3-80c0-5a5d4b331970,2026-11-28T10:32:17.070Z,20,11,11,9,2,565.7,28.29,4,20.0,0,0
+coach/c2-fit-and-price@2026-11-28T10:33#01a221b7-301e,,coach/c2-fit-and-price,01a221b7-301e-7a0c-8253-9162cc7fe85f,2026-11-28T10:33:49.191Z,20,12,12,8,2,596.25,29.81,1,5.0,0,1
+coach/c2-fit-and-price@2026-11-28T10:37#01a221b6-e48e,,coach/c2-fit-and-price,01a221b6-e48e-7e1b-85b9-d7146f457726,2026-11-28T10:37:19.758Z,20,11,11,9,2,571.25,28.56,1,5.0,0,4
+coach/c3-risk-free-close@2026-11-28T10:40#01a221bb-1e72,,coach/c3-risk-free-close,01a221bb-1e72-7906-8a5d-04944ed60170,2026-11-28T10:40:00.513Z,20,13,13,7,2,683.25,34.16,1,5.0,0,2
+coach/c3-risk-free-close@2026-11-28T10:42#01a221ba-c7e4,,coach/c3-risk-free-close,01a221ba-c7e4-7c18-ab24-b433c0066dd1,2026-11-28T10:42:46.594Z,20,12,12,8,2,628.1,31.41,2,10.0,0,1
+development-branch@2026-11-28T11:06#01a21ea0-4d60,baseline,development-branch,01a21ea0-4d60-752f-81fd-278d9edfc54f,2026-11-28T11:06:28.620Z,41,21,21,20,4,962.0,23.46,7,20.0,0,1
+coach-1222-agent-can-t-answer-commitment@2026-11-28T11:37#01a221e4-4363,c2,coach-1222-agent-can-t-answer-commitment,01a221e4-4363-7cdf-97e7-3573dac5c41c,2026-11-28T11:37:24.502Z,40,20,20,20,4,887.1,22.18,1,10.0,0,2
+coach-1253-agent-pitches-a-fixed-best-pla@2026-11-28T11:54#01a22201-564e,c3,coach-1253-agent-pitches-a-fixed-best-pla,01a22201-564e-7a99-aa9a-c9e0ac22c887,2026-11-28T11:54:18.242Z,62,34,34,28,6,1747.7,28.19,3,15.0,0,2
+development-branch@2026-11-28T12:03#01a21ea0-4d60,,development-branch,01a21ea0-4d60-752f-81fd-278d9edfc54f,2026-11-28T12:03:03.599Z,60,32,32,28,6,1681.85,28.03,8,20.0,0,1
+coach-1253-agent-pitches-a-fixed-best-pla@2026-11-28T12:15#01a22201-4dab,,coach-1253-agent-pitches-a-fixed-best-pla,01a22201-4dab-75cf-8bd2-72683c5a2b05,2026-11-28T12:15:59.846Z,40,24,24,16,4,1284.5,32.11,1,10.0,0,2
+development-branch@2026-11-28T12:23#01a22216-13aa,dev-1323,development-branch,01a22216-13aa-7f19-af84-2515b5754ce9,2026-11-28T12:23:49.932Z,40,22,22,18,4,1201.3,30.03,1,5.0,0,1

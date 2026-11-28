@@ -32,13 +32,53 @@
   .cs-lost { background: color-mix(in srgb, var(--color-bad) 14%, transparent); color: var(--color-fg-muted); }
   .cs-trap { background: color-mix(in srgb, var(--color-warn) 22%, transparent); }
   .cs-error { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+  .cs-loop { display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+  .cs-chip { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: var(--cds-font-size-caption); font-weight: var(--cds-font-weight-medium); white-space: nowrap; }
+  .cs-chip.ok { background: color-mix(in srgb, var(--color-ok) 20%, transparent); color: var(--color-ok); }
+  .cs-chip.bad { background: color-mix(in srgb, var(--color-bad) 14%, transparent); color: var(--color-bad); }
+  .cs-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--cds-gap-md); }
+  .cs-step { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+  .cs-step.live { border-color: var(--color-ok); }
+  .cs-step-top { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+  .cs-step-title { font-weight: var(--cds-font-weight-medium); }
+  .cs-step p { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.45; }
+  .cs-step .cs-delta { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+  .cs-kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px var(--cds-gap-sm); font-size: var(--cds-font-size-caption); }
+  .cs-kv dt { color: var(--color-fg-muted); }
+  .cs-kv dd { margin: 0; font-variant-numeric: tabular-nums; }
 </style>
 
 <div class="cs">
   <header id="top">
     <h1 class="cs-title">Coach Scoreboard</h1>
-    <p class="cs-lede" data-draw="takeaway">—</p>
+    <p class="cs-lede"><span data-draw="loop-takeaway" class="dash-skeleton">—</span></p>
   </header>
+
+  <section class="cs-loop" id="loop" aria-label="Coach loop">
+    <h2>Coach loop, cycle by cycle</h2>
+    <p class="cs-note">Each card is one decision of the coach loop (<code>coach/run.py</code>): the problem it found, the one change it made on its own branch, sales on the 20 public buyers (2 runs each) before and after, and whether it went live. Revenue is the hackathon's value: 12 × monthly fee + setup fee. Times are Madrid time.</p>
+    <section class="cs-cards" id="loop-cards" aria-label="Loop figures">
+      <div class="cs-card" id="card-live">
+        <span class="cs-label">Live on development, public buyers</span>
+        <span class="cs-big" data-draw="live-sales">—</span>
+        <span class="cs-sub" data-draw="live-sub">—</span>
+      </div>
+      <div class="cs-card" id="card-gain">
+        <span class="cs-label">Gain from deployed changes</span>
+        <span class="cs-big" data-draw="gain-eur">—</span>
+        <span class="cs-sub" data-draw="gain-sub">—</span>
+      </div>
+      <div class="cs-card" id="card-decisions">
+        <span class="cs-label">Decisions</span>
+        <span class="cs-big" data-draw="decisions">—</span>
+        <span class="cs-sub" data-draw="decisions-sub">—</span>
+      </div>
+    </section>
+    <div class="cs-steps" id="loop-steps" data-draw="loop-steps" data-source="cycles"></div>
+  </section>
+
+  <h2 id="all-batches">Every buyer batch</h2>
+  <p class="cs-note">Everything below counts all runs on every branch, the earlier coach (coach/c1–c3) included. EUR per buyer here is the monthly fee kept per buyer, not the 12-month value above. Times are UTC.</p>
 
   <section class="cs-cards" id="headline" aria-label="Headline figures">
     <div class="cs-card" id="card-deployed">
@@ -119,6 +159,83 @@
 </div>
 
 <script>
+  window.csEur0 = (v) => '€' + d3.format(',.0f')(v);
+  window.csSigned = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + '€' + d3.format(',.0f')(Math.abs(v));
+  const cyc = () => { const q = dash.data('cycles'); return q.status === 'ok' ? q.data : null; };
+
+  dash.calc('loop_summary', {
+    title: 'Coach loop summary',
+    description: 'The latest deployed cycle (what development runs), the summed revenue gain of deployed cycles over their baselines, and the count of decisions by outcome.',
+    inputs: ['cycles'],
+    fn: (cycles) => {
+      const dep = cycles.filter((c) => c.outcome === 'deployed');
+      const last = dep[dep.length - 1] || null;
+      return [{
+        live_sales: last ? csNum(last.sales_after) : null,
+        live_runs: last ? csNum(last.runs) : null,
+        live_revenue: last ? csNum(last.revenue_after) : null,
+        live_cycle: last ? last.cycle : null,
+        live_at: last ? last.decided_at : null,
+        start_sales: cycles.length ? csNum(cycles[0].sales_before) : null,
+        start_revenue: cycles.length ? csNum(cycles[0].revenue_before) : null,
+        gain_eur: +d3.sum(dep, (c) => csNum(c.revenue_delta)).toFixed(2),
+        gain_sales: d3.sum(dep, (c) => csNum(c.sales_delta)),
+        deployed: dep.length,
+        rolled_back: cycles.filter((c) => c.outcome === 'rolled back').length,
+        decisions: cycles.length,
+      }];
+    },
+  });
+
+  const loopHead = () => { const q = dash.data('loop_summary'); return q.status === 'ok' && q.data && q.data[0] ? q.data[0] : null; };
+  const mark = (el, field) => { el.setAttribute('data-source', 'loop_summary'); el.setAttribute('data-field', field); el.setAttribute('data-row', '0'); };
+  const unskel = (el) => el.classList.remove('dash-skeleton');
+
+  dash.draw('loop-takeaway', (el) => {
+    const h = loopHead(); unskel(el);
+    if (!h || h.decisions === 0) { el.textContent = 'The coach loop has made no decision yet.'; return; }
+    el.textContent = h.live_cycle
+      ? `Development runs the coach's change ${h.live_cycle} since ${h.live_at}: ${h.live_sales} sales out of ${h.live_runs} public calls, up from ${h.start_sales}, ${csSigned(h.gain_eur)} over the starting agent. ${h.decisions} decisions so far: ${h.deployed} deployed, ${h.rolled_back} rolled back.`
+      : `No coach change is live yet: ${h.decisions} decisions, all rolled back. Development still runs the starting agent (${h.start_sales} sales out of 40 public calls).`;
+  });
+  dash.draw('live-sales', (el) => { const h = loopHead(); el.textContent = h && h.live_sales != null ? `${h.live_sales} / ${h.live_runs}` : (h ? `${h.start_sales} / 40` : '—'); if (h) mark(el, h.live_sales != null ? 'live_sales' : 'start_sales'); });
+  dash.draw('live-sub', (el) => { const h = loopHead(); el.textContent = h && h.live_cycle ? `sales · ${csEur0(h.live_revenue)} · change ${h.live_cycle}, live since ${h.live_at}` : 'sales · starting agent, no coach change live'; });
+  dash.draw('gain-eur', (el) => { const h = loopHead(); el.textContent = h ? csSigned(h.gain_eur) : '—'; el.className = 'cs-big ' + (h && h.gain_eur > 0 ? 'cs-good' : h && h.gain_eur < 0 ? 'cs-bad' : ''); if (h) mark(el, 'gain_eur'); });
+  dash.draw('gain-sub', (el) => { const h = loopHead(); el.textContent = h ? `${h.gain_sales >= 0 ? '+' : ''}${h.gain_sales} sales over 40 public calls, from ${csEur0(h.start_revenue)} at the start` : '—'; });
+  dash.draw('decisions', (el) => { const h = loopHead(); el.textContent = h ? String(h.decisions) : '—'; if (h) mark(el, 'decisions'); });
+  dash.draw('decisions-sub', (el) => { const h = loopHead(); el.textContent = h ? `${h.deployed} deployed · ${h.rolled_back} rolled back` : '—'; });
+
+  dash.draw('loop-steps', (el) => {
+    const q = dash.data('cycles');
+    if (q.status === 'error') { csFail(el, 'the coach cycles'); return; }
+    if (q.status !== 'ok') { el.replaceChildren(); el.textContent = '—'; return; }
+    if (!q.data.length) { el.textContent = 'No coach decision yet.'; return; }
+    const rows = q.data.slice().reverse();
+    const lastDeployed = q.data.filter((c) => c.outcome === 'deployed').pop();
+    el.replaceChildren(...rows.map((c, i) => {
+      const card = document.createElement('article');
+      card.className = 'cs-step' + (c === lastDeployed ? ' live' : '');
+      const top = document.createElement('div'); top.className = 'cs-step-top';
+      const t = document.createElement('span'); t.className = 'cs-step-title'; t.textContent = `${c.decided_at} · ${c.cycle}`;
+      const chip = document.createElement('span'); chip.className = 'cs-chip ' + (c.outcome === 'deployed' ? 'ok' : 'bad');
+      chip.textContent = c === lastDeployed ? 'deployed · live' : c.outcome;
+      top.append(t, chip);
+      const prob = document.createElement('p'); prob.textContent = 'Found: ' + c.problem;
+      const ch = document.createElement('p'); ch.textContent = 'Changed: ' + c.change;
+      const delta = document.createElement('span'); const dv = csNum(c.revenue_delta);
+      delta.className = 'cs-delta ' + (dv > 0 ? 'cs-good' : dv < 0 ? 'cs-bad' : '');
+      delta.textContent = `${csNum(c.sales_before)} → ${csNum(c.sales_after)} sales · ${csSigned(dv)}`;
+      delta.setAttribute('data-source', 'cycles'); delta.setAttribute('data-field', 'revenue_delta'); delta.setAttribute('data-row', String(q.data.length - 1 - i));
+      const kv = document.createElement('dl'); kv.className = 'cs-kv';
+      for (const [k, v] of [['Revenue', `${csEur0(csNum(c.revenue_before))} → ${csEur0(csNum(c.revenue_after))}`], ['Now sells', c.gains || 'none'], ['Stopped selling', c.regressions || 'none'], ['Why', c.reason], ['Branch', c.branch]]) {
+        const dt = document.createElement('dt'); dt.textContent = k; const dd = document.createElement('dd'); dd.textContent = v; kv.append(dt, dd);
+      }
+      card.append(top, delta, prob, ch, kv);
+      return card;
+    }));
+  });
+</script>
+<script>
   // Fixed reference the team chose: best case on the 20 public buyers.
   window.CS_CEILING = 45;
   window.csNum = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
@@ -127,7 +244,7 @@
   // "Live" = what development serves: development-branch batches (scenario or deployed) of real size.
   window.csIsLive = (b) => /^development-branch/.test(b.branch || '') && csNum(b.buyers) >= 10;
   // Candidates the coach made; protected and organizer branches don't count.
-  window.csIsCoach = (branch) => /^coach\//.test(branch || '');
+  window.csIsCoach = (branch) => /^coach[\/-]/.test(branch || '');
   window.csFail = (el, what) => { const p = document.createElement('span'); p.className = 'cs-error'; p.textContent = 'Could not load ' + what + '.'; el.replaceChildren(p); };
 
   dash.calc('branch_summary', {
@@ -262,7 +379,7 @@
       if (q.status !== 'ok' || !q.data.length) { el.replaceChildren(); el.textContent = '—'; return; }
       const rows = q.data.filter((b) => csNum(b.buyers) >= 10).map((b) => {
         const sold = csNum(b.sold_buyers), noNeed = csNum(b.no_need_buyers) - csNum(b.no_need_orders);
-        return { b, label: `${b.branch.replace(/^coach\//, '')} · ${fmtTime(new Date(b.started_at)).replace(' UTC', '')}`,
+        return { b, label: `${b.loop_label ? b.loop_label + ' · ' : ''}${b.branch.replace(/^coach\//, '').slice(0, 28)} · ${fmtTime(new Date(b.started_at)).replace(' UTC', '')}`,
           parts: [['Sold', sold, dash.colors[0]], ['Not sold, needs nothing', Math.max(0, noNeed), 'var(--cds-chart-muted)'], ['Not sold, lost', Math.max(0, csNum(b.not_sold_buyers) - Math.max(0, noNeed)), 'var(--cds-chart-status-critical)']] };
       }).sort((a, z) => d3.ascending(a.b.started_at, z.b.started_at));
       if (!rows.length) { el.textContent = 'No full buyer batch yet.'; return; }

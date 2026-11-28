@@ -7,6 +7,7 @@ environment or the repo's .env. Writes:
   dashboard/data/batches.csv   one row per buyer batch
   dashboard/data/runs.csv      one row per buyer run
   dashboard/data/events.csv    coach decisions parsed from CHANGELOG.md
+  dashboard/data/cycles.csv    one row per coach-loop decision (reviews/*/_decision.json)
 Run outputs are cached in dashboard/.cache/ (gitignored); only summaries are
 written to data/, never full transcripts.
 
@@ -203,6 +204,61 @@ def agent_summary(api, run_id):
     return summary
 
 
+def loop_labels():
+    """run_id -> label of the coach loop's measured batch (runs/<HHMM>-<label>.json)."""
+    out = {}
+    for path in sorted((ROOT / "runs").glob("[0-9][0-9][0-9][0-9]-*.json")):
+        try:
+            d = json.loads(path.read_text())
+        except ValueError:
+            continue
+        for r in d.get("rows", []) if isinstance(d, dict) else []:
+            if r.get("run_id"):
+                out[r["run_id"]] = d.get("label") or path.stem.split("-", 1)[1]
+    return out
+
+
+def loop_cycles():
+    """One row per decision of the coach loop: problem, change, numbers before/after, outcome.
+
+    Built from the loop's own files (reviews/<NN>_<label>/*_decision.json and the change and compare
+    files they name). Revenue is the hackathon's value: 12 x monthly fee + setup fee, summed over runs.
+    """
+    rows = []
+    for path in sorted((ROOT / "reviews").glob("*/*_decision.json")):
+        try:
+            dec = json.loads(path.read_text())
+            change = json.loads((ROOT / dec["change"]).read_text())
+            cmp = json.loads((ROOT / dec["compare"]).read_text())["public"]
+        except (KeyError, ValueError, OSError):
+            continue
+        hhmm = path.stem.split("_")[1]
+        b, a, d = cmp["before"], cmp["after"], cmp["delta"]
+        outcome = dec.get("outcome", "")
+        rows.append({
+            "decided_at": f"{hhmm[:2]}:{hhmm[2:]}",
+            "cycle": a["label"],
+            "problem": change.get("problem", ""),
+            "change": change.get("spec", {}).get("summary", ""),
+            "branch": change.get("branch_name", ""),
+            "baseline": b["label"],
+            "sales_before": b["sales"],
+            "sales_after": a["sales"],
+            "runs": a["runs"],
+            "revenue_before": b["revenue"],
+            "revenue_after": a["revenue"],
+            "revenue_delta": d["revenue"],
+            "sales_delta": d["sales"],
+            "regressions": " ".join(cmp.get("regressions") or []),
+            "gains": " ".join(cmp.get("gains") or []),
+            "judge_veto": bool((dec.get("verdict") or {}).get("veto")),
+            "outcome": "deployed" if outcome == "deployed" else "rolled back" if outcome.startswith("rolled") else outcome,
+            "reason": next((g[5:] for g in dec.get("gate", []) if g.startswith("FAIL")), "gate passed" if dec.get("gate_pass") else ""),
+        })
+    rows.sort(key=lambda r: r["decided_at"])
+    return rows
+
+
 def changelog_events():
     path = ROOT / "CHANGELOG.md"
     events = []
@@ -233,6 +289,7 @@ def main():
     scen = scenario_runs(api, branches)
     dev_since = ts(os.environ.get("DASHBOARD_DEV_SINCE") or DEV_SINCE)
 
+    labels = loop_labels()
     runs = []
     for r in list_runs(api):
         if r.get("status") != "completed":
@@ -267,6 +324,7 @@ def main():
             "close_reason": s["close_reason"],
             "northstar_failed": (meta or {}).get("northstar_failed", False),
             "northstar_reason": (meta or {}).get("northstar_reason", ""),
+            "loop_label": labels.get(r["id"], ""),
         })
 
     # A no-need buyer who orders will cancel: kept EUR is 0.
@@ -293,8 +351,10 @@ def main():
         bid = f"{b['branch']}@{(rs[0]['started_at'] or '')[:16]}#{(b['commit_id'] or '')[:13]}"
         for r in rs:
             r["batch_id"] = bid
+        loop_label = max((r["loop_label"] for r in rs), key=lambda x: (x != "", sum(1 for r in rs if r["loop_label"] == x)))
         out_batches.append({
             "batch_id": bid,
+            "loop_label": loop_label,
             "branch": b["branch"],
             "commit_id": b["commit_id"],
             "started_at": rs[0]["started_at"],
@@ -321,9 +381,11 @@ def main():
         "batches": out_batches,
         "runs": runs,
         "events": changelog_events(),
+        "cycles": loop_cycles(),
     }
     (DATA / "results.json").write_text(json.dumps(result, indent=2) + "\n")
-    for name, rows in (("batches.csv", out_batches), ("runs.csv", runs), ("events.csv", result["events"])):
+    for name, rows in (("batches.csv", out_batches), ("runs.csv", runs), ("events.csv", result["events"]),
+                       ("cycles.csv", result["cycles"])):
         with open(DATA / name, "w", newline="") as f:
             if rows:
                 w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
