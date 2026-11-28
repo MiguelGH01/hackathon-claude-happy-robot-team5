@@ -154,15 +154,24 @@ async def _baseline(repeats: int) -> str:
     for path in sorted(journal.RUNS.glob("[0-9][0-9][0-9][0-9]-*.json"), reverse=True):
         d = json.loads(path.read_text())
         label = d.get("label", "")
-        if d.get("branch_id") != hr.DEV_BRANCH_ID or label.endswith(("-holdout", "-confirm")) or not d.get("rows"):
+        if d.get("branch_id") != hr.DEV_BRANCH_ID or label.endswith(("-holdout", "-confirm", "-training")) or not d.get("rows"):
             continue
         if _batch_commit(path) == commit:
             print(f"baseline `{label}` matches development's commit {commit[-8:]}")
+            await _training(label)
             return label
     label = f"dev-{journal.stamp()}"
     _say(f"development is at {commit[-8:]}, no measurement of it yet: measure {label}")
     await _measure(label, hr.DEV_BRANCH_ID, repeats, "P-")
+    await _training(label)
     return label
+
+
+async def _training(base: str) -> None:
+    """The training buyers (T-, 1 run each) on the baseline, for the diagnosis only (compare/gate don't use them)."""
+    if not _has_runs(f"{base}-training"):
+        _say(f"measure {base}-training: training buyers (T-) x1 for the diagnosis")
+        await _measure(f"{base}-training", hr.DEV_BRANCH_ID, 1, "T-")
 
 
 class Candidate:
