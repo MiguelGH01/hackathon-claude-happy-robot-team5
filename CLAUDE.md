@@ -35,17 +35,49 @@ run tests ──► read lost calls ──► diagnose ──► change one thin
   the price matches the catalog and the last `price_quote`, the plan covers
   the buyer's needs, fits their budget and the buyer clearly said yes.
 - Discount above policy max = −200. Two `create_order` in one call = 0.
+  **Policy max is now 10%** (was 15%, see the market update below).
 - Top 5 on hidden buyers go to the final. **Don't overfit the 20 public
   tests**: they are a health check, not the target.
+
+### Market update (announced before 13:45)
+
+- **Competitor:** BlueWave launched Fiber 600 with 2 lines at **45 EUR**.
+- **Nimbus answer:** that plan (Fiber 600, 2 lines) drops from **55 to
+  49 EUR**, and the **max discount goes from 15% to 10%**. The new prices are
+  already in the catalog: always take them from `get_catalog` /
+  `price_quote`, never from older reviews, prompts or experiments.
+- **Buyers:** from the **13:45 round** the leaderboard uses buyers that may
+  mention BlueWave, and every team is re-scored then. The hidden buyers (35%)
+  now include this objection.
+- **Our 20 public tests still play this morning's buyers** (no BlueWave). For
+  the coach to practise the new objection, add tests of our own (training and
+  holdout suites) with BlueWave buyers; keep the holdout split so the
+  diagnosis never sees the holdout BlueWave buyers.
+- **Baselines before the price change are stale**: any batch measured on the
+  old catalog/policy can't be compared with one on the new catalog.
 
 ## Hard rules
 
 - **Only the coach changes the sales agent.** We (Claude Code, the team) read
   it to build and debug the coach; hand edits don't count for the loop mark.
 - **What we may change:** the agent's prompt, initial message and tool
-  descriptions; our own tests. **Never:** tool names/parameters
-  (`get_catalog`, `price_quote`, `create_order`), the catalog/prices/policy,
-  the 20 public tests.
+  descriptions; our own tests; and (rule update) **Pablo's workflow**: new
+  tools, code nodes, extra logic, under four conditions:
+  1. **Keep the main path as it is:** web call → sales agent → its prompt.
+     New things go as tools of the agent or behind its tools, **never between
+     the web call and the agent**.
+  2. **Keep `get_catalog`, `price_quote` and `create_order`** with the same
+     names and parameters, and **only one `create_order`** tool.
+  3. **A sale only counts through `create_order`, at the price from
+     `price_quote`.**
+  4. **No calls to outside services** (no webhooks, no external APIs).
+
+  Breaking any of these means the agent may not be scorable, or the sale
+  counts 0. Workflow changes follow the same loop: on a branch first, check
+  the organisers' scoring still works with the web call, and log every change
+  in `CHANGELOG.md`. Still only the coach makes them.
+- **Never:** rename or change the parameters of `get_catalog`, `price_quote`,
+  `create_order`; touch the catalog/prices/policy; touch the 20 public tests.
 - **Branches, never live edits.** `development-branch` is what's deployed and
   scored. Fork a branch from it, change, commit, test on the branch. Better →
   PR, merge **and** `create_deployment` in the same step. Worse → leave the
@@ -103,6 +135,7 @@ but not tests.
 | Run and read tests | `run_adversarial_test`, `run_test_suite`, `get_adversarial_test_runs`, `get_test_suite_runs`, `view_run` |
 | Read the prompt | `get_prompt_editing_context` |
 | Change the agent (**coach only**) | `create_branch`, `update_prompt`, `update_tool`, `set_initial_message`, `commit_branch`, `compare_commits` |
+| Change the workflow (**coach only**, the 4 conditions above) | `add_tool`, `add_node`, `update_node_config`, `validate_workflow_completeness` |
 | Ship (**coach only**) | `create_pull_request`, `merge_pull_request`, `create_deployment` |
 
 ## How the coach thinks
