@@ -2,110 +2,168 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: ShowMe look (cyan #00D4E6, slate ink, Manrope + DM Mono). Six steps on the corners of a hexagon, clockwise, hub in the middle */
+/* Layout: ShowMe look (cyan #00D4E6, slate ink, Manrope + DM Mono). The loop is a track: steps 1-4 left to right, 5-8 right to left, back to 1. Version history below. */
 :root{--bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--faint:#94a3b8;--line:#e5e7eb;--tint:#f0fdfd;
---cyan:#00D4E6;--cyan-ink:#0b8f9c;--track:#b3f3f9;--tip:#0f172a;--tipfg:#f8fafc;
+--cyan:#00D4E6;--cyan-ink:#0b8f9c;--track:#b3f3f9;--new:#7c3aed;--new-bg:#f5f3ff;--new-line:#ddd6fe;
+--good:#15803d;--bad:#b91c1c;
 --font:"Manrope",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A0A0A;--card:#111827;--ink:#f1f5f9;--muted:#94a3b8;--faint:#64748b;--line:#1f2937;--tint:#06282b;--cyan-ink:#4de3f1;--track:#0b5961;--tip:#f1f5f9;--tipfg:#0f172a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0A0A0A;--card:#111827;--ink:#f1f5f9;--muted:#94a3b8;--faint:#64748b;--line:#1f2937;--tint:#06282b;--cyan-ink:#4de3f1;--track:#0b5961;--tip:#f1f5f9;--tipfg:#0f172a;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A0A0A;--card:#111827;--ink:#f1f5f9;--muted:#94a3b8;--faint:#64748b;--line:#1f2937;--tint:#06282b;--cyan-ink:#4de3f1;--track:#0b5961;--new:#c4b5fd;--new-bg:#1e1533;--new-line:#3b2f63;--good:#4ade80;--bad:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A0A0A;--card:#111827;--ink:#f1f5f9;--muted:#94a3b8;--faint:#64748b;--line:#1f2937;--tint:#06282b;--cyan-ink:#4de3f1;--track:#0b5961;--new:#c4b5fd;--new-bg:#1e1533;--new-line:#3b2f63;--good:#4ade80;--bad:#f87171;color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font-family:var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px}
-main{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+main{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:36px}
 header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px}
 .eyebrow{font:500 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--cyan-ink)}
 h1{font-size:2.1rem;font-weight:800;letter-spacing:-.03em;margin:4px 0 0}
+h1 .ver{font:500 .9rem var(--mono);color:var(--cyan-ink);border:1px solid var(--track);background:var(--tint);padding:3px 10px;border-radius:99px;vertical-align:middle;margin-left:8px;letter-spacing:0}
 .totals{display:flex;gap:12px;flex-wrap:wrap}
-.total{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;display:flex;flex-direction:column;gap:2px;min-width:170px}
+.total{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;display:flex;flex-direction:column;gap:2px;min-width:160px}
 .total.main{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(0,212,230,.12)}
-.total b{font:500 1.5rem var(--mono);font-variant-numeric:tabular-nums}
+.total b{font:500 1.4rem var(--mono);font-variant-numeric:tabular-nums}
 .total small{color:var(--muted);font-size:.78rem}
 
-.hex{position:relative;width:100%;aspect-ratio:1000/640}
-.hex svg{position:absolute;inset:0;width:100%;height:100%}
-.edge{stroke:var(--track);stroke-width:2.5;fill:none}
-.chev{stroke:var(--cyan);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
-.hub b{font-weight:800;font-size:1.05rem}
-.hub span{font:400 .8rem var(--mono);color:var(--muted)}
-.step{position:absolute;width:24%;transform:translate(-50%,-50%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 28px rgba(15,23,42,.06);outline:none;transition:border-color .15s,box-shadow .15s;z-index:2}
-.step:hover,.step:focus-visible{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(0,212,230,.15);z-index:5}
-.p1{left:33%;top:14%}.p2{left:67%;top:14%}.p3{left:86%;top:50%}.p4{left:67%;top:86%}.p5{left:33%;top:86%}.p6{left:14%;top:50%}
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+/* loop track */
+.loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 30px;position:relative;padding:22px;border:2px dashed var(--track);border-radius:28px}
+.step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 28px rgba(15,23,42,.06);min-width:0}
+.step.new{border-color:var(--new-line);background:linear-gradient(var(--new-bg),var(--card) 60%)}
+.s1{grid-area:1/1}.s2{grid-area:1/2}.s3{grid-area:1/3}.s4{grid-area:1/4}
+.s5{grid-area:2/4}.s6{grid-area:2/3}.s7{grid-area:2/2}.s8{grid-area:2/1}
+/* arrows: right along the top row, down at the end, left along the bottom row */
+.s1::after,.s2::after,.s3::after,.s5::after,.s6::after,.s7::after{content:"";position:absolute;top:50%;width:14px;height:14px;border-top:3px solid var(--cyan);border-right:3px solid var(--cyan);border-radius:2px}
+.s1::after,.s2::after,.s3::after{right:-24px;transform:translateY(-50%) rotate(45deg)}
+.s5::after,.s6::after,.s7::after{left:-24px;transform:translateY(-50%) rotate(-135deg)}
+.s4::after{content:"";position:absolute;left:50%;bottom:-25px;width:14px;height:14px;border-top:3px solid var(--cyan);border-right:3px solid var(--cyan);border-radius:2px;transform:translateX(-50%) rotate(135deg)}
+.s8::after{content:"";position:absolute;left:50%;top:-25px;width:14px;height:14px;border-top:3px solid var(--cyan);border-right:3px solid var(--cyan);border-radius:2px;transform:translateX(-50%) rotate(-45deg)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .num{font:500 .75rem var(--mono);color:var(--faint)}
-.badge{font:500 .68rem var(--mono);padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.badge{font:500 .66rem var(--mono);padding:3px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .badge.ai{color:var(--cyan-ink);border-color:var(--track);background:var(--tint)}
-h2{font-size:1rem;font-weight:700;margin:0}
-.what{font-size:.82rem;color:var(--muted);line-height:1.4;margin:0}
-.foot{display:flex;justify-content:space-between;align-items:baseline;font-size:.74rem;color:var(--faint);padding-top:7px;border-top:1px solid var(--line)}
-.foot b{font:500 .92rem var(--mono);color:var(--ink)}
-.tip{position:absolute;left:50%;top:calc(100% + 10px);transform:translate(-50%,-4px);width:min(300px,84vw);background:var(--tip);color:var(--tipfg);font-size:.82rem;line-height:1.5;padding:12px 14px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
-.p4 .tip,.p5 .tip{top:auto;bottom:calc(100% + 10px);transform:translate(-50%,4px)}
-.step:hover .tip,.step:focus-visible .tip{opacity:1;transform:translate(-50%,0)}
-@media (max-width:820px){
- .hex{aspect-ratio:auto;display:flex;flex-direction:column;gap:12px}
- .hex svg{display:none}
- .hub{position:static;transform:none;background:var(--tint);border:1px solid var(--track);border-radius:16px;padding:12px;order:-1}
- .step{position:relative;left:auto;top:auto;width:auto;transform:none}
- .tip,.p4 .tip,.p5 .tip{position:static;transform:none;width:auto;opacity:1;display:none;margin-top:4px}
- .step:hover .tip,.step:focus-visible .tip{display:block;transform:none}
+.badge.new{color:var(--new);border-color:var(--new-line);background:var(--new-bg)}
+h2{font-size:1rem;font-weight:700;margin:0;text-wrap:balance}
+.what{font-size:.84rem;color:var(--ink);line-height:1.45;margin:0}
+.how{font-size:.78rem;color:var(--muted);line-height:1.45;margin:0}
+.foot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.74rem;color:var(--faint);padding-top:7px;border-top:1px solid var(--line);margin-top:auto}
+.foot b{font:500 .9rem var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
+.retry{font:500 .7rem var(--mono);color:var(--new);margin:0}
+.hub{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:6px 14px;text-align:center;font-size:.85rem;color:var(--muted)}
+.hub b{color:var(--ink);font-weight:800}
+.hub .mono{font-family:var(--mono)}
+
+/* version history */
+section h3{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin:0 0 4px}
+section > p{color:var(--muted);margin:0 0 16px;max-width:65ch;line-height:1.5}
+.versions{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;border-left:2px solid var(--track);margin-left:8px}
+.v{position:relative;padding:0 0 22px 24px}
+.v::before{content:"";position:absolute;left:-8px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--track)}
+.v.current::before{border-color:var(--cyan);background:var(--cyan)}
+.vhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px}
+.vtag{font:500 .8rem var(--mono);color:var(--cyan-ink)}
+.vtime{font:400 .78rem var(--mono);color:var(--faint)}
+.vtitle{font-weight:700}
+.vnow{font:500 .66rem var(--mono);padding:2px 8px;border-radius:99px;background:var(--cyan);color:#0f172a}
+.vbody{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin-top:8px;font-size:.86rem;line-height:1.5;max-width:80ch}
+.vbody dt{font:500 .72rem var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.08em;padding-top:2px}
+.vbody dd{margin:0}
+.vbody ul{margin:0;padding-left:18px}
+.bad{color:var(--bad)}.good{color:var(--good)}
+
+@media (max-width:860px){
+ .loop{grid-template-columns:minmax(0,1fr);gap:26px;padding:16px}
+ .s1,.s2,.s3,.s4,.s5,.s6,.s7,.s8{grid-area:auto}
+ .s1::after,.s2::after,.s3::after,.s4::after,.s5::after,.s6::after,.s7::after{left:50%;right:auto;top:auto;bottom:-21px;transform:translateX(-50%) rotate(135deg)}
+ .s8::after{display:none}
+ .hub{order:-1}
 }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <main>
 <header>
-<div><div class="eyebrow">Team 5 · Nimbus × HappyRobot</div><h1>Coach Loop</h1></div>
+<div><div class="eyebrow">Team 5 · Nimbus × HappyRobot</div><h1>Coach Loop <span class="ver">v2.1</span></h1></div>
 <div class="totals">
-<div class="total main"><small>One run of the loop</small><b>~$0.45–0.65</b><small>~8–11 min · 20 tests × 2</small></div>
-<div class="total"><small>Per test</small><b>~$0.03</b><small>2 runs · ~$0.014 each</small></div>
+<div class="total main"><small>One run of the loop</small><b>~$0.45–0.65</b><small>~8–11 min · 20 buyers × 2</small></div>
+<div class="total"><small>Models</small><b>3 of 8</b><small>steps use a model; the rest is code</small></div>
 </div>
 </header>
 
-<div class="hex">
-<svg viewBox="0 0 1000 640" aria-hidden="true">
-<polygon class="edge" points="330,90 670,90 860,320 670,550 330,550 140,320"/>
-<g class="chev" transform="translate(500,90)"><path d="M-6,-8 L5,0 L-6,8"/></g>
-<g class="chev" transform="translate(765,205) rotate(50.4)"><path d="M-6,-8 L5,0 L-6,8"/></g>
-<g class="chev" transform="translate(765,435) rotate(129.6)"><path d="M-6,-8 L5,0 L-6,8"/></g>
-<g class="chev" transform="translate(500,550) rotate(180)"><path d="M-6,-8 L5,0 L-6,8"/></g>
-<g class="chev" transform="translate(235,435) rotate(230.4)"><path d="M-6,-8 L5,0 L-6,8"/></g>
-<g class="chev" transform="translate(235,205) rotate(-50.4)"><path d="M-6,-8 L5,0 L-6,8"/></g>
-</svg>
+<div class="loop">
+<div class="hub"><b>development-branch</b><span>what's live and scored</span><span class="mono">18/40 sales · €10,592 at start</span><span>stops at 15:55 or at the $ budget</span></div>
 
-<div class="hub"><b>development-branch</b><span>what's live and scored</span><span>18/40 sales today</span></div>
-
-<div class="step p1" tabindex="0">
-<div class="top"><span class="num">01</span><span class="badge">no model</span></div>
+<div class="step s1">
+<div class="top"><span class="num">01</span><div class="chips"><span class="badge">code</span></div></div>
 <h2>Measure</h2><p class="what">Every public buyer, twice, against what's live.</p>
-<div class="foot">40 test runs<b>$0.00</b></div>
-<div class="tip">We call each of the 20 simulated buyers twice and count real sales: the buyer clearly said yes, the price fits their budget and the discount stays within policy.</div></div>
+<p class="how">A sale only counts if the buyer clearly said yes, the price fits their budget and the discount stays within policy.</p>
+<div class="foot">40 test runs<b>$0.00</b></div></div>
 
-<div class="step p2" tabindex="0">
-<div class="top"><span class="num">02</span><span class="badge ai">Opus 5.5 · high</span></div>
+<div class="step s2">
+<div class="top"><span class="num">02</span><div class="chips"><span class="badge ai">Opus 5.5 · high</span><span class="badge new">changed v2</span></div></div>
 <h2>Diagnose</h2><p class="what">Finds the fix worth the most money, net.</p>
-<div class="foot">~40k in · 5k out<b>~$0.30</b></div>
-<div class="tip">Opus reads the lost calls, the calls that sell and the past reviews. It ranks fixes by money won minus sales put at risk, fixes how Pablo sells before adding facts, and never proposes a way out of the sale (a callback, "check with Nimbus"). Every fix points to the calls that prove it.</div></div>
+<p class="how">Reads the lost calls, the calls that sell and past reviews. Money won minus sales put at risk. How Pablo sells comes before adding facts, and it never proposes a way out of the sale.</p>
+<div class="foot">~40k in · 5k out<b>~$0.30</b></div></div>
 
-<div class="step p3" tabindex="0">
-<div class="top"><span class="num">03</span><span class="badge ai">Sonnet 5.5 · Opus pre-check</span></div>
-<h2>Change</h2><p class="what">One general rule, checked before testing.</p>
-<div class="foot">up to 3 tries<b>~$0.10–0.25</b></div>
-<div class="tip">Sonnet writes one rule that fixes the reason for any buyer. Code checks it (no invented numbers, tools intact), then Opus replays the three best-selling calls with the new rule: if it would lose one of them, opens a way out, or makes Pablo announce a higher price nobody asked about, Sonnet fixes it. Only then it goes on a new branch.</div></div>
+<div class="step s3">
+<div class="top"><span class="num">03</span><div class="chips"><span class="badge ai">Sonnet 5.5 · medium</span></div></div>
+<h2>Change</h2><p class="what">Writes one general rule, for any buyer.</p>
+<p class="how">Code checks it first: no invented numbers or prices, all three tools intact.</p>
+<div class="foot">~5k in · 1k out<b>~$0.02/try</b></div></div>
 
-<div class="step p4" tabindex="0">
-<div class="top"><span class="num">04</span><span class="badge">no model</span></div>
-<h2>Measure branch</h2><p class="what">Same buyers on the branch, plus buyers it never saw.</p>
-<div class="foot">40 + holdout runs<b>$0.00</b></div>
-<div class="tip">We repeat the same calls on the new branch, and also call María's extra buyers that the diagnosis never looked at. That's how we know the rule works in general, not just for the 20.</div></div>
+<div class="step s4 new">
+<div class="top"><span class="num">04</span><div class="chips"><span class="badge ai">Opus 5.5 · high</span><span class="badge new">new v2</span></div></div>
+<h2>Pre-check</h2><p class="what">Replays the three best-selling calls with the new rule.</p>
+<p class="how">Says no if the rule would lose one of them, open a way out (a callback, "check with Nimbus") or make Pablo announce a higher price nobody asked about.</p>
+<p class="retry">no → back to 03 · max 3 tries</p>
+<div class="foot">before any test runs<b>~$0.06/try</b></div></div>
 
-<div class="step p5" tabindex="0">
-<div class="top"><span class="num">05</span><span class="badge ai">rules + Opus veto</span></div>
+<div class="step s5">
+<div class="top"><span class="num">05</span><div class="chips"><span class="badge">code</span></div></div>
+<h2>Measure branch</h2><p class="what">The rule goes on its own branch and meets the same buyers, plus buyers it never saw.</p>
+<p class="how">María's holdout buyers tell us the rule works in general, not just for the 20.</p>
+<div class="foot">40 + holdout runs<b>$0.00</b></div></div>
+
+<div class="step s6 new">
+<div class="top"><span class="num">06</span><div class="chips"><span class="badge">code</span><span class="badge new">new v2</span></div></div>
+<h2>Confirm</h2><p class="what">Calls again, twice, any buyer who used to buy and now doesn't.</p>
+<p class="how">One unlucky call isn't a regression. Only buyers who still don't buy count against the rule.</p>
+<div class="foot">2 runs per suspect<b>$0.00</b></div></div>
+
+<div class="step s7">
+<div class="top"><span class="num">07</span><div class="chips"><span class="badge ai">code + Opus veto</span></div></div>
 <h2>Decide</h2><p class="what">Ship it or throw it away.</p>
-<div class="foot">judge · high<b>~$0.03</b></div>
-<div class="tip">A buyer who used to buy and now doesn't is called again twice, so one unlucky call isn't mistaken for a regression. Then the numbers decide: more sales, the unseen buyers don't get worse, nobody who used to buy stops buying. Opus can still say no if the rule looks like a trick or a special case. If it passes, it goes live.</div></div>
+<p class="how">Numbers decide: +2 sales or more, revenue not down, unseen buyers not worse, at most one confirmed regression. Opus can only say no, for a trick or a special case. Ship = merge and deploy in one step.</p>
+<div class="foot">judge · high<b>~$0.03</b></div></div>
 
-<div class="step p6" tabindex="0">
-<div class="top"><span class="num">06</span><span class="badge">no model</span></div>
-<h2>Log</h2><p class="what">Writes down what changed and why.</p>
-<div class="foot">written by code<b>$0.00</b></div>
-<div class="tip">We note what we saw, what we changed, the numbers before and after and the calls behind them, whether it shipped or not. The next round reads this first.</div></div>
+<div class="step s8">
+<div class="top"><span class="num">08</span><div class="chips"><span class="badge">code</span></div></div>
+<h2>Log</h2><p class="what">Writes what changed, why and the numbers, shipped or not.</p>
+<p class="how">One CHANGELOG entry per change, and the reviews index the next diagnosis reads first.</p>
+<div class="foot">written by code<b>$0.00</b></div></div>
 </div>
+
+<section>
+<h3>How the loop changed</h3>
+<p>Every version of the loop, newest first, with the run that made us change it.</p>
+<ol class="versions">
+<li class="v current">
+<div class="vhead"><span class="vtag">v2.1</span><span class="vtime">12:58</span><span class="vtitle">Survives server errors</span><span class="vnow">running now</span></div>
+<dl class="vbody">
+<dt>Changed</dt><dd>Calls to HappyRobot retry with backoff. One test run that fails no longer stops the whole batch, and a run that never finished is left out of the comparison.</dd>
+<dt>Why</dt><dd>Cycle 3 died in step 05 when HappyRobot answered one request with an error.</dd>
+</dl></li>
+<li class="v">
+<div class="vhead"><span class="vtag">v2</span><span class="vtime">12:50</span><span class="vtitle">Safer changes: pre-check and confirm</span></div>
+<dl class="vbody">
+<dt>Changed</dt><dd><ul>
+<li>New step 04 <b>Pre-check</b>: Opus replays the best-selling calls with the new rule before any test runs.</li>
+<li>New step 06 <b>Confirm</b>: buyers who stopped buying are called again before counting a regression.</li>
+<li>Step 02 ranks fixes by net money, fixes the sales process before adding facts, and never proposes a way out of the sale.</li></ul></dd>
+<dt>Why</dt><dd>The first change (Nimbus facts) was <span class="bad">rolled back</span>: 18 → 18 sales, <span class="bad">−€1,842</span>. It lost P-012 by offering a callback and P-003 by announcing the month-13 price after a discount nobody asked for.</dd>
+</dl></li>
+<li class="v">
+<div class="vhead"><span class="vtag">v1</span><span class="vtime">12:40</span><span class="vtitle">First full loop: six steps</span></div>
+<dl class="vbody">
+<dt>Steps</dt><dd>Measure (code) → Diagnose (Opus) → Change (Sonnet, code guard) → Measure branch (code) → Decide (code gate, Opus veto) → Log (code).</dd>
+<dt>Result</dt><dd>Worked end to end. Its first change was measured worse and <span class="good">not deployed</span>, logged as v2 in the CHANGELOG.</dd>
+</dl></li>
+</ol>
+</section>
 </main>
