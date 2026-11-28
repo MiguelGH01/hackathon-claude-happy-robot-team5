@@ -139,7 +139,7 @@ Team setup and workflow: `docs/TEAM.md`.
 | `demo-recap` | Before/after story from `CHANGELOG.md`, for the demo |
 | `push` | Commit to main, pull with rebase, resolve conflicts, push |
 | `dashboard-refresh` | Pull buyer runs from every HappyRobot branch (`dashboard/collect.py`) and refresh the team's Coach Scoreboard |
-| `coach-cycle` | Skills-based coach cycle (first coach, cycles 0-3 in `experiments/`); `coach/loop.sh` runs it headless |
+| `coach-cycle` | **Legacy**: the first, skills-based coach (cycles 0-3 in `experiments/`). Superseded by `coach/run.py`; `coach/loop.sh` only runs with `COACH_LEGACY=1` |
 
 ## Git
 

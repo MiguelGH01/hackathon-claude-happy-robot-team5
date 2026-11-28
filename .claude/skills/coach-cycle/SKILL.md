@@ -5,9 +5,9 @@ description: One autonomous coach cycle on the HappyRobot sales agent - measure 
 
 # Coach cycle (autonomous)
 
-> **Superseded** by the Python coach in `coach/` (`measure.py`, `diagnose.py`,
-> `change.py`), which is the team's loop. Use this skill only if that pipeline
-> is unavailable. If you use it: count sales the scoring way (CLAUDE.md → "How
+> **Superseded** by the Python coach in `coach/` (`run.py`, see
+> `coach/README.md`), which is the team's loop. Use this skill only if that
+> pipeline is unavailable, and **never while `run.py --ship` is running**. If you use it: count sales the scoring way (CLAUDE.md → "How
 > we're scored"), not monthly fee per buyer, and write new CHANGELOG entries
 > at the top in the vN template, never inside "Earlier candidates".
 

@@ -215,7 +215,7 @@ def changelog_events():
                            "time": m.group(2), "decision": m.group(4)})
             continue
         m = new.match(line)
-        if m and m.group(1) != "N":
+        if m:
             events.append({"coach": "team", "cycle": f"v{m.group(1)}", "date": None,
                            "time": m.group(2), "decision": m.group(3)})
     return events

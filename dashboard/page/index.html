@@ -104,11 +104,12 @@
   <section id="decisions">
     <h2>Coach decisions</h2>
     <div class="cs-scroll">
-      <table data-source="events" data-row-key="date,time">
+      <table data-source="events" data-row-key="coach,cycle,time">
         <thead><tr>
-          <th data-field="cycle">Cycle</th>
+          <th data-field="coach">Coach</th>
+          <th data-field="cycle">Entry</th>
           <th data-field="date">Date</th>
-          <th data-field="time">Time (UTC)</th>
+          <th data-field="time">Time</th>
           <th data-field="decision">Decision</th>
         </tr></thead>
         <tbody data-draw="event-rows"></tbody>
@@ -359,7 +360,7 @@
     if (q.status !== 'ok') return;
     for (const e of q.data) {
       const tr = document.createElement('tr');
-      for (const v of [e.cycle, e.date, e.time || '', e.decision]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); }
+      for (const v of [e.coach === 'team' ? 'Team coach (local time)' : 'First coach (UTC)', e.cycle, e.date || '', e.time || '', e.decision]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); }
       tb.append(tr);
     }
   });

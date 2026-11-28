@@ -51,8 +51,8 @@ uv run python run.py                              # dry run: no merge or deploy
 uv run python run.py --ship --cycles 3 --budget 5 # ships, stops at 15:55
 ```
 It needs `HAPPYROBOT_API_KEY` and `ANTHROPIC_API_KEY` in `.env`. Only one
-person runs `--ship` at a time. `coach/loop.sh` is the first coach (legacy)
-and refuses to run.
+person runs `--ship` at a time. `coach/loop.sh` is the first coach (legacy).
+It refuses to run unless `COACH_LEGACY=1`, and never alongside `run.py --ship`.
 - One cycle is: measure, read, diagnose, change one thing on a branch, compare
   on public **and** holdout, then deploy or leave the branch, and log it.
 - Before trying anything, read `reviews/INDEX.md` and `experiments/index.md`.
