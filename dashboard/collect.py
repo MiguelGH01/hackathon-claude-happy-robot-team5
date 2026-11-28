@@ -86,7 +86,8 @@ def items(payload, *keys):
 def ts(s):
     if not s:
         return None
-    return datetime.fromisoformat(s.replace("Z", "+00:00"))
+    d = datetime.fromisoformat(s.replace("Z", "+00:00"))
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
 
 
 def num(x):
@@ -274,7 +275,7 @@ def main():
         b.pop("_last")
         n = len(rs)
         kept = round(sum(r["kept_eur"] for r in rs), 2)
-        bid = f"{b['branch']}@{rs[0]['started_at'][:16]}#{(b['commit_id'] or '')[:13]}"
+        bid = f"{b['branch']}@{(rs[0]['started_at'] or '')[:16]}#{(b['commit_id'] or '')[:13]}"
         for r in rs:
             r["batch_id"] = bid
         out_batches.append({
@@ -308,8 +309,8 @@ def main():
     }
     (DATA / "results.json").write_text(json.dumps(result, indent=2) + "\n")
     for name, rows in (("batches.csv", out_batches), ("runs.csv", runs), ("events.csv", result["events"])):
-        if rows:
-            with open(DATA / name, "w", newline="") as f:
+        with open(DATA / name, "w", newline="") as f:
+            if rows:
                 w = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
                 w.writeheader()
                 w.writerows(rows)

@@ -15,7 +15,7 @@ git checkout feat/coach-loop      # switch to main once the PR is merged
 Copy `.env.example` to `.env` and fill in your own HappyRobot key. `.env` is
 gitignored and must never be committed. Don't paste the key in a chat either.
 ```
-HAPPYROBOT_API_KEY=sk_live_…
+HAPPYROBOT_API_KEY=<your-key>
 HAPPYROBOT_BASE_URL=https://platform.eu.happyrobot.ai/api/v2
 ```
 Our org is on the **EU** cluster.

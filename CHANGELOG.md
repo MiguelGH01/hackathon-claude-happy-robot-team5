@@ -2,8 +2,10 @@
 
 Every change to the Nimbus sales agent, made by the coach (`coach-cycle`), with
 the run evidence and EUR per buyer before → after. Decisions: `baseline`,
-`deployed`, `dropped`, `rolled back`, `no change`. Entries are appended by the
-coach only.
+`candidate` (passed the gate, PR awaiting human approval), `deployed`,
+`dropped`, `rolled back`, `no change`, `regression found`. Entries are appended
+by the coach; a correction to an earlier entry is marked "corrected <time>"
+in place and explained in a new entry.
 
 ## 2026-11-28 · cycle 0 · baseline
 - Agent: starting agent, already live on `development` (commit `2739fcc`, deployment `01a21eac`). No change, no redeploy.

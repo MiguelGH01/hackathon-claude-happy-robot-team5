@@ -39,7 +39,7 @@ the opposite), edit that one place instead of adding a second rule.
 ## 4. Fork, edit, test on HappyRobot
 Use whichever tool set the workspace supports. Check once per session:
 - **Branches** (Prisma MCP `happyrobot-prisma`): fork `development-branch` into
-  `coach/<yyyymmdd-hhmm>-<slug>`, edit the working tree, commit with the
+  `coach/c<n>-<slug>`, edit the working tree, commit with the
   problem + evidence in the message. Deploy = merge into `development-branch`
   and deploy its head to the development target.
 - **Versions** (`happyrobot` MCP): `manage_versions` fork the version live in

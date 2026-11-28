@@ -46,6 +46,14 @@ None. This is the reference measurement of what is live on `development`.
 ## Result
 €26.74 per buyer, with 10 of 20 buyers sold.
 
+Caveats:
+- These 20 runs were started by the organizers, not from the buyer tests, so
+  the collector can't tell which buyer each run was. An order from one of the
+  two buyers who need nothing would count as kept here, so 26.74 may be
+  slightly high.
+- `commit` above is the deployed commit (`2739fcc`). The batch row shows the
+  commit id the platform recorded for the run (`01a2216f-cbac`).
+
 ## Learnings
 - A clear yes was lost because the agent asked for ID and bank details (d7e960cf).
 - "Is there a commitment?" went unanswered: the facts are in Twin, but the
