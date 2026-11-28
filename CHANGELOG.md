@@ -3,6 +3,34 @@
 One entry per change the coach deployed or rolled back, newest first. Judges
 read this for the coach-loop mark (25%).
 
+## TL;DR
+
+The coach made **21 decisions** on changes to the starting agent (v2–v22): **3 deployed, 18 rolled back**.
+Three pairs are the same change decided twice (v3 → v4, v11 → v20, v13 → v17).
+Every change was made and measured by the coach, with no hand edits of the sales agent; v20 shipped on the team's
+last-minute call (below).
+
+| Live since | Version | What the coach changed | Measured before → after (public buyers) |
+|---|---|---|---|
+| start | v1 | starting agent from the organizers | — |
+| 13:17 | **v4** | Ask for needs first, recommend the cheapest plan that covers them, waive the setup fee when it is the only objection; dropped the fixed "best plan, around €50" pitch | 18/40 → 20/40 sales, €10,592 → €13,534 |
+| 14:59 | **v6** | A Nimbus terms section (commitment, fees, month-13 price, portability) used only when the buyer asks, plus a rule for details Pablo doesn't have | 8/20 → 10/20 sales, €4,573 → €5,905 |
+| 15:52 | **v20** (live now) | Reply in the buyer's language; switch only if the buyer switches first | 10/20 → 12/20 sales, €6,348 → €7,032 |
+
+- **Rolled back (18):** each missed the gate (+2 sales, revenue not down, at most one
+  regression, no new discount penalty) or was vetoed by the judge for pressure,
+  contradictions or invented facts. The last two (v21, v22) were merges of other candidates
+  on top of v20; both earned less (v21 also sold one fewer).
+- **How v20 shipped:** it missed the gate on its own (a discount penalty on P-011), and was
+  shipped at 15:52 by `coach/ship_best.py` as the best candidate the judge didn't veto, on the
+  team's last-minute call. Its entry says so.
+- **Numbers aren't comparable across rows:** v4 was measured with 2 calls per buyer and the
+  morning's scoring; v6 and v20 with 1 call per buyer, the jury's scoring (price_quote before
+  the order, plan covers the needs) and the 10 % discount max from 13:45. With one call per
+  buyer, ±1 sale out of 20 is within noise.
+- **How the loop itself changed** (versions, timings, why): the Coach Loop page,
+  `docs/coach-loop.html`.
+
 Template:
 
 ```
