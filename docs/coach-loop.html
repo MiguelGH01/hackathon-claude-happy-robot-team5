@@ -147,7 +147,7 @@ const VERSIONS = [
     steps: ["measure22", "arch", "diagnose2", "change", "precheck", "branch22", "confirm", "decide2", "log"],
     cost: "~$0.45–0.65 + ~$0.10 per archetype", minutes: "~12–16 min + ~6 min per archetype",
     changed: "New step <b>Architecture</b> (optional, <code>run.py --arch</code>): before the one-problem fixes, the coach measures whole-prompt structures against the baseline and keeps the best one that passes the gate.",
-    why: "Every change so far was a small edit to one prompt; the team wanted to know whether a different structure of the same prompt sells more, within the prompt-only rule."},
+    why: "Cycles 1–3 each changed one rule and moved little: the first was <span class=\"bad\">rolled back</span> (18 → 18 sales, <span class=\"bad\">−€1,842</span>). The team wanted to know whether a different structure of the whole prompt sells more, within the prompt-only rule."},
   {id: "v2.2", time: "13:10", title: "Fewer tests at once", status: "next run",
     steps: ["measure22", "diagnose2", "change", "precheck", "branch22", "confirm", "decide2", "log"],
     cost: "~$0.45–0.65", minutes: "~12–16 min",

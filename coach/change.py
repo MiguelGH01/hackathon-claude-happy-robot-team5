@@ -152,17 +152,21 @@ async def apply_to_branch(s, branch_name: str, summary: str, prompt: str | None 
     if prompt is not None:
         await hr.call(s, "update_prompt", target=target, prompt_node_id=context.PROMPT_NODE,
                       newMarkdown=prompt, summary=summary[:200])
+    before_tools = None
     if tool_descriptions:
-        current = await context.tool_configs(s, branch_id)
+        before_tools = await context.tool_configs(s, branch_id)
         for name, desc in tool_descriptions.items():
-            cur = current[name]
-            msg = cur.get("message") or {}
+            cur = before_tools[name]
+            params, msg = cur.get("parameters"), cur.get("message")
+            if not params or not isinstance(msg, dict) or "type" not in msg:
+                raise RuntimeError(f"{name}: can't read its parameters/message; refusing to update it (would reset them)")
+            # Pass every parameter through as it is: only the description of the tool changes.
+            keep = ("name", "description", "required", "binding")
             await hr.call(
                 s, "update_tool", target=target, tool_node_id=context.TOOL_NODES[name], description=desc,
-                messageType=msg.get("type") or "none", messageDescription=msg.get("description") or "",
+                messageType=msg["type"] or "none", messageDescription=msg.get("description") or "",
                 messageExample=msg.get("example") or "", summary=summary[:200],
-                parameters=[{"name": p["name"], "description": p.get("description") or "", "required": bool(p.get("required"))}
-                            for p in cur.get("parameters", [])],
+                parameters=[{k: (p[k] if k != "description" else (p[k] or "")) for k in keep if k in p} for p in params],
             )
     if initial_message is not None:
         await hr.call(s, "set_initial_message", target=target, prompt_node_id=context.PROMPT_NODE,
@@ -176,6 +180,14 @@ async def apply_to_branch(s, branch_name: str, summary: str, prompt: str | None 
     if tool_descriptions:
         after_tools = await context.tool_configs(s, branch_id)
         checks += [str(after_tools[n].get("description", "")).strip() == d.strip() for n, d in tool_descriptions.items()]
+        sig = lambda t: [(p.get("name"), bool(p.get("required"))) for p in t.get("parameters", [])]  # noqa: E731
+        for n in tool_descriptions:
+            if sig(after_tools[n]) != sig(before_tools[n]) or after_tools[n].get("name") != before_tools[n].get("name"):
+                raise RuntimeError(f"{n}: tool name or parameters changed after update_tool: refusing (branch {branch_name})")
+    if initial_message is not None:
+        read = await context.initial_message(s, branch_id)
+        if read is not None:
+            checks.append(read.strip() == initial_message.strip())
     verified = all(checks) if checks else None
     return {"branch_id": branch_id, "commit": commit, "verified": verified,
             "status": "applied" if verified is not False else "applied, read-back differs"}

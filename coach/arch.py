@@ -18,7 +18,7 @@ dry) → rank. Writes reviews/<NN>_arch/<round>_<HHMM>_arch.md (+ .json) and an 
 import argparse
 import asyncio
 import json
-import re
+from datetime import datetime
 
 import anthropic
 from dotenv import load_dotenv
@@ -157,7 +157,7 @@ async def propose_and_apply(s, name: str, base: str, dry_apply: bool = False) ->
                      {"role": "user", "content": f"The rewrite failed these checks: {errors}. Fix only what causes them and return the full rewrite again."}]
 
     t = journal.stamp()
-    branch_name = f"arch-{t}-{name}"
+    branch_name = f"arch-{datetime.now():%H%M%S}-{name}"
     record = {
         "kind": "arch", "archetype": name, "label": base, "diagnosis": None, "problem_no": None,
         "problem": f"architecture: {name}", "hypothesis": arch["hypothesis"], "model": change_step.MODEL,
@@ -227,7 +227,9 @@ async def search(names: list[str], base: str, repeats: int, do_ship: bool, dry: 
     for i, r in enumerate(ranked, 1):
         d = r["decision"] or {}
         lines.append(f"| {i} | {r['archetype']} | `{r['branch']}` | {r['status']} | {d.get('outcome', '—')} |")
-    winner = next((r for r in ranked if r["decision"] and r["decision"].get("gate_pass")), None)
+    # Winner = best-ranked archetype that passed the gate AND that the judge did not veto.
+    winner = next((r for r in ranked if r["decision"] and r["decision"].get("gate_pass")
+                   and not r["decision"]["verdict"].get("veto")), None)
     lines += ["", f"Winner: **{winner['archetype']}** (`{winner['branch']}`)" if winner else "Winner: none passed the gate."]
     summary_path = folder / f"{rnd}_{t}_arch"
     summary_path.with_suffix(".md").write_text("\n".join(lines) + "\n")
@@ -240,10 +242,24 @@ async def search(names: list[str], base: str, repeats: int, do_ship: bool, dry: 
 
     deployed = None
     if winner and do_ship:
+        # Already gated and judged once (dry): ship it without a second judge run.
         dec = winner["decision"]
-        print(f"shipping winner {winner['archetype']} through the gate …")
-        shipped = await decide_step.decide(winner["file"], dec["compare"], do_ship=True)
-        if shipped["outcome"] == "deployed":
+        if datetime.now().strftime("%H:%M") > decide_step.DEADLINE:
+            print(f"winner {winner['archetype']} not shipped: past {decide_step.DEADLINE}")
+        else:
+            print(f"shipping winner {winner['archetype']} (gate passed, no veto) …")
+            change_rec = json.loads((journal.REPO / winner["file"]).read_text())
+            change_rec["file"] = winner["file"].replace(".json", ".md")
+            change_rec.setdefault("evidence_runs", [])
+            cmp = json.loads((journal.REPO / dec["compare"]).read_text())
+            async with hr.connect() as s:
+                ship_info = await decide_step.ship(s, change_rec)
+            entry = decide_step.log_changelog(change_rec, cmp, dec["gate"], decide_step.Verdict(**dec["verdict"]),
+                                              "deployed", ship_info)
+            print("\n" + entry)
+            journal.add({"id": f"{folder.name}/{summary_path.name}-ship", "time": journal.stamp(), "kind": "decision",
+                         "file": f"{summary_path.relative_to(journal.REPO)}.md",
+                         "summary": f"architecture {winner['archetype']} shipped", "result": "deployed"})
             deployed = {"base": dec["cand"], "holdout": dec.get("holdout_cand")}
     return {"ranked": ranked, "winner": winner, "deployed": deployed}
 
