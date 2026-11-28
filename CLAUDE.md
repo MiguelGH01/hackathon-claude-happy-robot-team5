@@ -33,12 +33,12 @@ sales agent runs ──► reviewer analyzes runs ──► reviewer proposes a 
 
 ## HappyRobot MCP
 
-Configured in `.mcp.json` as the `happyrobot` server: the npm package
-`@happyrobot-ai/mcp`, run locally with `npx`, authenticated by
-`HAPPYROBOT_API_KEY`. Each teammate adds their own key, kept out of git:
-`claude mcp add -s local happyrobot -e HAPPYROBOT_CLUSTER=eu -e HAPPYROBOT_API_KEY="$(grep '^HAPPYROBOT_API_KEY=' .env | cut -d= -f2-)" -- npx -y @happyrobot-ai/mcp`
-(local scope overrides the project entry). Our org is on the **EU cluster**
-(`https://platform.eu.happyrobot.ai/api/v2`); the US default answers 401.
+Configured in `.mcp.json` as the `happyrobot` server: the official remote MCP
+`https://mcp.platform.eu.happyrobot.ai/prisma/mcp` (EU cluster). Sign in once:
+`/mcp` → `happyrobot` → sign in with the email the hackathon invite went to.
+It sees the sales agent and the 20 tests. The REST API
+(`https://platform.eu.happyrobot.ai/api/v2`, `HAPPYROBOT_API_KEY` in `.env`)
+works for runs but does not expose the tests.
 Sales agent: workflow "Nimbus sales agent (baseline)",
 id `01a21e9b-6fc9-76bc-be17-821d640073b0`.
 Docs MCP alongside it for the API reference. Built-in guides worth loading
