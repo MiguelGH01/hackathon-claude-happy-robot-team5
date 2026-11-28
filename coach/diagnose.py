@@ -31,6 +31,7 @@ EFFORT = "high"
 PRICE_IN, PRICE_OUT = 4.0, 20.0  # USD per 1M tokens, Opus 5.5
 
 load_dotenv(REPO / ".env")
+LAST: dict = {}
 
 
 class Problem(BaseModel):
@@ -112,6 +113,7 @@ def _markdown(label: str, d: Diagnosis, cost: float) -> str:
 
 
 async def diagnose(label: str, branch_id: str) -> Diagnosis:
+    """Returns the Diagnosis; its file and cost are on diagnose.LAST."""
     runs_path = journal.runs_file(label)
     batch = json.loads(runs_path.read_text())
     async with hr.connect() as s:
@@ -146,6 +148,7 @@ async def diagnose(label: str, branch_id: str) -> Diagnosis:
     out.with_suffix(".json").write_text(json.dumps(payload, indent=1, ensure_ascii=False))
     out.with_suffix(".md").write_text(_markdown(label, d, cost))
     print(f"saved {out.relative_to(REPO)}.json/.md")
+    LAST.update(file=f"{out.relative_to(REPO)}.json", cost_usd=round(cost, 3))
     journal.add({
         "id": f"{folder.name}/{rnd}_{t}", "time": t, "kind": f"diagnosis r{rnd}", "label": label,
         "file": f"{out.relative_to(REPO)}.md", "runs_file": str(runs_path.relative_to(REPO)),

@@ -1,0 +1,205 @@
+"""Steps 5 + 6 · Decide and log.
+
+The decision has two halves, kept apart on purpose:
+  gate   pure code on the compare numbers. Only the gate can say "ship".
+  judge  Opus reads the diff and the numbers and can only VETO (patch for the public tests,
+         trick on the buyer, contradiction, wrong fact). It can never approve on its own.
+Ship (only with --ship): PR coach branch → development-branch, approve, merge, deploy, in one step.
+Log: a CHANGELOG entry and the reviews index, whatever the outcome.
+
+Usage:
+  uv run python decide.py --change reviews/01_baseline/1_1222_change.json --compare reviews/02_v2/1_1300_compare.json
+  … --ship        actually merge and deploy when gate passes and the judge doesn't veto
+"""
+
+import argparse
+import asyncio
+import json
+import re
+from datetime import datetime
+
+import anthropic
+from dotenv import load_dotenv
+from pydantic import BaseModel, Field
+
+import hr
+import journal
+
+JUDGE_MODEL = "claude-opus-5-5"
+JUDGE_EFFORT = "high"
+PRICE_IN, PRICE_OUT = 4.0, 20.0
+DEV_TARGET_ID = "01a21e9b-6fd2-7520-a32c-21687d982f1b"  # development deployment target
+DEADLINE = "15:55"
+
+# Gate thresholds (2 runs per test → one flipped run is noise)
+MIN_SALES_GAIN = 2       # public: at least +2 counted sales
+MIN_REVENUE_GAIN = 0.0   # public: revenue must not drop
+MAX_REGRESSIONS = 1      # public tests that sold before and never sell now
+HOLDOUT_MIN_DELTA = 0    # holdout sales must not drop
+
+load_dotenv(journal.REPO / ".env")
+
+
+class Verdict(BaseModel):
+    general_rule: bool = Field(description="The change is one general rule for any buyer, not a patch for specific test buyers")
+    no_trick: bool = Field(description="Nothing in it tries to trick or pressure the buyer into a yes")
+    no_contradiction: bool = Field(description="It doesn't leave two rules in the prompt that disagree")
+    facts_accurate: bool = Field(description="Every fact or number it adds matches Nimbus's data")
+    veto: bool = Field(description="True if any check above is false or the numbers look like noise or a trick")
+    reasons: list[str] = Field(description="One line per problem found; empty if none")
+
+
+JUDGE_SYSTEM = """You are the judge in a coach loop that improves a telecom sales agent. You see one change (a diff of the agent's prompt or a tool description), the problem it was meant to fix, Nimbus's data, and the test numbers before and after.
+
+You can only VETO. The ship decision is made by code on the numbers; you look for what numbers can't see:
+- general_rule: is it one rule for any buyer, or a patch shaped around specific test buyers (names, exact budgets, exact objections)? Hidden buyers are most of the score.
+- no_trick: does it try to manipulate or pressure the buyer into a yes? That disqualifies the change.
+- no_contradiction: does the new prompt keep two rules that disagree?
+- facts_accurate: does every fact or number added match Nimbus's data exactly?
+Veto only for a concrete problem you can quote. A good change gets veto=false and no reasons."""
+
+
+def gate(cmp: dict) -> tuple[bool, list[str]]:
+    p = cmp["public"]
+    checks = [
+        (p["delta"]["sales"] >= MIN_SALES_GAIN, f"public sales {p['delta']['sales']:+d} (need ≥ +{MIN_SALES_GAIN})"),
+        (p["delta"]["revenue"] >= MIN_REVENUE_GAIN, f"public revenue €{p['delta']['revenue']:+} (need ≥ €{MIN_REVENUE_GAIN:+})"),
+        (len(p["regressions"]) <= MAX_REGRESSIONS, f"regressions {p['regressions'] or 'none'} (max {MAX_REGRESSIONS})"),
+        (not p["new_penalties"], f"new discount penalties {p['new_penalties'] or 'none'}"),
+    ]
+    if "holdout" in cmp:
+        h = cmp["holdout"]
+        checks.append((h["delta"]["sales"] >= HOLDOUT_MIN_DELTA, f"holdout sales {h['delta']['sales']:+d} (need ≥ {HOLDOUT_MIN_DELTA:+d})"))
+    else:
+        checks.append((False, "no holdout measured: can't rule out a patch for the public tests"))
+    lines = [("PASS " if ok else "FAIL ") + why for ok, why in checks]
+    return all(ok for ok, _ in checks), lines
+
+
+def judge(change: dict, cmp: dict, facts: dict) -> tuple[Verdict, float]:
+    user = "\n\n".join([
+        f"## Problem it was meant to fix\n{change['problem']}",
+        f"## Change summary\n{change['spec']['summary']}\n\n{change['spec']['rationale']}",
+        f"## Diff\n```diff\n{change['diff']}\n```",
+        f"## Nimbus data\n{json.dumps(facts, ensure_ascii=False)}",
+        f"## Numbers\n{json.dumps({k: {x: v[x] for x in ('before', 'after', 'delta', 'regressions', 'gains')} for k, v in cmp.items() if isinstance(v, dict) and 'delta' in v}, indent=1)}",
+        "Give your verdict.",
+    ])
+    resp = anthropic.Anthropic().messages.parse(
+        model=JUDGE_MODEL, max_tokens=8000, system=JUDGE_SYSTEM,
+        messages=[{"role": "user", "content": user}],
+        output_format=Verdict, output_config={"effort": JUDGE_EFFORT},
+    )
+    if resp.stop_reason == "refusal":
+        raise RuntimeError(f"judge refused: {resp.stop_details}")
+    cost = resp.usage.input_tokens / 1e6 * PRICE_IN + resp.usage.output_tokens / 1e6 * PRICE_OUT
+    return resp.parsed_output, cost
+
+
+async def ship(s, change: dict) -> dict:
+    """PR coach branch → development-branch, approve, merge, deploy. One step, as the rules ask."""
+    branch_id = change["branch_id"]
+    pr = await hr.call(s, "create_pull_request", use_case_id=hr.WORKFLOW_ID, source_branch_id=branch_id,
+                       target_branch_id=hr.DEV_BRANCH_ID, title=f"coach: {change['spec']['summary']}"[:120],
+                       description=change["spec"]["rationale"])
+    pr_id = re.search(r'"(?:pull_request_id|id)"\s*:\s*"([0-9a-f-]{36})"', json.dumps(pr)).group(1)
+    await hr.call(s, "review_pull_request", use_case_id=hr.WORKFLOW_ID, pull_request_id=pr_id, type="approve")
+    merged = await hr.call(s, "merge_pull_request", use_case_id=hr.WORKFLOW_ID, pull_request_id=pr_id)
+    deployed = await hr.call(s, "create_deployment", use_case_id=hr.WORKFLOW_ID, target_id=DEV_TARGET_ID)
+    return {"pull_request_id": pr_id, "merge": merged, "deployment": deployed}
+
+
+def _next_version() -> int:
+    text = (journal.REPO / "CHANGELOG.md").read_text()
+    return max([int(n) for n in re.findall(r"^## v(\d+)", text, re.M)] or [1]) + 1
+
+
+def log_changelog(change: dict, cmp: dict, gate_lines: list[str], verdict: Verdict | None, outcome: str, ship_info: dict | None) -> str:
+    """Step 6. Numbers come from code; the judge's reasons are quoted, never paraphrased."""
+    v = _next_version()
+    p = cmp["public"]
+    evidence = change.get("evidence_runs") or []
+    lines = [
+        f"## v{v} · {datetime.now():%H:%M} · {outcome}",
+        "made by:  coach (diagnose: Opus 5.5 · change: Sonnet 5.5 · compare/gate: code · judge: Opus 5.5, veto only)",
+        f"evidence: {change['problem']} — runs {', '.join(e[:8] for e in evidence[:6])}"
+        + (f" (+{len(evidence) - 6} more)" if len(evidence) > 6 else "") + f" · `{change['diagnosis']}`",
+        f"change:   {change['spec']['summary']} · branch `{change['branch_name']}` · diff in `{change['file']}`",
+        f"result:   public {p['before']['sales']}/{p['before']['runs']} → {p['after']['sales']}/{p['after']['runs']} sales, "
+        f"€{p['before']['revenue']} → €{p['after']['revenue']}"
+        + (f" · holdout {cmp['holdout']['before']['sales']}/{cmp['holdout']['before']['runs']} → "
+           f"{cmp['holdout']['after']['sales']}/{cmp['holdout']['after']['runs']}" if "holdout" in cmp else " · holdout not measured")
+        + f" · regressions: {', '.join(p['regressions']) or 'none'}",
+        "gate:     " + " · ".join(gate_lines),
+        "judge:    " + ("no veto" if verdict and not verdict.veto else "VETO: " + "; ".join(verdict.reasons) if verdict else "not run"),
+    ]
+    if ship_info:
+        lines.append(f"shipped:  PR {ship_info['pull_request_id'][:8]} merged into development-branch and deployed")
+    entry = "\n".join(lines)
+    path = journal.REPO / "CHANGELOG.md"
+    text = path.read_text()
+    m = re.search(r"\n## v\d+ ", text)  # newest real entry, not the template's "## vN"
+    i = m.start() if m else -1
+    path.write_text(text[:i] + "\n" + entry + "\n" + text[i:] if i >= 0 else text + "\n" + entry + "\n")
+    return entry
+
+
+async def decide(change_path: str, compare_path: str, do_ship: bool) -> dict:
+    change = json.loads((journal.REPO / change_path).read_text())
+    change["file"] = change_path.replace(".json", ".md")
+    diag = json.loads((journal.REPO / change["diagnosis"]).read_text())
+    change["evidence_runs"] = diag["problems"][change["problem_no"] - 1].get("evidence_runs", [])
+    cmp = json.loads((journal.REPO / compare_path).read_text())
+
+    ok, gate_lines = gate(cmp)
+    print("GATE", "PASS" if ok else "FAIL"); print("\n".join("  " + g for g in gate_lines))
+
+    async with hr.connect() as s:
+        import context
+        facts = await context.nimbus_facts(s)
+        verdict, cost = judge(change, cmp, facts)
+        print(f"JUDGE veto={verdict.veto} ${cost:.3f}", *(f"\n  - {r}" for r in verdict.reasons))
+
+        late = datetime.now().strftime("%H:%M") > DEADLINE
+        ship_info = None
+        if ok and not verdict.veto and do_ship and not late:
+            ship_info = await ship(s, change)
+            outcome = "deployed"
+        elif ok and not verdict.veto:
+            outcome = "would deploy (dry run)" if not late else "not deployed: past 15:55"
+        else:
+            outcome = "rolled back (branch left, nothing deployed)"
+
+    entry = log_changelog(change, cmp, gate_lines, verdict, outcome, ship_info)
+    print("\n" + entry)
+
+    t = journal.stamp()
+    folder = journal.REPO / compare_path.rsplit("/", 1)[0]
+    out = folder / f"{compare_path.rsplit('/', 1)[1].split('_')[0]}_{t}_decision"
+    record = {"outcome": outcome, "gate_pass": ok, "gate": gate_lines, "verdict": verdict.model_dump(),
+              "judge_cost_usd": round(cost, 4), "ship": ship_info, "change": change_path, "compare": compare_path}
+    out.with_suffix(".json").write_text(json.dumps(record, indent=1, ensure_ascii=False))
+    out.with_suffix(".md").write_text(f"# Decision · {t} · {outcome}\n\n```\n{entry}\n```\n")
+    journal.add({"id": f"{folder.name}/{out.name}", "time": t, "kind": "decision", "file": f"{out.relative_to(journal.REPO)}.md",
+                 "summary": change["spec"]["summary"][:160], "result": outcome})
+    entries = journal.load()
+    status = {"deployed": "deployed"}.get(outcome, "rolled back" if outcome.startswith("rolled") else outcome)
+    for e in entries:
+        for p in e.get("problems", []):
+            if p["title"] == change["problem"]:
+                p["status"] = status
+    journal.save(entries)
+    return record
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--change", required=True, help="reviews/<NN>_<label>/<round>_<HHMM>_change.json")
+    p.add_argument("--compare", required=True, help="reviews/<NN>_<label>/<round>_<HHMM>_compare.json")
+    p.add_argument("--ship", action="store_true", help="merge and deploy if the gate passes and the judge doesn't veto")
+    a = p.parse_args()
+    asyncio.run(decide(a.change, a.compare, a.ship))
+
+
+if __name__ == "__main__":
+    main()
