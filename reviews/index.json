@@ -42,7 +42,7 @@
     "title": "Agent can't answer commitment / price-stability / extra-fee questions, so ready buyers walk away",
     "change_target": "prompt",
     "sales_lost": 8,
-    "status": "proposed"
+    "status": "testing on coach-1222-agent-can-t-answer-commitment"
    },
    {
     "title": "Discounts given without policy: over the 15% cap, jumping straight to max, or stopping short of an allowed step",
@@ -57,5 +57,27 @@
     "status": "proposed"
    }
   ]
+ },
+ {
+  "id": "01_baseline/1_1221_change",
+  "time": "1221",
+  "kind": "change",
+  "label": "baseline",
+  "file": "reviews/01_baseline/1_1221_change.md",
+  "branch_name": "coach-1221-agent-can-t-answer-commitment",
+  "branch_id": null,
+  "summary": "Replaced the get_catalog usage line in the prompt with a Nimbus facts block (commitment, list price, fees, setup, installation, portability) and a rule to answe",
+  "result": "rejected by guard · $0.019"
+ },
+ {
+  "id": "01_baseline/1_1222_change",
+  "time": "1222",
+  "kind": "change",
+  "label": "baseline",
+  "file": "reviews/01_baseline/1_1222_change.md",
+  "branch_name": "coach-1222-agent-can-t-answer-commitment",
+  "branch_id": "01a221e4-4133-7b37-a39c-6bd6384f2735",
+  "summary": "Added a Nimbus facts section to the prompt so the agent answers commitment, price-stability and fee questions from documented terms, keeping the get_catalog lin",
+  "result": "applied · $0.039"
  }
 ]
