@@ -1,12 +1,8 @@
 {
   "mcpServers": {
     "happyrobot": {
-      "command": "npx",
-      "args": ["-y", "@happyrobot-ai/mcp"],
-      "env": {
-        "HAPPYROBOT_API_KEY": "${HAPPYROBOT_API_KEY:-}",
-        "HAPPYROBOT_CLUSTER": "eu"
-      }
+      "type": "http",
+      "url": "https://mcp.platform.eu.happyrobot.ai/prisma/mcp"
     },
     "happyrobot-docs": {
       "command": "npx",

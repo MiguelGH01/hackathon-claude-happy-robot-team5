@@ -8,15 +8,15 @@ description: Build the before/after story of what the reviewer changed in the Ha
 Adapted from ShowMe's recap. Same shape every time, plain language, short.
 
 ## Sources
-- `reviews/*.md` (each `analyze-runs` output) and `reviews/changes.md`
-  (each `improve-agent` change).
-- `monitor_runs` / `get_workflow_details` for current version and numbers.
+- `CHANGELOG.md` (each `improve-agent` change) and `reviews/*.md` (each
+  `analyze-runs` output).
+- `get_adversarial_test_runs` / `view_run` for current numbers.
 - `git log` for what was built in the reviewer itself.
 
 ## Output
 ```
-Sales agent: <workflow> · now on version <v> (<n> versions by the reviewer)
-Funnel goal rate: <before>% → <now>% (<runs before> vs <runs after>)
+Sales agent: <workflow> · deployed commit <c> (<n> changes by the coach)
+Sales: public <before> → <now> · holdout <before> → <now> · revenue €<before> → €<now>
 
 Cycle 1 · <date>
   Found:   <problem> (<n> runs, ids)
