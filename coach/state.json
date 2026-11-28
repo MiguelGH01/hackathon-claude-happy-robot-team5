@@ -2,7 +2,7 @@
   "mode": "branches",
   "workflow_id": "01a21e9b-6fc9-76bc-be17-821d640073b0",
   "development_target_id": "01a21e9b-6fd2-7520-a32c-21687d982f1b",
-  "cycle": 0,
+  "cycle": 3,
   "deployed": {
     "ref": "01a21e9b-7123-76d7-8b0e-d140d2739fcc",
     "deployment_id": "01a21eac-9ad6-7874-8ea5-42484410db5c",
@@ -19,5 +19,41 @@
   "previous": null,
   "starting_agent_eur_per_buyer": 26.74,
   "development_branch_id": "01a21e9b-6fcf-79ca-ae62-ea888eb2941f",
-  "buyer_tests": "adversarial tests on development-branch (P-001..P-020); run each with run_adversarial_test(testId, branchId=<fork>)"
+  "buyer_tests": "adversarial tests on development-branch (P-001..P-020); run each with run_adversarial_test(testId, branchId=<fork>)",
+  "candidate": {
+    "ref": "01a221ba-c7e4-7c18-ab24-b433c0066dd1",
+    "branch": "coach/c3-risk-free-close",
+    "branch_id": "01a221ba-c7e1-7ed0-acfe-57ce9a536e33",
+    "pr": 3,
+    "eur_per_buyer": 34.16,
+    "status": "awaiting PR approval"
+  },
+  "history": [
+    {
+      "cycle": 1,
+      "branch": "coach/c1-sales-process",
+      "eur_per_buyer": [
+        27.71,
+        28.29
+      ],
+      "pr": 1
+    },
+    {
+      "cycle": 2,
+      "branch": "coach/c2-fit-and-price",
+      "eur_per_buyer": [
+        29.81,
+        28.56
+      ],
+      "pr": 2
+    },
+    {
+      "cycle": 3,
+      "branch": "coach/c3-risk-free-close",
+      "eur_per_buyer": [
+        34.16
+      ],
+      "pr": 3
+    }
+  ]
 }

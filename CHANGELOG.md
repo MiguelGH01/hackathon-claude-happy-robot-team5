@@ -34,3 +34,13 @@ coach only.
 - EUR per buyer: c1 27.71 / 28.29 (second c1 batch ran automatically when PR #1 opened) → **29.81** (12 orders, €596.25). Deployed starting agent: 26.74.
 - Discounts: c1 batch 10:32 had 4 discounted orders incl. one at **20%**, above the 15% policy cap; c2 had 1 order at 5%.
 - Why: gate passed (EUR > deployed and > c1, no eval regression, no order for no-need buyers).
+
+## 2026-11-28 10:43 · cycle 3 · deployed (awaiting PR approval)
+- Agent: `coach/c2-fit-and-price` → `coach/c3-risk-free-close` commit `01a221ba-c7e4`, PR #3 into `development-branch` (includes c1+c2; supersedes PRs #1, #2).
+- Problem: fitting, in-budget offers lost when the buyer asks for a detail we have no data for (channel list, football competitions, ping) and the agent stops at "I can't confirm" (c2 test: 3 runs, €238).
+- Evidence: 7d327ab6 (football, €104 quote), 3357c3fd (series channels, €65), f3e5a1fc (ping figure; €69 already accepted on price).
+- Change: Prompt — on an unknown detail, say what we know that answers the concern, then remove the risk with a true fact (base plans: no commitment, leave anytime without penalty), then ask again; present extras included in a plan as value at no extra cost; turns capped at three sentences.
+- Eval: northstar — 0 fails on 20 runs.
+- EUR per buyer: c2 29.81 / 28.56 → **34.16** (13 orders, €683.25, 1 discount at 5%).
+- No-need buyers (P-005, P-019): still no order — the risk-reversal argument didn't create cancel-prone orders.
+- Why: gate passed (EUR > deployed and > c2 on both c2 batches, no eval regression, no trap order).
