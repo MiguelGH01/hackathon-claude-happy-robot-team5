@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "happyrobot-workflows": {
+      "type": "http",
+      "url": "https://mcp.platform.happyrobot.ai/workflows/mcp"
+    },
+    "happyrobot-docs": {
+      "command": "npx",
+      "args": ["@mintlify/mcp", "--docs", "https://docs.happyrobot.ai"]
+    }
+  }
+}
