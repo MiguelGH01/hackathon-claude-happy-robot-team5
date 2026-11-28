@@ -83,7 +83,8 @@ public but not holdout is a patch, not a rule — drop it.
 `.mcp.json` → `happyrobot`: the official remote MCP
 `https://mcp.platform.eu.happyrobot.ai/prisma/mcp` (EU). Sign in once: `/mcp`
 → `happyrobot` → the email the invite went to. Docs: `search_documentation`,
-`read_documentation`. The REST API (`HAPPYROBOT_API_KEY` in `.env`) reads runs
+`read_documentation`, or the `happyrobot-docs` MCP (`https://docs.happyrobot.ai/mcp`,
+OAuth: `/mcp` → `happyrobot-docs` → Authenticate once). The REST API (`HAPPYROBOT_API_KEY` in `.env`) reads runs
 but not tests.
 
 - Sales agent: workflow "Nimbus sales agent (baseline)",

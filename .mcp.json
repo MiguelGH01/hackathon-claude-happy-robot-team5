@@ -5,8 +5,8 @@
       "url": "https://mcp.platform.eu.happyrobot.ai/prisma/mcp"
     },
     "happyrobot-docs": {
-      "command": "npx",
-      "args": ["@mintlify/mcp", "--docs", "https://docs.happyrobot.ai"]
+      "type": "http",
+      "url": "https://docs.happyrobot.ai/mcp"
     }
   }
 }
