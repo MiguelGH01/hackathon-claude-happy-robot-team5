@@ -11,7 +11,8 @@ Two kinds of archetype:
 - workflow: code applies a fixed workflow change (the agent's model, agent settings, a new read-only
   tool backed by an internal Twin SQL node). No model writes these.
 
-Organizers' workflow rules (2026-11-28), enforced in code after every apply (verify_rules):
+Organizers' workflow rules (2026-11-28). verify_rules checks 1 and 2 in code after every apply;
+3 and 4 hold by construction (no archetype touches pricing; the only node added is a Twin SQL select):
 1. Main path unchanged: web call -> sales agent -> its prompt. New things only as tools of the agent.
 2. get_catalog, price_quote, create_order keep their names and parameters; exactly one create_order.
 3. A sale counts only through create_order at the price_quote price (no archetype touches pricing).
@@ -104,13 +105,15 @@ FACTS_SQL = ("select json_build_object("
 _UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
 
 
-def _new_id(result, *keys: str) -> str:
+def _new_id(result, *keys: str, exclude: tuple[str, ...] = ()) -> str:
+    """The new node's id from an add_* answer; never an echoed parent, event, workflow or branch id."""
     text = json.dumps(result)
+    skip = {hr.WORKFLOW_ID, hr.DEV_BRANCH_ID, TWIN_SQL_EVENT, context.PROMPT_NODE, AGENT_NODE, *exclude}
     for k in keys:
-        m = re.search(rf'"{k}"\s*:\s*"({_UUID})"', text)
-        if m:
-            return m.group(1)
-    raise RuntimeError(f"no id ({keys}) in {text[:400]}")
+        for m in re.finditer(rf'"{k}"\s*:\s*"({_UUID})"', text):
+            if m.group(1) not in skip:
+                return m.group(1)
+    raise RuntimeError(f"no new id ({keys}) in {text[:400]}")
 
 
 async def _apply_facts_tool(s, target: dict, branch_id: str) -> str:
@@ -119,18 +122,19 @@ async def _apply_facts_tool(s, target: dict, branch_id: str) -> str:
                                      "Call it when the buyer asks about commitment, fees, contract terms or discounts, before answering.",
                          messageType="none", messageDescription="", messageExample="", parameters=[],
                          summary="read-only company facts tool")
-    tool_id = _new_id(tool, "tool_node_id", "node_id", "id")
+    tool_id = _new_id(tool, "tool_node_id", "node_id", "id", exclude=(branch_id,))
     node = await hr.call(s, "add_node", target=target, op_type="actionAdded", parent_id=tool_id, event_id=TWIN_SQL_EVENT,
                          name="Read company facts", title="Read company facts", summary="Twin SQL: company_docs + discount_policy")
-    node_id = _new_id(node, "node_id", "id")
+    node_id = _new_id(node, "node_id", "id", exclude=(branch_id, tool_id))
     await hr.call(s, "update_node_config", target=target, node_id=node_id, title="Company facts query",
                   summary="read-only query", configurationUpdateJson=json.dumps({"sql": FACTS_SQL, "maxRows": 1, "environment": "production"}))
     synced = await hr.call(s, "sync_tool_call_result", use_case_id=hr.WORKFLOW_ID, branch_id=branch_id, tool_id=tool_id)
     fields = [f["path"] for f in _walk_fields(synced) if f.get("node_id", node_id) == node_id]
-    if fields:
-        await hr.call(s, "set_tool_call_result_visibility", use_case_id=hr.WORKFLOW_ID, branch_id=branch_id,
-                      tool_id=tool_id, node_id=node_id, exposed_fields=fields)
-    return f"+ tool get_company_facts ({tool_id}) -> Twin SQL node {node_id}: {FACTS_SQL}\n+ exposed fields: {fields or 'default'}"
+    if not fields:
+        raise RuntimeError("get_company_facts: the query result has no fields to expose; the agent would see nothing")
+    await hr.call(s, "set_tool_call_result_visibility", use_case_id=hr.WORKFLOW_ID, branch_id=branch_id,
+                  tool_id=tool_id, node_id=node_id, exposed_fields=fields)
+    return f"+ tool get_company_facts ({tool_id}) -> Twin SQL node {node_id}: {FACTS_SQL}\n+ exposed fields: {fields}"
 
 
 def _walk_fields(obj) -> list[dict]:
@@ -187,22 +191,47 @@ async def _children(s, branch_id: str, node_id: str) -> dict:
                          target={"type": "branch", "use_case_id": hr.WORKFLOW_ID, "branch_id": branch_id})
 
 
+def _parent(info) -> str | None:
+    """Parent node id from an inspect_workflow_node answer, wherever the key sits."""
+    if isinstance(info, dict):
+        for k in ("parent_id", "parentId"):
+            if isinstance(info.get(k), str):
+                return info[k]
+        p = info.get("parent")
+        if isinstance(p, dict) and isinstance(p.get("id"), str):
+            return p["id"]
+        if isinstance(p, str):
+            return p
+        for v in info.values():
+            found = _parent(v) if isinstance(v, dict) else None
+            if found:
+                return found
+    return None
+
+
 async def verify_rules(s, branch_id: str, before_tools: dict) -> list[str]:
-    """The organizers' four workflow conditions, checked on the branch after any change."""
+    """Organizers' conditions 1 and 2, checked on the branch after any change. Fails closed.
+
+    Conditions 3 (sales only through create_order at the price_quote price) and 4 (no outside services)
+    hold by construction: no archetype touches pricing, and the only node any archetype adds is an
+    internal, read-only Twin SQL select.
+    """
     errors = []
-    agent = json.dumps(await _children(s, branch_id, AGENT_NODE))
+    agent = await _children(s, branch_id, AGENT_NODE)
     prompt = await _children(s, branch_id, context.PROMPT_NODE)
-    if WEB_CALL_NODE not in agent:
-        errors.append("rule 1: the sales agent is no longer directly under the web call")
-    if AGENT_NODE not in json.dumps(prompt):
-        errors.append("rule 1: the prompt is no longer the agent's")
+    if _parent(agent) != WEB_CALL_NODE:
+        errors.append(f"rule 1: the sales agent's parent is {_parent(agent)}, not the web call")
+    if _parent(prompt) != AGENT_NODE:
+        errors.append(f"rule 1: the prompt's parent is {_parent(prompt)}, not the sales agent")
     after = await context.tool_configs(s, branch_id)
-    sig = lambda t: (t.get("name"), [(p.get("name"), bool(p.get("required"))) for p in t.get("parameters", [])])  # noqa: E731
+    sig = lambda t: (t.get("name"), [(p.get("name"), p.get("description"), bool(p.get("required")))  # noqa: E731
+                                     for p in t.get("parameters", [])])
     for name in context.TOOL_NODES:
         if sig(after[name]) != sig(before_tools[name]):
             errors.append(f"rule 2: {name} name or parameters changed")
-    if json.dumps(prompt).count('"create_order"') > 1:
-        errors.append("rule 2: more than one create_order under the prompt")
+    n_orders = len(re.findall(r"\bcreate_order\b", str(prompt)))
+    if n_orders != 1:
+        errors.append(f"rule 2: expected exactly one create_order under the prompt, saw {n_orders} (or couldn't read it)")
     return errors
 
 SYSTEM = """You restructure the configuration of an outbound telecom sales agent (Pablo, Nimbus Telecom) on HappyRobot.
@@ -333,16 +362,16 @@ async def propose_and_apply(s, name: str, base: str, dry_apply: bool = False) ->
 async def _workflow_record(s, name: str, base: str) -> dict:
     """Workflow archetype: branch, code applies the change, commit, then the rules are verified."""
     arch = ARCHETYPES[name]
-    branch_name = f"arch-{datetime.now():%H%M%S}-{name}"[:60]
+    branch_name = re.sub(r"[^a-z0-9-]+", "-", f"arch-{datetime.now():%H%M%S}-{name}".lower())[:60]
     record = {
         "kind": "arch", "archetype": name, "label": base, "diagnosis": None, "problem_no": None,
         "problem": f"architecture: {name}", "hypothesis": arch["hypothesis"], "model": "code (no model)",
         "effort": None, "cost_usd": 0.0, "guard_errors": [], "prechecks": [], "branch_name": branch_name,
         "spec": {"summary": arch["change"], "rationale": arch["hypothesis"]},
     }
-    branch_id = await change_step._branch_id(s, branch_name)
-    before_tools = await context.tool_configs(s, branch_id)
     try:
+        branch_id = await change_step._branch_id(s, branch_name)
+        before_tools = await context.tool_configs(s, branch_id)
         record["diff"] = await apply_workflow(s, name, branch_id)
         commit = await hr.call(s, "commit_branch", use_case_id=hr.WORKFLOW_ID, branch_id=branch_id,
                                message=f"coach: architecture {name}: {arch['change']}"[:200])

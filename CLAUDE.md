@@ -94,10 +94,12 @@ tries whole structures of the agent against each other. Rewrite archetypes:
 phases, a stage checklist, compact rules, tools that carry the process, a new
 opener. Workflow archetypes: the agent's model (`model-<id>`), a read-only
 `get_company_facts` tool on an internal Twin SQL node, agent settings
-(`fillers-off`, `quote-announce`). After each apply, code checks the
-organizers' workflow conditions above. Each archetype runs through the
-same guard, pre-check, branch measure (public + holdout) and gate; only the
-best one that passes can ship, and only with `--ship`.
+(`fillers-off`, `quote-announce`). Rewrites go through the guard and
+pre-check; workflow changes are applied by code. After each apply, code
+checks conditions 1 and 2 above; 3 and 4 hold by construction. Every
+archetype then meets the same branch measure (public, + holdout with
+`--holdout`) and gate; only the best one that passes the gate and the judge
+can ship, and only with `--ship`.
 
 **Anti-overfitting:** the holdout suite uses the same persona template as the
 public tests with different needs, budgets and objections. A change that helps
