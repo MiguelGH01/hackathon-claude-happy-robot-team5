@@ -6,29 +6,45 @@ Usage:
   uv run python run.py --cycles 3 --budget 5 --repeats 2
   uv run python run.py --holdout            # also measure María's H- buyers and require them in the gate
   uv run python run.py --arch [phases checklist …]   # architecture search first (see arch.py)
+  uv run python run.py --depth 1            # no pipelining: one candidate at a time
 
 Stops at 15:55 (last deploy), after --cycles cycles, or when spent API dollars pass --budget.
 Per cycle it tries the diagnosis's problems in rank order; a deployed change starts a fresh
 diagnosis on the new development-branch, a rolled-back one moves to the next problem.
 State is the reviews index + runs/ files, so a crash can be resumed by running it again.
+
+Pipelined (--depth, default 2), because HappyRobot's test system is the bottleneck:
+  issue    prepare the change for problem k+1 (Sonnet + pre-check, a branch) while candidate k runs its tests
+  execute  every batch takes its test slots from one shared pool (pool.POOL, 8 runs at once)
+  retire   candidates are compared and decided strictly in issue order (CHANGELOG order stays stable)
+  flush    a deploy makes younger candidates stale (branched from the old development): they stop
+           starting runs, are logged as superseded, and the next diagnosis starts from the new baseline
+  forward  (opt-in, --forward) after a deploy, the winner's own batch is the new baseline if development
+           now has exactly the branch's prompt, tools and initial message; off by default, because the
+           rule is a fresh measurement of development and the winning batch is optimistically biased
+--depth 1 is the old sequential loop.
 """
 
 import argparse
 import asyncio
 import json
+from collections import deque
 from datetime import datetime
 
 import change as change_step
 import compare as compare_step
+import context
 import decide as decide_step
 import diagnose as diagnose_step
 import hr
 import journal
 import measure as measure_step
+import pool as pool_step
 
 DEADLINE = "15:55"
 USE_HOLDOUT = False  # set by --holdout: measure the H- buyers and require them in the gate
-PARALLEL = 8  # 20 at once made HappyRobot answer errors (cycle 3)
+PARALLEL = 8  # 20 at once made HappyRobot answer errors (cycle 3); the shared pool's size
+FORWARD_BASELINE = False  # --forward: reuse the winner's batch as the baseline (off: development is re-measured)
 
 
 def _late() -> bool:
@@ -39,8 +55,10 @@ def _say(msg: str) -> None:
     print(f"\n[{datetime.now():%H:%M:%S}] ── {msg}", flush=True)
 
 
-async def _measure(label: str, branch_id: str, repeats: int, prefix: str) -> dict:
-    return await measure_step.measure(label, branch_id, repeats, prefix, None, PARALLEL)
+async def _measure(label: str, branch_id: str, repeats: int, prefix: str,
+                   priority: float = pool_step.BASELINE, stop: asyncio.Event | None = None) -> dict:
+    return await measure_step.measure(label, branch_id, repeats, prefix, None, PARALLEL,
+                                      pool=pool_step.POOL, priority=priority, stop=stop)
 
 
 def _has_runs(label: str) -> bool:
@@ -50,33 +68,53 @@ def _has_runs(label: str) -> bool:
         return False
 
 
-def _pending_change() -> dict | None:
-    """A change already applied on a branch but never decided (e.g. the loop stopped mid-cycle)."""
+def _pending_changes(base: str) -> list[dict]:
+    """Changes applied on a branch but never decided (the loop stopped mid-cycle), oldest first.
+
+    With the pipeline several can be pending. Only changes made from the current baseline are resumed:
+    one made from an older baseline was branched from an older development and is stale.
+    """
     entries = journal.load()
     decided = {p["title"] for e in entries for p in e.get("problems", []) if not str(p.get("status", "")).startswith("testing")}
-    for e in reversed(entries):
-        if e["kind"] == "change" and e.get("branch_id"):
+    out, seen = [], set()
+    for e in entries:
+        if e["kind"] == "change" and e.get("branch_id") and e.get("label") == base:
             rec = json.loads((journal.REPO / e["file"].replace(".md", ".json")).read_text())
             rec["file"] = e["file"].replace(".md", ".json")
-            return None if rec["problem"] in decided else rec
-    return None
+            if rec["problem"] not in decided and rec["problem"] not in seen:
+                seen.add(rec["problem"]); out.append(rec)
+    return out
 
 
-async def _test_and_decide(rec: dict, n: int, base: str, holdout_base: str, repeats: int, do_ship: bool) -> tuple[dict, str | None]:
-    cand = f"c{n}"
+async def _execute(rec: dict, cand: str, holdout_base: str, repeats: int,
+                   priority: float = pool_step.CANDIDATE, stop: asyncio.Event | None = None) -> str | None:
+    """Execute stage: the candidate's test batches (public, + holdout), through the shared pool."""
     _say(f"measure {cand} on {rec['branch_name']}")
-    await _measure(cand, rec["branch_id"], repeats, "P-")
+    await _measure(cand, rec["branch_id"], repeats, "P-", priority, stop)
     holdout_cand = None
-    if USE_HOLDOUT and _has_runs(holdout_base):
+    if USE_HOLDOUT and _has_runs(holdout_base) and not (stop and stop.is_set()):
         holdout_cand = f"{cand}-holdout"
-        await _measure(holdout_cand, rec["branch_id"], repeats, "H-")
+        await _measure(holdout_cand, rec["branch_id"], repeats, "H-", priority, stop)
+    return holdout_cand
+
+
+async def _test_and_decide(rec: dict, n, base: str, holdout_base: str, repeats: int, do_ship: bool) -> tuple[dict, str | None]:
+    cand = f"c{n}"
+    holdout_cand = await _execute(rec, cand, holdout_base, repeats)
+    return await _retire(rec, cand, holdout_cand, base, holdout_base, repeats, do_ship)
+
+
+async def _retire(rec: dict, cand: str, holdout_cand: str | None, base: str, holdout_base: str, repeats: int,
+                  do_ship: bool) -> tuple[dict, str | None]:
+    """Retire stage: compare → confirm suspected regressions → decide (gate, judge, ship)."""
     _say(f"compare {base} → {cand}")
     cmp = compare_step.compare(base, cand, holdout_base if holdout_cand else None, holdout_cand)
     regs = cmp["public"]["regressions"]
     if regs:
         # 2 runs per test is noisy: re-run each regressed test twice more before calling it a regression.
         _say(f"confirm regressions {regs} on {rec['branch_name']}")
-        confirm = await measure_step.measure(f"{cand}-confirm", rec["branch_id"], repeats, "P-", regs, PARALLEL)
+        confirm = await measure_step.measure(f"{cand}-confirm", rec["branch_id"], repeats, "P-", regs, PARALLEL,
+                                             pool=pool_step.POOL, priority=pool_step.CONFIRM)
         sold = {r["test"] for r in confirm["rows"] if r.get("sale")}
         confirmed = [t for t in regs if t not in sold]
         cmp["public"]["regression_check"] = {"suspected": regs, "confirmed": confirmed, "noise": sorted(sold),
@@ -127,7 +165,100 @@ async def _baseline(repeats: int) -> str:
     return label
 
 
-async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: str | None, arch: list[str] | None = None) -> None:
+class Candidate:
+    """One change in flight: prepare (change → branch), then execute (its test batches)."""
+
+    def __init__(self, n: int, problem_no, title: str, base: str, diagnosis: str | None) -> None:
+        self.n, self.problem_no, self.title, self.base, self.diagnosis = n, problem_no, title, base, diagnosis
+        self.cand = f"c{n}"
+        self.stop = asyncio.Event()  # set by a flush: start no more runs
+        self.task: asyncio.Task | None = None
+        self.flushed_by: str | None = None
+
+
+async def _prepare_and_execute(c: Candidate, holdout_base: str, repeats: int) -> dict:
+    _say(f"prepare {c.cand}: change for problem {c.problem_no}: {c.title}")
+    rec = await change_step.change(c.base, c.problem_no, c.diagnosis)
+    if rec.get("branch_id") and not c.stop.is_set():
+        rec["holdout_cand"] = await _execute(rec, c.cand, holdout_base, repeats, pool_step.CANDIDATE + c.n, c.stop)
+    return rec
+
+
+async def _resume(c: Candidate, rec: dict, holdout_base: str, repeats: int) -> dict:
+    _say(f"resume {c.cand}: the pending change on {rec['branch_name']}")
+    rec["holdout_cand"] = await _execute(rec, c.cand, holdout_base, repeats, pool_step.CANDIDATE + c.n, c.stop)
+    return rec
+
+
+def _superseded(c: Candidate) -> None:
+    """Done-callback of a flushed candidate: log it as superseded (it is never decided)."""
+    if c.task.cancelled():
+        return
+    if c.task.exception() is not None:
+        print(f"  {c.cand} (flushed) failed: {c.task.exception()}")
+        return
+    rec = c.task.result()
+    if not rec.get("branch_name"):
+        return
+    entries = journal.load()
+    for e in entries:
+        for p in e.get("problems", []):  # only the status this candidate's change set
+            if p.get("status") == f"testing on {rec['branch_name']}":
+                p["status"] = f"superseded ({c.flushed_by} deployed first; this branch is on the old development)"
+    journal.save(entries)
+    journal.add({"id": f"flush-{c.cand}", "time": journal.stamp(), "kind": "flush", "label": c.cand,
+                 "file": rec.get("file", "").replace(".json", ".md"), "branch_name": rec.get("branch_name"),
+                 "summary": f"{c.cand} ({c.title}) superseded: {c.flushed_by} deployed first",
+                 "result": "not decided · branch left · runs not started were skipped"})
+    print(f"  {c.cand} flushed and logged as superseded")
+
+
+def _flush(younger, winner: Candidate) -> None:
+    """A deploy changed development: the younger candidates were branched from the old one."""
+    for c in younger:
+        c.stop.set()
+        c.flushed_by = winner.cand
+        c.task.add_done_callback(lambda _t, c=c: _superseded(c))
+        _say(f"flush {c.cand} ({c.title}): branched from the development {winner.cand} just replaced")
+
+
+async def _forwarded(rec: dict, cand: str, holdout_cand: str | None) -> str | None:
+    """The winner's batch as the new baseline, if development now has exactly the branch's config."""
+    if not FORWARD_BASELINE or (USE_HOLDOUT and not holdout_cand):
+        return None
+    try:
+        async with hr.connect() as s:
+            same = (await context.agent_config(s, hr.DEV_BRANCH_ID) == await context.agent_config(s, rec["branch_id"])
+                    and await context.tool_configs(s, hr.DEV_BRANCH_ID) == await context.tool_configs(s, rec["branch_id"])
+                    and await context.initial_message(s, hr.DEV_BRANCH_ID) == await context.initial_message(s, rec["branch_id"]))
+    except Exception as e:  # noqa: BLE001 - can't compare: measure development instead
+        print(f"forwarding check failed ({str(e)[:120]}): measure development")
+        return None
+    if not same:
+        print("development differs from the deployed branch (a teammate's merge?): measure it")
+        return None
+    journal.add({"id": f"forward-{cand}", "time": journal.stamp(), "kind": "baseline", "label": cand,
+                 "file": str(journal.runs_file(cand).relative_to(journal.REPO)),
+                 "summary": f"baseline forwarded from {cand}: development has the same prompt, tools and initial message",
+                 "result": "no re-measure"})
+    return cand
+
+
+async def _new_baseline(rec: dict, cand: str, holdout_cand: str | None, repeats: int) -> tuple[str, str]:
+    fwd = await _forwarded(rec, cand, holdout_cand)
+    if fwd:
+        _say(f"baseline forwarded: `{fwd}` (same config as development now)")
+        return fwd, holdout_cand or f"{fwd}-holdout"
+    base = await _baseline(repeats)
+    holdout_base = f"{base}-holdout"
+    if USE_HOLDOUT and not _has_runs(holdout_base):
+        _say(f"measure {holdout_base} on development-branch")
+        await _measure(holdout_base, hr.DEV_BRANCH_ID, repeats, "H-")
+    return base, holdout_base
+
+
+async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: str | None, arch: list[str] | None = None,
+               depth: int = 2) -> None:
     spent = 0.0
     n = len([e for e in journal.load() if e["kind"] == "change"])  # continue numbering across restarts
     base = base or await _baseline(repeats)
@@ -153,50 +284,68 @@ async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: st
             holdout_base = res["deployed"]["holdout"] or holdout_base
             _say(f"architecture {res['winner']['archetype']} deployed: baseline now `{base}`")
 
-    problems, problem_no = None, 0
-    pending = _pending_change()
-    if pending and not _late():
-        _say(f"resume: measure and decide the pending change on {pending['branch_name']}")
-        result, holdout_cand = await _test_and_decide(pending, n, base, holdout_base, repeats, do_ship)
-        spent += result.get("judge_cost_usd", 0)
-        if result["outcome"] == "deployed":
-            base = await _baseline(repeats)  # development changed: measure what is live now
-            holdout_base = f"{base}-holdout"
-        cycles -= 1
+    inflight: deque[Candidate] = deque()
+    flushed: list[Candidate] = []  # awaited before returning, so their started runs finish and get logged
+    problems, problem_no, diag_file, issued, why = None, 0, None, 0, None
+    if not _late():
+        for rec in _pending_changes(base)[:max(cycles, 0)]:
+            n += 1; issued += 1
+            c = Candidate(n, rec.get("problem_no"), rec["problem"], base, rec.get("diagnosis"))
+            c.task = asyncio.create_task(_resume(c, rec, holdout_base, repeats))
+            inflight.append(c)
 
-    for _ in range(cycles):
-        if _late():
-            _say(f"past {DEADLINE}: stop"); break
-        if spent >= budget:
-            _say(f"budget ${budget} reached (${spent:.2f}): stop"); break
+    try:
+        while True:
+            if _late():
+                why = f"past {DEADLINE}: stop"; break
+            # Issue: keep up to `depth` candidates in flight.
+            while len(inflight) < depth and issued < cycles and spent < budget and not _late():
+                if problems is None or problem_no >= len(problems):
+                    if inflight:
+                        break  # re-diagnose only after every candidate is decided: the diagnosis reads their outcome
+                    _say(f"diagnose {base}")
+                    d = await diagnose_step.diagnose(base, hr.DEV_BRANCH_ID)
+                    spent += diagnose_step.LAST.get("cost_usd", 0)
+                    diag_file = diagnose_step.LAST.get("file")
+                    problems, problem_no = d.problems, 0
+                    if not problems:
+                        why = "no backed problem left: stop"; break
+                problem_no += 1; n += 1; issued += 1
+                c = Candidate(n, problem_no, problems[problem_no - 1].title, base, diag_file)
+                c.task = asyncio.create_task(_prepare_and_execute(c, holdout_base, repeats))
+                inflight.append(c)
+                _say(f"cycle {n} issued ({len(inflight)} in flight): problem {problem_no}: {c.title}")
+            if not inflight:
+                why = why or (f"budget ${budget} reached (${spent:.2f}): stop" if spent >= budget else "cycles done"); break
 
-        if problems is None or problem_no >= len(problems):
-            _say(f"diagnose {base}")
-            d = await diagnose_step.diagnose(base, hr.DEV_BRANCH_ID)
-            spent += diagnose_step.LAST.get("cost_usd", 0)
-            problems, problem_no = d.problems, 0
-            if not problems:
-                _say("no backed problem left: stop"); break
+            # Retire the oldest candidate, in issue order.
+            c = inflight.popleft()
+            rec = await c.task
+            spent += rec.get("cost_usd", 0)
+            if not rec.get("branch_id"):
+                _say(f"{c.cand}: change not applied ({rec['status']}): next problem"); continue
+            result, holdout_cand = await _retire(rec, c.cand, rec.get("holdout_cand"), base, holdout_base, repeats, do_ship)
+            spent += result.get("judge_cost_usd", 0)
+            print(f"spent so far: ${spent:.2f} · {pool_step.POOL.line()}")
 
-        problem_no += 1
-        n += 1
-        _say(f"cycle {n}: change for problem {problem_no}: {problems[problem_no - 1].title}")
-        rec = await change_step.change(base, problem_no)
-        spent += rec.get("cost_usd", 0)
-        if not rec.get("branch_id"):
-            _say(f"change not applied ({rec['status']}): next problem"); continue
-
-        result, holdout_cand = await _test_and_decide(rec, n, base, holdout_base, repeats, do_ship)
-        spent += result.get("judge_cost_usd", 0)
-        print(f"spent so far: ${spent:.2f}")
-
-        if result["outcome"] == "deployed":
-            # development-branch changed: the next change is compared with a fresh measurement of it.
-            base = await _baseline(repeats)
-            holdout_base = f"{base}-holdout"
-            problems = None
-    _say(f"loop done · spent ${spent:.2f} · baseline now `{base}`")
-
+            if result["outcome"] == "deployed":
+                # development-branch changed: younger candidates are stale, the next diagnosis starts from it.
+                _flush(list(inflight), c)
+                flushed += inflight
+                inflight.clear()
+                base, holdout_base = await _new_baseline(rec, c.cand, holdout_cand, repeats)
+                problems = None
+    finally:
+        for c in inflight:  # stopped early (deadline or a crash): start no more runs
+            c.stop.set()
+            c.task.cancel()
+    if flushed:
+        _say(f"wait for {len(flushed)} flushed candidate(s) to finish the runs they started")
+        done = await asyncio.gather(*(c.task for c in flushed), return_exceptions=True)
+        spent += sum(r.get("cost_usd", 0) for r in done if isinstance(r, dict))
+    if why:
+        _say(why)
+    _say(f"loop done · spent ${spent:.2f} · baseline now `{base}` · {pool_step.POOL.line()}")
 
 def main() -> None:
     p = argparse.ArgumentParser()
@@ -208,14 +357,18 @@ def main() -> None:
     p.add_argument("--arch", nargs="*", metavar="ARCHETYPE",
                    help="run an architecture search first; no names = all archetypes (see arch.py --list)")
     p.add_argument("--holdout", action="store_true", help="measure the H- holdout buyers and require them in the gate")
+    p.add_argument("--depth", type=int, default=2, help="candidates in flight at once (1 = the old sequential loop)")
+    p.add_argument("--forward", action="store_true",
+                   help="after a deploy, reuse the winner's batch as the baseline when development has the same config")
     a = p.parse_args()
-    global USE_HOLDOUT
+    global USE_HOLDOUT, FORWARD_BASELINE
     USE_HOLDOUT = a.holdout
+    FORWARD_BASELINE = a.forward
     arch = None
     if a.arch is not None:
         import arch as arch_step
         arch = a.arch or sorted(arch_step.ARCHETYPES)
-    asyncio.run(loop(a.cycles, a.budget, a.repeats, a.ship, a.base, arch))
+    asyncio.run(loop(a.cycles, a.budget, a.repeats, a.ship, a.base, arch, max(a.depth, 1)))
 
 
 if __name__ == "__main__":

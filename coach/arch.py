@@ -39,6 +39,7 @@ import context
 import decide as decide_step
 import hr
 import journal
+import pool as pool_step
 
 load_dotenv(journal.REPO / ".env")
 
@@ -313,7 +314,7 @@ async def propose_and_apply(s, name: str, base: str, dry_apply: bool = False) ->
     selling = await asyncio.to_thread(change_step._selling_runs, base)
     spec = None
     for attempt in (1, 2, 3):
-        resp = client.messages.parse(model=change_step.MODEL, max_tokens=16000, system=SYSTEM, messages=messages,
+        resp = await asyncio.to_thread(client.messages.parse, model=change_step.MODEL, max_tokens=16000, system=SYSTEM, messages=messages,
                                      output_format=ArchSpec, output_config={"effort": change_step.EFFORT})
         if resp.stop_reason == "refusal":
             raise RuntimeError(f"model refused: {resp.stop_details}")
@@ -321,7 +322,7 @@ async def propose_and_apply(s, name: str, base: str, dry_apply: bool = False) ->
         cost += resp.usage.input_tokens / 1e6 * change_step.PRICE_IN + resp.usage.output_tokens / 1e6 * change_step.PRICE_OUT
         errors = _guard(spec, arch, cfg, facts, old_initial)
         if not errors:
-            pc, pc_cost = change_step.precheck(spec, _diff_all(spec, cfg, old_initial), selling)
+            pc, pc_cost = await asyncio.to_thread(change_step.precheck, spec, _diff_all(spec, cfg, old_initial), selling)
             cost += pc_cost
             checks.append(pc.model_dump())
             if pc.veto:
@@ -387,6 +388,20 @@ async def _workflow_record(s, name: str, base: str) -> dict:
     return record
 
 
+async def _safe_propose(s, name: str, base: str) -> dict:
+    """propose_and_apply, but one archetype's crash doesn't take the others down with it."""
+    try:
+        return await propose_and_apply(s, name, base)
+    except Exception as e:  # noqa: BLE001 - recorded as a rejection, never measured or shipped
+        print(f"[{name}] failed: {e}")
+        arch = ARCHETYPES[name]
+        return {"kind": "arch", "archetype": name, "label": base, "diagnosis": None, "problem_no": None,
+                "problem": f"architecture: {name}", "hypothesis": arch["hypothesis"], "model": change_step.MODEL,
+                "effort": None, "cost_usd": 0.0, "guard_errors": [f"failed: {str(e)[:300]}"], "prechecks": [],
+                "branch_name": "(none)", "branch_id": None, "diff": "", "status": "rejected (error)",
+                "spec": {"summary": "", "rationale": ""}}
+
+
 def _save(folder, rnd: int, t: str, name: str, record: dict) -> str:
     out = folder / f"{rnd}_{t}_arch-{name}"
     out.with_suffix(".json").write_text(json.dumps(record, indent=1, ensure_ascii=False))
@@ -416,14 +431,29 @@ async def search(names: list[str], base: str, repeats: int, do_ship: bool, dry: 
     rnd = journal.next_round(folder)
     t = journal.stamp()
     results = []
+    # Pipelined: all archetypes are proposed and applied at once (model calls run in threads), then all
+    # their batches share the test pool at once, then each is decided in order (no ship here).
     async with hr.connect() as s:
-        recs = [await propose_and_apply(s, n, base) for n in names]
+        recs = await asyncio.gather(*(_safe_propose(s, n, base) for n in names))
     for rec in recs:
         rec["file"] = _save(folder, rnd, t, rec["archetype"], rec)
+    measured = [r for r in recs if r.get("branch_id") and not dry]
+    holdouts = await asyncio.gather(*(
+        run_step._execute(rec, f"carch{rnd}-{rec['archetype']}", f"{base}-holdout", repeats,
+                          pool_step.CANDIDATE + i) for i, rec in enumerate(measured)), return_exceptions=True)
+    holdout_of = {}
+    for rec, h in zip(measured, holdouts):
+        if isinstance(h, BaseException):  # its batch failed: not decided, never shipped; the others go on
+            print(f"[{rec['archetype']}] measure failed: {h}")
+            rec["status"] = "measure failed"
+        else:
+            holdout_of[rec["archetype"]] = h
+    measured = [r for r in measured if r["archetype"] in holdout_of]
+    for rec in recs:
         res = None
-        if rec.get("branch_id") and not dry:
-            n_label = f"arch{rnd}-{rec['archetype']}"
-            res, _ = await run_step._test_and_decide(rec, n_label, base, f"{base}-holdout", repeats, do_ship=False)
+        if rec in measured:
+            res, _ = await run_step._retire(rec, f"carch{rnd}-{rec['archetype']}", holdout_of[rec["archetype"]],
+                                            base, f"{base}-holdout", repeats, do_ship=False)
         results.append({"archetype": rec["archetype"], "branch": rec["branch_name"], "status": rec["status"],
                         "cost_usd": rec["cost_usd"], "file": rec["file"], "decision": res})
 

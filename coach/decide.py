@@ -199,7 +199,7 @@ async def decide(change_path: str, compare_path: str, do_ship: bool, require_hol
     async with hr.connect() as s:
         import context
         facts = await context.nimbus_facts(s)
-        verdict, cost = judge(change, cmp, facts)
+        verdict, cost = await asyncio.to_thread(judge, change, cmp, facts)
         print(f"JUDGE veto={verdict.veto} ${cost:.3f}", *(f"\n  - {r}" for r in verdict.reasons))
 
         late = datetime.now().strftime("%H:%M") > DEADLINE

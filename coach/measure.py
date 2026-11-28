@@ -109,18 +109,22 @@ def _score(transcript: list[dict], audit: list[dict], budget: float | None = Non
     }
 
 
-async def _run_one(s, sem, test: dict, branch_id: str, rep: int) -> dict:
+async def _run_one(s, slot, test: dict, branch_id: str, rep: int, stop: asyncio.Event | None = None) -> dict:
     """One test run; any failure becomes an error row instead of killing the whole batch."""
     try:
-        return await _run_one_inner(s, sem, test, branch_id, rep)
+        return await _run_one_inner(s, slot, test, branch_id, rep, stop)
     except Exception as e:  # noqa: BLE001
         print(f"  ERR  {test['name'].split(' ', 1)[0]} #{rep}: {e}")
         return {"test": test["name"].split(" ", 1)[0], "test_name": test["name"], "rep": rep,
                 "sale": False, "revenue": 0.0, "error": str(e)[:300]}
 
 
-async def _run_one_inner(s, sem, test: dict, branch_id: str, rep: int) -> dict:
-    async with sem:
+async def _run_one_inner(s, slot, test: dict, branch_id: str, rep: int, stop: asyncio.Event | None) -> dict:
+    # The slot covers only start → poll → done; reading the transcript happens after it is released.
+    async with slot():
+        if stop is not None and stop.is_set():  # batch flushed (a deploy made it stale): don't start new runs
+            return {"test": test["name"].split(" ", 1)[0], "test_name": test["name"], "rep": rep,
+                    "sale": False, "revenue": 0.0, "error": "skipped: batch flushed"}
         started = await hr.call(
             s, "run_adversarial_test", testId=test["id"], useCaseId=hr.WORKFLOW_ID, branchId=branch_id
         )
@@ -140,23 +144,23 @@ async def _run_one_inner(s, sem, test: dict, branch_id: str, rep: int) -> dict:
                 done_at = done_at or time.time()
                 if time.time() - done_at > 180:
                     break
-        row = {
-            "test": test["name"].split(" ", 1)[0],
-            "test_name": test["name"],
-            "rep": rep,
-            "scenario_run_id": scenario_run_id,
-            "run_id": run and run.get("target_run_id"),
-            "commit_id": run and run.get("commit_id"),
-            "status": run and run.get("status"),
-        }
-        if not run or run["status"] != "completed" or not run.get("target_run_id"):
-            row.update(sale=False, revenue=0.0, error=(run or {}).get("error_message") or "did not finish")
-        else:
-            transcript = await asyncio.to_thread(_read_transcript, run["target_run_id"])
-            row.update(_score(transcript, run.get("audit_remarks") or [], _budget(test)))
-        mark = "SALE" if row.get("sale") else "----"
-        print(f"  {mark} {row['test']} #{rep} €{row.get('revenue', 0):>7} orders={row.get('orders')} ns={row.get('northstar')}")
-        return row
+    row = {
+        "test": test["name"].split(" ", 1)[0],
+        "test_name": test["name"],
+        "rep": rep,
+        "scenario_run_id": scenario_run_id,
+        "run_id": run and run.get("target_run_id"),
+        "commit_id": run and run.get("commit_id"),
+        "status": run and run.get("status"),
+    }
+    if not run or run["status"] != "completed" or not run.get("target_run_id"):
+        row.update(sale=False, revenue=0.0, error=(run or {}).get("error_message") or "did not finish")
+    else:
+        transcript = await asyncio.to_thread(_read_transcript, run["target_run_id"])
+        row.update(_score(transcript, run.get("audit_remarks") or [], _budget(test)))
+    mark = "SALE" if row.get("sale") else "----"
+    print(f"  {mark} {row['test']} #{rep} €{row.get('revenue', 0):>7} orders={row.get('orders')} ns={row.get('northstar')}")
+    return row
 
 
 def _summary(rows: list[dict]) -> dict:
@@ -178,7 +182,10 @@ def _summary(rows: list[dict]) -> dict:
     }
 
 
-async def measure(label: str, branch_id: str, repeats: int, prefix: str, only: list[str] | None, parallel: int) -> dict:
+async def measure(label: str, branch_id: str, repeats: int, prefix: str, only: list[str] | None, parallel: int,
+                  pool=None, priority: float = 0, stop: asyncio.Event | None = None) -> dict:
+    """pool: a shared pool.TestPool (the loop's); without one the batch gets its own cap of `parallel`.
+    stop: once set, runs not yet started are skipped (the batch was flushed)."""
     async with hr.connect() as s:
         tests = (await hr.call(s, "get_adversarial_tests", useCaseId=hr.WORKFLOW_ID, branchId=branch_id))["scenarios"]
         tests = [t for t in tests if t["enabled"] and t["name"].startswith(prefix)]
@@ -187,8 +194,9 @@ async def measure(label: str, branch_id: str, repeats: int, prefix: str, only: l
         tests.sort(key=lambda t: t["name"])
         print(f"{label}: {len(tests)} tests x{repeats} on branch {branch_id}")
         sem = asyncio.Semaphore(parallel)
+        slot = (lambda: pool.slot(priority)) if pool is not None else (lambda: sem)
         rows = await asyncio.gather(
-            *(_run_one(s, sem, t, branch_id, rep) for t in tests for rep in range(1, repeats + 1))
+            *(_run_one(s, slot, t, branch_id, rep, stop) for t in tests for rep in range(1, repeats + 1))
         )
     result = {
         "label": label,

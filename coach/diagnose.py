@@ -128,7 +128,8 @@ async def diagnose(label: str, branch_id: str) -> Diagnosis:
 
     client = anthropic.Anthropic()
     print(f"diagnosing {label} with {MODEL} (effort {EFFORT}) …")
-    resp = client.messages.parse(
+    resp = await asyncio.to_thread(  # in a thread: the HR test runs keep going meanwhile
+        client.messages.parse,
         model=MODEL,
         max_tokens=16000,
         system=SYSTEM,
