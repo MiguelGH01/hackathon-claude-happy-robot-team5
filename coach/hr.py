@@ -15,6 +15,7 @@ from urllib.parse import parse_qs, urlparse
 from mcp import ClientSession
 from mcp.client.auth import OAuthClientProvider, TokenStorage
 from mcp.client.streamable_http import streamable_http_client
+from mcp.shared.exceptions import MCPError
 from mcp.shared._httpx_utils import create_mcp_http_client
 from mcp.shared.auth import (
     AuthorizationCodeResult,
@@ -116,9 +117,21 @@ async def connect():
                 yield session
 
 
-async def call(session: ClientSession, tool: str, **args):
-    """Call a tool and return its JSON result (or raw text if it isn't JSON)."""
-    res = await session.call_tool(tool, args)
+async def call(session: ClientSession, tool: str, retries: int = 4, **args):
+    """Call a tool and return its JSON result (or raw text if it isn't JSON).
+
+    Transient server errors (HappyRobot answering an error mid-batch) are retried with backoff.
+    """
+    for attempt in range(retries + 1):
+        try:
+            res = await session.call_tool(tool, args)
+            break
+        except MCPError as e:
+            if attempt == retries:
+                raise
+            wait = 3 * 2 ** attempt
+            print(f"  ! {tool}: {e} — retry in {wait}s")
+            await asyncio.sleep(wait)
     if getattr(res, "isError", False) or getattr(res, "is_error", False):
         raise RuntimeError(f"{tool} failed: {res.content}")
     if getattr(res, "structuredContent", None):

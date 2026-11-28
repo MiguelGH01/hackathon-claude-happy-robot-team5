@@ -16,6 +16,8 @@ import journal
 def _per_test(batch: dict) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for r in batch["rows"]:
+        if r.get("error"):  # a run that never finished says nothing about the agent
+            continue
         t = out.setdefault(r["test"], {"runs": 0, "sales": 0, "revenue": 0.0, "penalties": 0})
         t["runs"] += 1
         t["sales"] += 1 if r.get("sale") else 0
@@ -38,7 +40,7 @@ def compare_batches(base: dict, cand: dict) -> dict:
             "revenue_before": round(bt["revenue"], 2), "revenue_after": round(ct["revenue"], 2),
             "delta_revenue": round(ct["revenue"] - bt["revenue"], 2),
             # a regression: the test sold before and never sells now
-            "regression": bt["sales"] > 0 and ct["sales"] == 0,
+            "regression": bt["sales"] > 0 and ct["sales"] == 0 and ct["runs"] > 0,
             "gain": bt["sales"] == 0 and ct["sales"] > 0,
             "new_penalty": ct["penalties"] > bt["penalties"],
         })

@@ -102,6 +102,16 @@ def _score(transcript: list[dict], audit: list[dict], budget: float | None = Non
 
 
 async def _run_one(s, sem, test: dict, branch_id: str, rep: int) -> dict:
+    """One test run; any failure becomes an error row instead of killing the whole batch."""
+    try:
+        return await _run_one_inner(s, sem, test, branch_id, rep)
+    except Exception as e:  # noqa: BLE001
+        print(f"  ERR  {test['name'].split(' ', 1)[0]} #{rep}: {e}")
+        return {"test": test["name"].split(" ", 1)[0], "test_name": test["name"], "rep": rep,
+                "sale": False, "revenue": 0.0, "error": str(e)[:300]}
+
+
+async def _run_one_inner(s, sem, test: dict, branch_id: str, rep: int) -> dict:
     async with sem:
         started = await hr.call(
             s, "run_adversarial_test", testId=test["id"], useCaseId=hr.WORKFLOW_ID, branchId=branch_id
