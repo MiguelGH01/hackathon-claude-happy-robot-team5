@@ -123,11 +123,13 @@ but not tests.
 | `triage-run` | One run went wrong → why, and what to change |
 | `improve-agent` | Coach playbook: backed problem → branch, change, compare, ship or roll back, log |
 | `demo-recap` | Before/after story from `CHANGELOG.md`, for the demo |
-| `open-pr` | Commit, push and open a GitHub PR fast |
+| `push` | Commit to main, pull with rebase, resolve conflicts, push |
 
 ## Git
 
-- GitHub account **MiguelGH01** (this folder's `.envrc` sets `GH_TOKEN`;
-  Claude's Bash doesn't load direnv → prefix
+- **Commit straight to `main`, no PRs.** Everyone has write access. Before
+  every push: `git pull --rebase origin main`, resolve conflicts keeping
+  everyone's work, then push (the `push` skill does it). Never force-push.
+- On Migui's machine: GitHub account **MiguelGH01** (this folder's `.envrc`
+  sets `GH_TOKEN`; Claude's Bash doesn't load direnv → prefix
   `GH_TOKEN=$(gh auth token --user MiguelGH01)` for push / `gh`).
-- Hackathon: short-lived branches, small PRs, merge fast.
