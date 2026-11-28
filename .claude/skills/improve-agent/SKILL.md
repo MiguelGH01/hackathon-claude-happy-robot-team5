@@ -51,3 +51,5 @@ Never change tool names/parameters, the catalog or the 20 public tests.
   "needs a human".
 - Either way, add an entry to `CHANGELOG.md` (evidence with run ids, exact
   change, public and holdout before → after, regressions).
+- Also write or update the experiment record `experiments/E<nnn>-<slug>.md`
+  (format in `experiments/README.md`) and its row in `experiments/index.md`.

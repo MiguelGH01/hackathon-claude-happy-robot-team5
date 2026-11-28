@@ -116,6 +116,19 @@ but not tests.
 6. **One source.** A rule lives in one place of the prompt; before adding,
    check nothing already says it (or contradicts it).
 
+## Experiments (read before changing anything)
+
+Every coach test is recorded in `experiments/`: one file per experiment with
+machine-readable front matter (hypothesis, change, branch/commit, measured
+batches, side effects, verdict, next) and a short body. Format and rules:
+`experiments/README.md`. Start from `experiments/index.md`. Every change to
+the sales agent gets an `E<nnn>` file; numbers come from `dashboard/data/`.
+Metric note: E000-E004 and the Coach Scoreboard measure the **monthly fee
+per buyer** (an earlier metric). The scoring metric is counted sales and value
+as defined in "How we're scored" and used in `CHANGELOG.md`; compare
+experiments only with experiments, and state the metric when you quote one.
+Team setup and workflow: `docs/TEAM.md`.
+
 ## Skills here
 
 | Skill | Use |
@@ -125,6 +138,8 @@ but not tests.
 | `improve-agent` | Coach playbook: backed problem → branch, change, compare, ship or roll back, log |
 | `demo-recap` | Before/after story from `CHANGELOG.md`, for the demo |
 | `push` | Commit to main, pull with rebase, resolve conflicts, push |
+| `dashboard-refresh` | Pull buyer runs from every HappyRobot branch (`dashboard/collect.py`) and refresh the team's Coach Scoreboard |
+| `coach-cycle` | **Legacy**: the first, skills-based coach (cycles 0-3 in `experiments/`). Superseded by `coach/run.py`; `coach/loop.sh` only runs with `COACH_LEGACY=1` |
 
 ## Git
 
@@ -141,3 +156,15 @@ but not tests.
 - On Migui's machine: GitHub account **MiguelGH01** (this folder's `.envrc`
   sets `GH_TOKEN`; Claude's Bash doesn't load direnv → prefix
   `GH_TOKEN=$(gh auth token --user MiguelGH01)` for push / `gh`).
+- **No push without a subagent review.** Before every `git push`, review the
+  diff since `origin/main` with subagents launched in parallel (Agent tool),
+  one per lens:
+  1. **Correctness**: bugs, broken scripts, wrong numbers, paths that don't exist.
+  2. **Secrets & privacy**: API keys, `.env`, tokens, emails/personal data, raw
+     transcripts or recordings in tracked files.
+  3. **Hackathon rules**: no hand edits of the sales agent, every coach change
+     logged in `CHANGELOG.md` with run evidence, English only.
+  Fix every blocking finding (or drop the change) before pushing, and end the
+  commit message with a `Reviewed by subagents:` line giving each lens's
+  outcome. This applies to every push, including small fixes and data refreshes
+  (the `push` skill includes it).

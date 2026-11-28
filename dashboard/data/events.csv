@@ -1,0 +1,7 @@
+coach,cycle,date,time,decision
+team,v1,,12:10,starting agent (baseline)
+first,c0,2026-11-28,,baseline
+first,c1,2026-11-28,10:32,candidate (awaiting PR approval)
+first,c2,2026-11-28,10:37,candidate (awaiting PR approval)
+first,c3,2026-11-28,10:43,candidate (awaiting PR approval)
+first,c3,2026-11-28,11:10,regression found (review)

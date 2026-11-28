@@ -25,8 +25,14 @@ is not protected. Never force-push.
    - Code: make it run with both changes.
    - `git add <file>` then `git rebase --continue`. If it gets messy,
      `git rebase --abort` and ask.
-6. **Push:** `git push origin main`. Rejected because someone pushed meanwhile
-   → back to step 4.
+6. **Subagent review (mandatory, CLAUDE.md → Git).** Launch three reviewers
+   in parallel with the Agent tool on `git diff origin/main...HEAD`:
+   correctness, secrets & privacy, hackathon rules. Fix blocking findings
+   and amend or add a commit; end the commit message with
+   `Reviewed by subagents: correctness <ok|fixed …>, secrets <…>, rules <…>`.
+   No review, no push.
+7. **Push:** `git push origin main`. Rejected because someone pushed meanwhile
+   → back to step 4 (review again only if the rebase changed your diff).
 
 On Migui's machine, prefix git push with the MiguelGH01 token (Claude's Bash
 doesn't load direnv):
@@ -37,5 +43,5 @@ GH_TOKEN=$(gh auth token --user MiguelGH01) git -c credential.helper= -c 'creden
 
 Teammates push with their own GitHub credentials.
 
-7. **Report** in one line: commit hash and what went in. Say if a conflict
+8. **Report** in one line: commit hash and what went in. Say if a conflict
    was resolved and how.

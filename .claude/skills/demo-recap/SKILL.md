@@ -11,6 +11,8 @@ Adapted from ShowMe's recap. Same shape every time, plain language, short.
 - `CHANGELOG.md` (each `improve-agent` change) and `reviews/*.md` (each
   `analyze-runs` output).
 - `get_adversarial_test_runs` / `view_run` for current numbers.
+- `experiments/index.md` (one record per test: hypothesis, change, result) and
+  the Coach Scoreboard (`dashboard/ARTIFACT_URL`, data in `dashboard/data/`).
 - `git log` for what was built in the reviewer itself.
 
 ## Output
