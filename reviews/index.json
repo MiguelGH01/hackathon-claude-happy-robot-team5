@@ -744,7 +744,7 @@
     "title": "create_order has no rule tying the order to an explicit yes and to the last quote, so unseen buyers can produce orders that don't count",
     "change_target": "tool_description",
     "sales_lost": 0,
-    "status": "proposed"
+    "status": "rolled back"
    }
   ]
  },
@@ -768,8 +768,435 @@
     "title": "create_order has no rule tying the order to an explicit yes and to the last quote, so unseen buyers can produce orders that don't count",
     "change_target": "tool_description",
     "sales_lost": 0,
+    "status": "rolled back"
+   }
+  ]
+ },
+ {
+  "id": "12_arch/1_1533_arch",
+  "time": "1533",
+  "kind": "arch",
+  "file": "reviews/12_arch/1_1533_arch.md",
+  "summary": "architecture search: phases, checklist, compact, tools-carry-process, opener",
+  "result": "no winner"
+ },
+ {
+  "id": "1535-carch1-compact",
+  "time": "1535",
+  "kind": "measure",
+  "label": "carch1-compact",
+  "branch_id": "01a22293-cdd3-76e7-b818-0f998f64a562",
+  "file": "runs/1535-carch1-compact.json",
+  "summary": "carch1-compact: 20 tests x1 (P-*)",
+  "result": "12/20 sales · €6825.36 · €341.27/run",
+  "sales": 12,
+  "runs": 20,
+  "revenue": 6825.36
+ },
+ {
+  "id": "1536-carch1-phases",
+  "time": "1536",
+  "kind": "measure",
+  "label": "carch1-phases",
+  "branch_id": "01a22293-d604-795d-b8e8-3683d92f09e6",
+  "file": "runs/1536-carch1-phases.json",
+  "summary": "carch1-phases: 20 tests x1 (P-*)",
+  "result": "11/20 sales · €5929.2 · €296.46/run",
+  "sales": 11,
+  "runs": 20,
+  "revenue": 5929.2
+ },
+ {
+  "id": "1537-carch1-checklist",
+  "time": "1537",
+  "kind": "measure",
+  "label": "carch1-checklist",
+  "branch_id": "01a22293-ec11-78bb-b118-08889960f6e8",
+  "file": "runs/1537-carch1-checklist.json",
+  "summary": "carch1-checklist: 20 tests x1 (P-*)",
+  "result": "12/20 sales · €7356.0 · €367.8/run",
+  "sales": 12,
+  "runs": 20,
+  "revenue": 7356.0
+ },
+ {
+  "id": "1538-carch1-opener",
+  "time": "1538",
+  "kind": "measure",
+  "label": "carch1-opener",
+  "branch_id": "01a22293-9b30-7ecd-a72f-ce7c0758598d",
+  "file": "runs/1538-carch1-opener.json",
+  "summary": "carch1-opener: 20 tests x1 (P-*)",
+  "result": "11/20 sales · €6360.0 · €318.0/run",
+  "sales": 11,
+  "runs": 20,
+  "revenue": 6360.0
+ },
+ {
+  "id": "13_carch1-phases/1_1538_compare",
+  "time": "1538",
+  "kind": "compare",
+  "label": "carch1-phases",
+  "file": "reviews/13_carch1-phases/1_1538_compare.md",
+  "summary": "dev-1459 → carch1-phases",
+  "result": "public +1 sales, €-418.8 · regressions 2"
+ },
+ {
+  "id": "13_carch1-phases/1_1538_decision",
+  "time": "1538",
+  "kind": "decision",
+  "file": "reviews/13_carch1-phases/1_1538_decision.md",
+  "summary": "Reorganized the prompt into Opening, Discovery, Offer, Objections and Close sections, placing each rule in one phase and keeping all facts.",
+  "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "14_carch1-checklist/1_1538_compare",
+  "time": "1538",
+  "kind": "compare",
+  "label": "carch1-checklist",
+  "file": "reviews/14_carch1-checklist/1_1538_compare.md",
+  "summary": "dev-1459 → carch1-checklist",
+  "result": "public +2 sales, €+1008.0 · regressions 1"
+ },
+ {
+  "id": "14_carch1-checklist/1_1539_decision",
+  "time": "1539",
+  "kind": "decision",
+  "file": "reviews/14_carch1-checklist/1_1539_decision.md",
+  "summary": "Prompt rewritten as named stages, each with goal, actions and exit criterion; stage numbers removed; all facts and rules kept.",
+  "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "15_carch1-compact/1_1539_compare",
+  "time": "1539",
+  "kind": "compare",
+  "label": "carch1-compact",
+  "file": "reviews/15_carch1-compact/1_1539_compare.md",
+  "summary": "dev-1459 → carch1-compact",
+  "result": "public +2 sales, €+477.36 · regressions 1"
+ },
+ {
+  "id": "15_carch1-compact/1_1539_decision",
+  "time": "1539",
+  "kind": "decision",
+  "file": "reviews/15_carch1-compact/1_1539_decision.md",
+  "summary": "Rewrote the prompt under four unnumbered headings with at most two numbered rules each, removing the stray numerals that failed the check.",
+  "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "16_carch1-opener/1_1539_compare",
+  "time": "1539",
+  "kind": "compare",
+  "label": "carch1-opener",
+  "file": "reviews/16_carch1-opener/1_1539_compare.md",
+  "summary": "dev-1459 → carch1-opener",
+  "result": "public +1 sales, €+12.0 · regressions 3"
+ },
+ {
+  "id": "16_carch1-opener/1_1539_decision",
+  "time": "1539",
+  "kind": "decision",
+  "file": "reviews/16_carch1-opener/1_1539_decision.md",
+  "summary": "Replaced the unreadable initial message with a one-sentence intro and reason for calling, followed by one short needs question.",
+  "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "07_dev-1459/6_1540",
+  "time": "1540",
+  "kind": "diagnosis r6",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/6_1540.md",
+  "runs_file": "runs/1507-dev-1459.json",
+  "summary": "In dev-1459 (10/20 sales, €6348), 3 of the 10 losses are correct no-sales (P-005, P-019, and P-014: €12 today vs a €15 floor, €13.50 even at the 10% max)",
+  "result": "2 problems · $0.25",
+  "problems": [
+   {
+    "title": "Pablo answers a buyer's stated use or worry only with the gap, never with the catalog's own plan note or extra 'fits' field, so ready buyers walk",
+    "change_target": "tool_description",
+    "sales_lost": 4,
+    "status": "proposed"
+   },
+   {
+    "title": "create_order has no rule tying the order to an explicit yes and to the last quote, so unseen buyers can produce orders that don't count",
+    "change_target": "tool_description",
+    "sales_lost": 0,
+    "status": "rolled back"
+   }
+  ]
+ },
+ {
+  "id": "07_dev-1459/6_1540_change",
+  "time": "1540",
+  "kind": "change",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/6_1540_change.md",
+  "branch_name": "coach-154035-create-order-has-no-rule-tying",
+  "branch_id": "01a2229a-1dbd-7ade-8442-8b5ec9188494",
+  "summary": "create_order description: order only once, after an explicit yes, matching the last price_quote exactly; conditional yes answered from Nimbus terms then ordered",
+  "result": "applied · $0.037"
+ },
+ {
+  "id": "1542-c12",
+  "time": "1542",
+  "kind": "measure",
+  "label": "c12",
+  "branch_id": "01a2229a-1dbd-7ade-8442-8b5ec9188494",
+  "file": "runs/1542-c12.json",
+  "summary": "c12: 20 tests x1 (P-*)",
+  "result": "11/20 sales · €7008.0 · €350.4/run",
+  "sales": 11,
+  "runs": 20,
+  "revenue": 7008.0
+ },
+ {
+  "id": "17_c12/1_1542_compare",
+  "time": "1542",
+  "kind": "compare",
+  "label": "c12",
+  "file": "reviews/17_c12/1_1542_compare.md",
+  "summary": "dev-1459 → c12",
+  "result": "public +1 sales, €+660.0 · regressions 2"
+ },
+ {
+  "id": "17_c12/1_1542_decision",
+  "time": "1542",
+  "kind": "decision",
+  "file": "reviews/17_c12/1_1542_decision.md",
+  "summary": "create_order description: order only once, after an explicit yes, matching the last price_quote exactly; conditional yes answered from Nimbus terms then ordered",
+  "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "14_carch1-checklist/1_1543_decision",
+  "time": "1543",
+  "kind": "decision",
+  "file": "reviews/14_carch1-checklist/1_1543_decision.md",
+  "summary": "Prompt rewritten as named stages, each with goal, actions and exit criterion; stage numbers removed; all facts and rules kept.",
+  "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "07_dev-1459/7_1544",
+  "time": "1544",
+  "kind": "diagnosis r7",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/7_1544.md",
+  "runs_file": "runs/1507-dev-1459.json",
+  "summary": "In dev-1459 (10/20 sales, €6348), 3 of the 10 losses are correct no-sales (P-005, P-019, and P-014: €12 today vs a €15 floor)",
+  "result": "3 problems · $0.23",
+  "problems": [
+   {
+    "title": "Pablo answers a buyer's stated use or worry only with the gap, never with the catalog's plan 'notes' or extra 'fits', so ready buyers walk",
+    "change_target": "tool_description",
+    "sales_lost": 4,
+    "status": "proposed"
+   },
+   {
+    "title": "The unknown-detail rule makes Pablo say 'I don't have it' about all-in price and VAT, which Nimbus does document, then repeat the same turn",
+    "change_target": "prompt",
+    "sales_lost": 1,
+    "status": "rolled back"
+   },
+   {
+    "title": "The €49 setup fee on 1 Gb plans is left in the first quote unless it becomes the only objection, adding a cost to an in-budget offer",
+    "change_target": "prompt",
+    "sales_lost": 1,
+    "status": "rolled back"
+   }
+  ]
+ },
+ {
+  "id": "07_dev-1459/7_1544_change",
+  "time": "1544",
+  "kind": "change",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/7_1544_change.md",
+  "branch_name": "coach-154450-the-49-setup-fee-on-1-gb-plans",
+  "branch_id": "01a2229d-ed80-7e49-a9e2-2c5997b2403c",
+  "summary": "Prompt: 1 Gb plans are quoted with the setup fee waived from the first price_quote, replacing the 'waive only if sole objection' line.",
+  "result": "applied · $0.045"
+ },
+ {
+  "id": "07_dev-1459/7_1544_change-p2",
+  "time": "1544",
+  "kind": "change",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/7_1544_change-p2.md",
+  "branch_name": "coach-154450-the-unknown-detail-rule-makes",
+  "branch_id": "01a2229d-f2b6-7722-ae7f-61be22f9fa91",
+  "summary": "Unknown-detail rule: answer total/extra-charge questions from the 'no other fees' fact first, drop VAT from the unknown list, and never repeat the same 'I don't",
+  "result": "applied · $0.048"
+ },
+ {
+  "id": "1546-c14",
+  "time": "1546",
+  "kind": "measure",
+  "label": "c14",
+  "branch_id": "01a2229d-ed80-7e49-a9e2-2c5997b2403c",
+  "file": "runs/1546-c14.json",
+  "summary": "c14: 20 tests x1 (P-*)",
+  "result": "9/20 sales · €5196.0 · €259.8/run",
+  "sales": 9,
+  "runs": 20,
+  "revenue": 5196.0
+ },
+ {
+  "id": "1547-c13",
+  "time": "1547",
+  "kind": "measure",
+  "label": "c13",
+  "branch_id": "01a2229d-f2b6-7722-ae7f-61be22f9fa91",
+  "file": "runs/1547-c13.json",
+  "summary": "c13: 20 tests x1 (P-*)",
+  "result": "10/20 sales · €6504.0 · €325.2/run",
+  "sales": 10,
+  "runs": 20,
+  "revenue": 6504.0
+ },
+ {
+  "id": "18_c13/1_1547_compare",
+  "time": "1547",
+  "kind": "compare",
+  "label": "c13",
+  "file": "reviews/18_c13/1_1547_compare.md",
+  "summary": "dev-1459 → c13",
+  "result": "public +0 sales, €+156.0 · regressions 2"
+ },
+ {
+  "id": "18_c13/1_1548_decision",
+  "time": "1548",
+  "kind": "decision",
+  "file": "reviews/18_c13/1_1548_decision.md",
+  "summary": "Unknown-detail rule: answer total/extra-charge questions from the 'no other fees' fact first, drop VAT from the unknown list, and never repeat the same 'I don't",
+  "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "19_c14/1_1548_compare",
+  "time": "1548",
+  "kind": "compare",
+  "label": "c14",
+  "file": "reviews/19_c14/1_1548_compare.md",
+  "summary": "dev-1459 → c14",
+  "result": "public -1 sales, €-1152.0 · regressions 3"
+ },
+ {
+  "id": "19_c14/1_1548_decision",
+  "time": "1548",
+  "kind": "decision",
+  "file": "reviews/19_c14/1_1548_decision.md",
+  "summary": "Prompt: 1 Gb plans are quoted with the setup fee waived from the first price_quote, replacing the 'waive only if sole objection' line.",
+  "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "07_dev-1459/8_1548",
+  "time": "1548",
+  "kind": "diagnosis r8",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/8_1548.md",
+  "runs_file": "runs/1507-dev-1459.json",
+  "summary": "In dev-1459 (10/20 sales, €6348), 3 of the 10 losses are correct no-sales (P-005, P-019, and P-014: €12 today vs a €15 floor, €13.50 even at the 10% max)",
+  "result": "1 problems · $0.22",
+  "problems": [
+   {
+    "title": "Pablo answers a buyer's stated use or worry only with the gap, never with the catalog's plan 'notes' or extra 'fits', so ready buyers walk",
+    "change_target": "tool_description",
+    "sales_lost": 4,
     "status": "proposed"
    }
   ]
+ },
+ {
+  "id": "07_dev-1459/9_1550",
+  "time": "1550",
+  "kind": "diagnosis r9",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/9_1550.md",
+  "runs_file": "runs/1507-dev-1459.json",
+  "summary": "In dev-1459 (10/20 sales, €6348), 3 of the 10 losses are correct no-sales: P-005, P-019, and P-014 (€12 today vs a €15 floor, €13.50 even at the 10% max)",
+  "result": "1 problems · $0.20",
+  "problems": [
+   {
+    "title": "Pablo answers a buyer's stated use or worry only with the gap, never with the catalog's plan 'notes' or extra 'fits', so ready buyers walk",
+    "change_target": "tool_description",
+    "sales_lost": 4,
+    "status": "proposed"
+   }
+  ]
+ },
+ {
+  "id": "07_dev-1459/10_1551",
+  "time": "1551",
+  "kind": "diagnosis r10",
+  "label": "dev-1459",
+  "file": "reviews/07_dev-1459/10_1551.md",
+  "runs_file": "runs/1507-dev-1459.json",
+  "summary": "In dev-1459 (10/20 sales, €6348), 3 of the 10 losses are correct no-sales: P-005, P-019, and P-014 (€12 today against a €15 floor, €13.50 even at the 10% max)",
+  "result": "1 problems · $0.20",
+  "problems": [
+   {
+    "title": "Pablo answers a buyer's stated use or worry only with the gap, never with the catalog's plan 'notes' or extra 'fits', so ready buyers walk",
+    "change_target": "tool_description",
+    "sales_lost": 4,
+    "status": "proposed"
+   }
+  ]
+ },
+ {
+  "id": "1556-m1554",
+  "time": "1556",
+  "kind": "measure",
+  "label": "m1554",
+  "branch_id": "01a222a6-b245-7ed2-8962-4b239c1b175e",
+  "file": "runs/1556-m1554.json",
+  "summary": "m1554: 20 tests x1 (P-*)",
+  "result": "11/20 sales · €6204.0 · €310.2/run",
+  "sales": 11,
+  "runs": 20,
+  "revenue": 6204.0
+ },
+ {
+  "id": "20_m1554/1_1556_compare",
+  "time": "1556",
+  "kind": "compare",
+  "label": "m1554",
+  "file": "reviews/20_m1554/1_1556_compare.md",
+  "summary": "c10 → m1554",
+  "result": "public -1 sales, €-828.0 · regressions 3"
+ },
+ {
+  "id": "20_m1554/1_1556_decision",
+  "time": "1556",
+  "kind": "decision",
+  "file": "reviews/20_m1554/1_1556_decision.md",
+  "summary": "merge onto live: Replaced the 'do whatever it takes' discount rule in Phase 2 with a fixed pricing ladder: list price first, then cheaper plan or setup waiver, ",
+  "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "1558-m1557",
+  "time": "1558",
+  "kind": "measure",
+  "label": "m1557",
+  "branch_id": "01a222a8-d0c8-7f44-80de-870be5370ba5",
+  "file": "runs/1558-m1557.json",
+  "summary": "m1557: 20 tests x1 (P-*)",
+  "result": "12/20 sales · €6616.0 · €330.8/run",
+  "sales": 12,
+  "runs": 20,
+  "revenue": 6616.0
+ },
+ {
+  "id": "21_m1557/1_1558_compare",
+  "time": "1558",
+  "kind": "compare",
+  "label": "m1557",
+  "file": "reviews/21_m1557/1_1558_compare.md",
+  "summary": "c10 → m1557",
+  "result": "public +0 sales, €-416.0 · regressions 3"
+ },
+ {
+  "id": "21_m1557/1_1558_decision",
+  "time": "1558",
+  "kind": "decision",
+  "file": "reviews/21_m1557/1_1558_decision.md",
+  "summary": "merge onto live: create_order description: order only once, after an explicit yes, matching the last price_quote exactly; conditional yes answered from Nimbus t",
+  "result": "rolled back (branch left, nothing deployed)"
  }
 ]

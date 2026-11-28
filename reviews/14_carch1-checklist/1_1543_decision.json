@@ -1,0 +1,27 @@
+{
+ "outcome": "rolled back (branch left, nothing deployed)",
+ "gate_pass": true,
+ "gate": [
+  "PASS public sales +2 (need ≥ +2)",
+  "PASS public revenue €+1008.0 (need ≥ €+0.0)",
+  "PASS regressions ['P-016'] (max 1)",
+  "PASS new discount penalties none",
+  "PASS holdout off for this run (run.py --no-holdout): public tests only"
+ ],
+ "verdict": {
+  "general_rule": true,
+  "no_trick": true,
+  "no_contradiction": false,
+  "facts_accurate": true,
+  "veto": true,
+  "reasons": [
+   "The 'Questions and objections' exit allows 'or has declined clearly', but the next stage, 'Recap and order', still says 'Ask if they want to go ahead'. A buyer who has just declined gets asked again.",
+   "'Recap and order' can only be exited with 'an explicit yes', and the prompt says 'Do not move to the next stage until the exit criterion of the current stage is true'. A declining buyer can never reach 'Stage: End', so the agent keeps asking for the sale.",
+   "That loop conflicts with the rule kept in the prompt: 'Be respectful of the customer's decision and do not pressure for a yes.' The decline path needs to go straight to End."
+  ]
+ },
+ "judge_cost_usd": 0.0419,
+ "ship": null,
+ "change": "reviews/12_arch/1_1533_arch-checklist.json",
+ "compare": "reviews/14_carch1-checklist/1_1538_compare.json"
+}

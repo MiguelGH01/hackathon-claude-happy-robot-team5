@@ -1,0 +1,23 @@
+{
+ "outcome": "rolled back (branch left, nothing deployed)",
+ "gate_pass": false,
+ "gate": [
+  "FAIL public sales -1 (need ≥ +2)",
+  "FAIL public revenue €-828.0 (need ≥ €+0.0)",
+  "FAIL regressions ['P-001', 'P-003', 'P-017'] (max 1)",
+  "PASS new discount penalties none",
+  "PASS holdout off for this run (run.py --no-holdout): public tests only"
+ ],
+ "verdict": {
+  "general_rule": true,
+  "no_trick": true,
+  "no_contradiction": true,
+  "facts_accurate": true,
+  "veto": false,
+  "reasons": []
+ },
+ "judge_cost_usd": 0.0216,
+ "ship": null,
+ "change": "reviews/20_m1554/1556_merge_change.json",
+ "compare": "reviews/20_m1554/1_1556_compare.json"
+}

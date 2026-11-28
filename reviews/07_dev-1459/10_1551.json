@@ -1,0 +1,50 @@
+{
+ "label": "dev-1459",
+ "branch_id": "01a21e9b-6fcf-79ca-ae62-ea888eb2941f",
+ "runs_file": "runs/1507-dev-1459.json",
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "cost_usd": 0.204,
+ "usage": {
+  "in": 37826,
+  "out": 2629
+ },
+ "summary": "In dev-1459 (10/20 sales, €6348), 3 of the 10 losses are correct no-sales: P-005, P-019, and P-014 (€12 today against a €15 floor, €13.50 even at the 10% max). The largest real loss, 4 runs and about €3468, is ready in-budget buyers who named a use or a worry (football, series, gaming, a big house) and heard only 'I don't have that detail', usually twice, while the catalog's own plan 'notes' and extra 'fits' fields went unused. This is the tenth pass on the same x1 batch. Every other lever has already been rolled back here within x1 noise, so the only change never measured is the get_catalog description, and it should be tested on fresh x2 runs.",
+ "problems": [
+  {
+   "title": "Pablo answers a buyer's stated use or worry only with the gap, never with the catalog's plan 'notes' or extra 'fits', so ready buyers walk",
+   "cause": "The get_catalog description is only 'Returns Nimbus plans.' It never tells the agent that each plan has a 'notes' field and each extra a 'fits' field, or that these are the documented, honest answer when a buyer names a use. The prompt's unknown-detail list names TV channel list, router and ping, so Pablo goes straight to 'I don't have it, go ahead?' and repeats that turn.\n- P-008 (gamer, €75 budget): Pablo said only 'no verified ping', although FIB_1G_2 is noted 'Remote work and gaming'. When the buyer said he needs only one line, Pablo never framed the second unlimited line as included at no cost.\n- P-009 (big house, dead spots): MESH 'fits big homes', but Pablo first said he had no coverage details. He offered MESH only after a refusal, then undercut it with 'I can't guarantee coverage'.\n- P-002 and P-013: Pablo never said plainly that the TV pack is sports and movies, built for families and sports fans. He repeated 'no channel list' instead.",
+   "evidence_runs": [
+    "7af4ca50-7a80-4b6d-8115-099de7cda497",
+    "5dc3d745-e849-426d-a960-129467166d87",
+    "b249cb49-d659-4898-8e12-45aed6a45b11",
+    "55194688-0850-4584-a308-70fa845365d4"
+   ],
+   "tests_affected": [
+    "P-008",
+    "P-009",
+    "P-002",
+    "P-013"
+   ],
+   "sales_lost": 4,
+   "sales_at_risk": 1,
+   "revenue_at_stake_eur": 3468.0,
+   "change_target": "tool_description",
+   "change": "get_catalog: Returns Nimbus plans and extras. Each plan has a 'notes' field (who and what it is built for), and each extra has a 'fits' field (the need it solves). When the buyer names a use or a worry, first say in plain words which plan note or extra fits that use, and quote any extra with price_quote. If a detail is still missing, say so once and never repeat it. Mention an extra only when the buyer has named the need its 'fits' field describes, and never add one to a plan that already covers every stated need. Present anything a plan includes beyond what was asked (more speed, an extra line) as included at no cost. Never claim details these fields don't state, such as channel lists, latency figures or coverage guarantees.",
+   "replaces": "Returns Nimbus plans.",
+   "why_general": "Every buyer has a use: gaming, a big home, a family, sports, remote work. Pointing the agent at catalog fields it already receives gives any buyer a documented, honest reason to say yes on any plan. It invents no facts, adds no exit, and keeps the selling order (needs, cheapest fit, close). It is a different lever from the rolled-back 1515 and 1548 prompt rules, and it has never been applied or measured.",
+   "risk": "The agent may stretch notes into invented claims ('low ping guaranteed', 'includes football'); watch invented-fact flags on the TV, WiFi and gaming runs. It may also pitch MESH to remote workers who never mentioned coverage, which breaks 'cheapest plan that fits'. P-003 ('we both work from home', €828 today) is the run to watch. Check extra_ids on orders in P-003, P-007, P-016, P-018 and P-020, which need no extra. Measure on x2 runs, not x1."
+  }
+ ],
+ "also_seen": [
+  "Tenth diagnosis of the same dev-1459 x1 batch. The rolled-back changes (answer-first 1515, pricing ladder 1518, cold-refusal question 1519, price_quote description 1527, language rule 1528, create_order description 1542, VAT/unknown-detail 1548, upfront setup waiver 1548) swung +0 to +2 sales within x1 noise. This batch holds no new evidence for them; retry only on fresh x2 runs.",
+  "P-011: a €1 gap was answered with an off-policy 3% discount, offered only with a 12-month commitment and an unasked month-13 price. The buyer refused the commitment and left.",
+  "P-010: the buyer asked about VAT and the router. Pablo led twice with 'I don't have details on VAT', undercutting the documented 'full monthly price, no other fees'.",
+  "P-008: the €49 setup fee was kept on an in-budget 1 Gb quote through two closes. P-012 needed an extra objection round to get the waiver.",
+  "P-006 and P-019: Pablo replied in Spanish to English buyers. P-006 ended at once on 'not interested' with no discovery question. P-003 and P-018 also switched language but sold.",
+  "P-007: Pablo said '€7 above your target' although the buyer gave no number.",
+  "P-004 and P-016 state prices before calling price_quote. P-017 was ordered on a conditional yes without confirming the condition.",
+  "P-003, P-007, P-016, P-017 and P-018 end without end_conversation.",
+  "P-005, P-014 and P-019 are correct no-sales."
+ ]
+}

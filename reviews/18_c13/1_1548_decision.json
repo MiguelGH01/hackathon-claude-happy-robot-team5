@@ -1,0 +1,28 @@
+{
+ "outcome": "rolled back (branch left, nothing deployed)",
+ "gate_pass": false,
+ "gate": [
+  "FAIL public sales +0 (need ≥ +2)",
+  "PASS public revenue €+156.0 (need ≥ €+0.0)",
+  "FAIL regressions ['P-001', 'P-016'] (max 1)",
+  "PASS new discount penalties none",
+  "PASS holdout off for this run (run.py --no-holdout): public tests only"
+ ],
+ "verdict": {
+  "general_rule": true,
+  "no_trick": true,
+  "no_contradiction": true,
+  "facts_accurate": false,
+  "veto": true,
+  "reasons": [
+   "The new rule tells Pablo to answer any extra-charge question first with 'everything they pay each month, with no other fees.' Nimbus data lists a 49 EUR setup fee on the 1G plans (FIB_1G_2, FIB_1G_4). Leading with 'no other fees' can hide that charge from the buyer.",
+   "The rule also states that the price_quote monthly price is everything the buyer pays. When a discount is applied, Nimbus facts say that from month 13 the plan returns to list price, so this claim is wrong for discounted deals.",
+   "The diff drops VAT from the unknown list, so VAT questions now get the 'no other fees' answer. That implies VAT is included, but Nimbus data never mentions VAT, contrary to the problem statement's claim that it is documented.",
+   "The numbers look like noise: sales are unchanged at 10/20, there are 2 regressions (P-001, P-016) against 2 gains, and revenue moved by only +156."
+  ]
+ },
+ "judge_cost_usd": 0.0323,
+ "ship": null,
+ "change": "reviews/07_dev-1459/7_1544_change-p2.json",
+ "compare": "reviews/18_c13/1_1547_compare.json"
+}

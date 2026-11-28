@@ -39,6 +39,10 @@ import diagnose as diagnose_step
 import hr
 import journal
 import measure as measure_step
+import sys
+
+if __name__ == "__main__":  # arch.py does `import run`: make it this module, so it sees this run's options (--no-holdout, ...)
+    sys.modules["run"] = sys.modules[__name__]
 import pool as pool_step
 
 DEADLINE = "15:55"

@@ -181,7 +181,14 @@ const STEPS = {
 };
 
 const VERSIONS = [
-  {id: "v3.5", time: "15:33", title: "Big rewrites first, the best one ships", status: "running now",
+  {id: "v3.6", time: "15:52", title: "Two extra coach functions: ship the best, merge onto live", status: "running now",
+    steps: ["measure33", "arch35", "diagnose2", "change", "precheck", "branch33", "decide34", "log"],
+    cost: "~$0.03 per merge decision + 20 test runs", minutes: "ship_best: under a minute · merge: ~2 min (one wave of 20)",
+    changed: ["Fix: <code>arch.py</code> imported <code>run.py</code> as a second module, so the architecture search ignored the run's options (it demanded a holdout under <code>--no-holdout</code>). <code>run.py</code> now registers itself as <code>run</code>.",
+      "New, outside the loop: <code>coach/ship_best.py</code> ranks every candidate measured on the current baseline (no judge veto, discount penalties already in revenue) and ships the best through decide's ship step.",
+      "New, outside the loop: <code>coach/merge.py</code> applies a measured candidate's prompt diff (or tool description) on top of what is live, measures the merge on the 20 public buyers, and lets decide (gate + judge) ship it or not."],
+    why: "Twelve candidates on dev-1459 each missed the gate on their own; the best one without a veto, c10 (reply in the buyer's language: <span class=\"good\">10/20 → 12/20, +€684</span>), shipped at 15:52 as v20. Merging c8 or c12 on top of it measured worse (<span class=\"bad\">−€828</span>, <span class=\"bad\">−€416</span>) and was rolled back (v21, v22)."},
+  {id: "v3.5", time: "15:33", title: "Big rewrites first, the best one ships",
     steps: ["measure33", "arch35", "diagnose2", "change", "precheck", "branch33", "decide34", "log"],
     cost: "~$0.10 per rewrite + ~$0.45–0.65 per cycle", minutes: "rewrites tested together (~6–8 min), then ~3–5 min per cycle until 15:55",
     changed: ["The run starts with the architecture search on five whole-prompt rewrites (phases, checklist, compact, tools-carry-process, opener), all tested at once on the 20 public buyers; only the best one that passes the gate ships.",

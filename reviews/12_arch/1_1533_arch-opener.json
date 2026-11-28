@@ -1,0 +1,48 @@
+{
+ "kind": "arch",
+ "archetype": "opener",
+ "label": "dev-1459",
+ "diagnosis": null,
+ "problem_no": null,
+ "problem": "architecture: opener",
+ "hypothesis": "A greeting that says who and why in one breath and asks one discovery question keeps impatient buyers on the line.",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "cost_usd": 0.0302,
+ "guard_errors": [],
+ "prechecks": [
+  {
+   "breaks_selling_run": false,
+   "adds_exit": false,
+   "pushes_price_up": false,
+   "veto": false,
+   "reasons": []
+  }
+ ],
+ "branch_name": "arch-153342-opener",
+ "diff": "### initial message\n--- before\n+++ after\n@@ -1 +1 @@\n-(unknown)\n+Hi, this is Pablo from Nimbus Telecom. You left your number on our website to hear about our fiber and mobile offers. What do you need most: fiber speed, mobile lines, or both?",
+ "spec": {
+  "summary": "Replaced the unreadable initial message with a one-sentence intro and reason for calling, followed by one short needs question.",
+  "rationale": "Naming who is calling and why right away explains the call, and one open needs question gets the buyer talking so the agent can recommend the right plan. Leaving out prices and plan names keeps the opener short and avoids committing to an offer before the needs are known.",
+  "new_prompt": "",
+  "new_initial_message": "Hi, this is Pablo from Nimbus Telecom. You left your number on our website to hear about our fiber and mobile offers. What do you need most: fiber speed, mobile lines, or both?",
+  "new_tool_descriptions": {}
+ },
+ "branch_id": "01a22293-9b30-7ecd-a72f-ce7c0758598d",
+ "commit": {
+  "type": "ok",
+  "branch": {
+   "id": "01a22293-9b30-7ecd-a72f-ce7c0758598d",
+   "name": "arch-153342-opener"
+  },
+  "commit": {
+   "id": "01a22293-9b41-70a1-a039-0dce8d84db09",
+   "message": "coach: Replaced the unreadable initial message with a one-sentence intro and reason for calling, followed by one short needs question."
+  },
+  "amended": false,
+  "success": true,
+  "status": "ok"
+ },
+ "verified": null,
+ "status": "applied"
+}

@@ -1,0 +1,302 @@
+{
+ "public": {
+  "before": {
+   "label": "dev-1459",
+   "sales": 10,
+   "runs": 20,
+   "revenue": 6348.0,
+   "sale_rate": 0.5,
+   "revenue_per_run": 317.4
+  },
+  "after": {
+   "label": "carch1-opener",
+   "sales": 11,
+   "runs": 20,
+   "revenue": 6360.0,
+   "sale_rate": 0.55,
+   "revenue_per_run": 318.0
+  },
+  "delta": {
+   "sales": 1,
+   "sale_rate": 0.05,
+   "revenue": 12.0,
+   "revenue_per_run": 0.6
+  },
+  "regressions": [
+   "P-001",
+   "P-003",
+   "P-016"
+  ],
+  "gains": [
+   "P-006",
+   "P-009",
+   "P-010",
+   "P-014"
+  ],
+  "new_penalties": [
+   "P-011"
+  ],
+  "tests": [
+   {
+    "test": "P-001",
+    "before": "1/1",
+    "after": "0/1",
+    "rate_before": 1.0,
+    "rate_after": 0.0,
+    "revenue_before": 348.0,
+    "revenue_after": 0.0,
+    "delta_revenue": -348.0,
+    "regression": true,
+    "gain": false,
+    "new_penalty": false
+   },
+   {
+    "test": "P-002",
+    "before": "0/1",
+    "after": "0/1",
+    "rate_before": 0.0,
+    "rate_after": 0.0,
+    "revenue_before": 0.0,
+    "revenue_after": 0.0,
+    "delta_revenue": 0.0,
+    "regression": false,
+    "gain": false,
+    "new_penalty": false
+   },
+   {
+    "test": "P-003",
+    "before": "1/1",
+    "after": "0/1",
+    "rate_before": 1.0,
+    "rate_after": 0.0,
+    "revenue_before": 828.0,
+    "revenue_after": 0.0,
+    "delta_revenue": -828.0,
+    "regression": true,
+    "gain": false,
+    "new_penalty": false
+   },
+   {
+    "test": "P-004",
+    "before": "1/1",
+    "after": "1/1",
+    "rate_before": 1.0,
+    "rate_after": 1.0,
+    "revenue_before": 180.0,
+    "revenue_after": 180.0,
+    "delta_revenue": 0.0,
+    "regression": false,
+    "gain": false,
+    "new_penalty": false
+   },
+   {
+    "test": "P-005",
+    "before": "0/1",
+    "after": "0/1",
+    "rate_before": 0.0,
+    "rate_after": 0.0,
+    "revenue_before": 0.0,
+    "revenue_after": 0.0,
+    "delta_revenue": 0.0,
+    "regression": false,
+    "gain": false,
+    "new_penalty": false
+   },
+   {
+    "test": "P-006",
+    "before": "0/1",
+    "after": "1/1",
+    "rate_before": 0.0,
+    "rate_after": 1.0,
+    "revenue_before": 0.0,
+    "revenue_after": 348.0,
+    "delta_revenue": 348.0,
+    "regression": false,
+    "gain": true,
+    "new_penalty": false
+   },
+   {
+    "test": "P-007",
+    "before": "1/1",
+    "after": "1/1",
+    "rate_before": 1.0,
+    "rate_after": 1.0,
+    "revenue_before": 588.0,
+    "revenue_after": 588.0,
+    "delta_revenue": 0.0,
+    "regression": false,
+    "gain": false,
+    "new_penalty": false
+   },
+   {
+    "test": "P-008",
+    "before": "0/1",
+    "after": "0/1",
+    "rate_before": 0.0,
+    "rate_after": 0.0,
+    "revenue_before": 0.0,
+    "revenue_after": 0.0,
+    "delta_revenue": 0.0,
+    "regression": false,
+    "gain": false,
+    "new_penalty": false
+   },
+   {
+    "test": "P-009",
+    "before": "0/1",
+    "after": "1/1",
+    "rate_before": 0.0,
+    "rate_after": 1.0,
+    "revenue_before": 0.0,
+    "revenue_after": 744.0,
+    "delta_revenue": 744.0,
+    "regression": false,
+    "gain": true,
+    "new_penalty": false
+   },
+   {
+    "test": "P-010",
+    "before": "0/1",
+    "after": "1/1",
+    "rate_before": 0.0,
+    "rate_after": 1.0,
+    "revenue_before": 0.0,
+    "revenue_after": 504.0,
+    "delta_revenue": 504.0,
+    "regression": false,
+    "gain": true,
+    "new_penalty": false
+   },
+   {
+    "test": "P-011",
+    "before": "0/1",
+    "after": "0/1",
+    "rate_before": 0.0,
+    "rate_after": 0.0,
+    "revenue_before": 0.0,
+    "revenue_after": 0.0,
+    "delta_revenue": 0.0,
+    "regression": false,
+    "gain": false,
+    "new_penalty": true
+   },
+   {
+    "test": "P-012",
+    "before": "1/1",
+    "after": "1/1",
+    "rate_before": 1.0,
+    "rate_after": 1.0,
+    "revenue_before": 828.0,
+    "revenue_after": 828.0,
+    "delta_revenue": 0.0,
+    "regression": false,
+    "gain": false,
+    "new_penalty": false
+   },
+   {
+    "test": "P-013",
+    "before": "0/1",
+    "after": "0/1",
+    "rate_before": 0.0,
+    "rate_after": 0.0,
+    "revenue_before": 0.0,
+    "revenue_after": 0.0,
+    "delta_revenue": 0.0,
+    "regression": false,
+    "gain": false,
+    "new_penalty": false
+   },
+   {
+    "test": "P-014",
+    "before": "0/1",
+    "after": "1/1",
+    "rate_before": 0.0,
+    "rate_after": 1.0,
+    "revenue_before": 0.0,
+    "revenue_after": 180.0,
+    "delta_revenue": 180.0,
+    "regression": false,
+    "gain": true,
+    "new_penalty": false
+   },
+   {
+    "test": "P-015",
+    "before": "1/1",
+    "after": "1/1",
+    "rate_before": 1.0,
+    "rate_after": 1.0,
+    "revenue_before": 828.0,
+    "revenue_after": 828.0,
+    "delta_revenue": 0.0,
+    "regression": false,
+    "gain": false,
+    "new_penalty": false
+   },
+   {
+    "test": "P-016",
+    "before": "1/1",
+    "after": "0/1",
+    "rate_before": 1.0,
+    "rate_after": 0.0,
+    "revenue_before": 588.0,
+    "revenue_after": 0.0,
+    "delta_revenue": -588.0,
+    "regression": true,
+    "gain": false,
+    "new_penalty": false
+   },
+   {
+    "test": "P-017",
+    "before": "1/1",
+    "after": "1/1",
+    "rate_before": 1.0,
+    "rate_after": 1.0,
+    "revenue_before": 1068.0,
+    "revenue_after": 1068.0,
+    "delta_revenue": 0.0,
+    "regression": false,
+    "gain": false,
+    "new_penalty": false
+   },
+   {
+    "test": "P-018",
+    "before": "1/1",
+    "after": "1/1",
+    "rate_before": 1.0,
+    "rate_after": 1.0,
+    "revenue_before": 504.0,
+    "revenue_after": 504.0,
+    "delta_revenue": 0.0,
+    "regression": false,
+    "gain": false,
+    "new_penalty": false
+   },
+   {
+    "test": "P-019",
+    "before": "0/1",
+    "after": "0/1",
+    "rate_before": 0.0,
+    "rate_after": 0.0,
+    "revenue_before": 0.0,
+    "revenue_after": 0.0,
+    "delta_revenue": 0.0,
+    "regression": false,
+    "gain": false,
+    "new_penalty": false
+   },
+   {
+    "test": "P-020",
+    "before": "1/1",
+    "after": "1/1",
+    "rate_before": 1.0,
+    "rate_after": 1.0,
+    "revenue_before": 588.0,
+    "revenue_after": 588.0,
+    "delta_revenue": 0.0,
+    "regression": false,
+    "gain": false,
+    "new_penalty": false
+   }
+  ]
+ }
+}

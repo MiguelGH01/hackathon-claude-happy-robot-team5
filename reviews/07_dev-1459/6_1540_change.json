@@ -1,0 +1,46 @@
+{
+ "label": "dev-1459",
+ "diagnosis": "reviews/07_dev-1459/6_1540.json",
+ "problem_no": 2,
+ "problem": "create_order has no rule tying the order to an explicit yes and to the last quote, so unseen buyers can produce orders that don't count",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "cost_usd": 0.0366,
+ "spec": {
+  "target": "tool_description",
+  "tool_name": "create_order",
+  "new_prompt": "",
+  "new_tool_description": "Places the customer's order. Call it exactly once, right after the buyer clearly says yes to a specific plan and monthly price. Use exactly the plan_id, extra_ids, discount_pct, setup_waived and final_monthly_fee of your last price_quote. If the price you stated was not quoted, call price_quote first and order only if it returns that same price. If the buyer's yes comes with a condition that Nimbus terms answer, confirm it in one sentence and place the order in the same turn. After a clear yes, do not ask for the decision again.",
+  "summary": "create_order description: order only once, after an explicit yes, matching the last price_quote exactly; conditional yes answered from Nimbus terms then ordered in the same turn.",
+  "rationale": "Tying every order to a clear yes and to the exact plan, extras, discount, waiver and fee of the last quote makes each close valid for any buyer. Answering a term-based condition in one sentence and ordering in the same turn avoids re-asking and losing a buyer who already agreed."
+ },
+ "guard_errors": [],
+ "prechecks": [
+  {
+   "breaks_selling_run": false,
+   "adds_exit": false,
+   "pushes_price_up": false,
+   "veto": false,
+   "reasons": []
+  }
+ ],
+ "diff": "--- before\n+++ after\n@@ -1 +1 @@\n-Registers a new customer.\n+Places the customer's order. Call it exactly once, right after the buyer clearly says yes to a specific plan and monthly price. Use exactly the plan_id, extra_ids, discount_pct, setup_waived and final_monthly_fee of your last price_quote. If the price you stated was not quoted, call price_quote first and order only if it returns that same price. If the buyer's yes comes with a condition that Nimbus terms answer, confirm it in one sentence and place the order in the same turn. After a clear yes, do not ask for the decision again.",
+ "branch_name": "coach-154035-create-order-has-no-rule-tying",
+ "branch_id": "01a2229a-1dbd-7ade-8442-8b5ec9188494",
+ "commit": {
+  "type": "ok",
+  "branch": {
+   "id": "01a2229a-1dbd-7ade-8442-8b5ec9188494",
+   "name": "coach-154035-create-order-has-no-rule-tying"
+  },
+  "commit": {
+   "id": "01a2229a-1dbf-74c2-abf0-9ace6717ad80",
+   "message": "coach: create_order description: order only once, after an explicit yes, matching the last price_quote exactly; conditional yes answered from Nimbus terms then ordered in the same turn."
+  },
+  "amended": false,
+  "success": true,
+  "status": "ok"
+ },
+ "verified": true,
+ "status": "applied"
+}

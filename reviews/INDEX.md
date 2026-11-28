@@ -65,6 +65,43 @@ One line per measurement, diagnosis and cycle, oldest first. Written by the coac
 | 1528 | decision | Added a language rule to the prompt: reply in the buyer's language and switch only if the buyer switches first. | rolled back (branch left, nothing deployed) | `reviews/11_c10/1_1528_decision.md` |
 | 1529 | diagnosis r4 | Of 10 lost runs in dev-1459, 3 are correct no-sales (P-005, P-014, P-019) | 2 problems · $0.23 | `reviews/07_dev-1459/4_1529.md` |
 | 1531 | diagnosis r5 | This is the fifth diagnosis of the same dev-1459 batch (10/20 sales, €6348) | 2 problems · $0.23 | `reviews/07_dev-1459/5_1531.md` |
+| 1533 | arch | architecture search: phases, checklist, compact, tools-carry-process, opener | no winner | `reviews/12_arch/1_1533_arch.md` |
+| 1535 | measure | carch1-compact: 20 tests x1 (P-*) | 12/20 sales · €6825.36 · €341.27/run | `runs/1535-carch1-compact.json` |
+| 1536 | measure | carch1-phases: 20 tests x1 (P-*) | 11/20 sales · €5929.2 · €296.46/run | `runs/1536-carch1-phases.json` |
+| 1537 | measure | carch1-checklist: 20 tests x1 (P-*) | 12/20 sales · €7356.0 · €367.8/run | `runs/1537-carch1-checklist.json` |
+| 1538 | measure | carch1-opener: 20 tests x1 (P-*) | 11/20 sales · €6360.0 · €318.0/run | `runs/1538-carch1-opener.json` |
+| 1538 | compare | dev-1459 → carch1-phases | public +1 sales, €-418.8 · regressions 2 | `reviews/13_carch1-phases/1_1538_compare.md` |
+| 1538 | decision | Reorganized the prompt into Opening, Discovery, Offer, Objections and Close sections, placing each rule in one phase and keeping all facts. | rolled back (branch left, nothing deployed) | `reviews/13_carch1-phases/1_1538_decision.md` |
+| 1538 | compare | dev-1459 → carch1-checklist | public +2 sales, €+1008.0 · regressions 1 | `reviews/14_carch1-checklist/1_1538_compare.md` |
+| 1539 | decision | Prompt rewritten as named stages, each with goal, actions and exit criterion; stage numbers removed; all facts and rules kept. | rolled back (branch left, nothing deployed) | `reviews/14_carch1-checklist/1_1539_decision.md` |
+| 1539 | compare | dev-1459 → carch1-compact | public +2 sales, €+477.36 · regressions 1 | `reviews/15_carch1-compact/1_1539_compare.md` |
+| 1539 | decision | Rewrote the prompt under four unnumbered headings with at most two numbered rules each, removing the stray numerals that failed the check. | rolled back (branch left, nothing deployed) | `reviews/15_carch1-compact/1_1539_decision.md` |
+| 1539 | compare | dev-1459 → carch1-opener | public +1 sales, €+12.0 · regressions 3 | `reviews/16_carch1-opener/1_1539_compare.md` |
+| 1539 | decision | Replaced the unreadable initial message with a one-sentence intro and reason for calling, followed by one short needs question. | rolled back (branch left, nothing deployed) | `reviews/16_carch1-opener/1_1539_decision.md` |
+| 1540 | diagnosis r6 | In dev-1459 (10/20 sales, €6348), 3 of the 10 losses are correct no-sales (P-005, P-019, and P-014: €12 today vs a €15 floor, €13.50 even at the 10% max) | 2 problems · $0.25 | `reviews/07_dev-1459/6_1540.md` |
+| 1540 | change | create_order description: order only once, after an explicit yes, matching the last price_quote exactly; conditional yes answered from Nimbus terms then ordered | applied · $0.037 | `reviews/07_dev-1459/6_1540_change.md` |
+| 1542 | measure | c12: 20 tests x1 (P-*) | 11/20 sales · €7008.0 · €350.4/run | `runs/1542-c12.json` |
+| 1542 | compare | dev-1459 → c12 | public +1 sales, €+660.0 · regressions 2 | `reviews/17_c12/1_1542_compare.md` |
+| 1542 | decision | create_order description: order only once, after an explicit yes, matching the last price_quote exactly; conditional yes answered from Nimbus terms then ordered | rolled back (branch left, nothing deployed) | `reviews/17_c12/1_1542_decision.md` |
+| 1543 | decision | Prompt rewritten as named stages, each with goal, actions and exit criterion; stage numbers removed; all facts and rules kept. | rolled back (branch left, nothing deployed) | `reviews/14_carch1-checklist/1_1543_decision.md` |
+| 1544 | diagnosis r7 | In dev-1459 (10/20 sales, €6348), 3 of the 10 losses are correct no-sales (P-005, P-019, and P-014: €12 today vs a €15 floor) | 3 problems · $0.23 | `reviews/07_dev-1459/7_1544.md` |
+| 1544 | change | Prompt: 1 Gb plans are quoted with the setup fee waived from the first price_quote, replacing the 'waive only if sole objection' line. | applied · $0.045 | `reviews/07_dev-1459/7_1544_change.md` |
+| 1544 | change | Unknown-detail rule: answer total/extra-charge questions from the 'no other fees' fact first, drop VAT from the unknown list, and never repeat the same 'I don't | applied · $0.048 | `reviews/07_dev-1459/7_1544_change-p2.md` |
+| 1546 | measure | c14: 20 tests x1 (P-*) | 9/20 sales · €5196.0 · €259.8/run | `runs/1546-c14.json` |
+| 1547 | measure | c13: 20 tests x1 (P-*) | 10/20 sales · €6504.0 · €325.2/run | `runs/1547-c13.json` |
+| 1547 | compare | dev-1459 → c13 | public +0 sales, €+156.0 · regressions 2 | `reviews/18_c13/1_1547_compare.md` |
+| 1548 | decision | Unknown-detail rule: answer total/extra-charge questions from the 'no other fees' fact first, drop VAT from the unknown list, and never repeat the same 'I don't | rolled back (branch left, nothing deployed) | `reviews/18_c13/1_1548_decision.md` |
+| 1548 | compare | dev-1459 → c14 | public -1 sales, €-1152.0 · regressions 3 | `reviews/19_c14/1_1548_compare.md` |
+| 1548 | decision | Prompt: 1 Gb plans are quoted with the setup fee waived from the first price_quote, replacing the 'waive only if sole objection' line. | rolled back (branch left, nothing deployed) | `reviews/19_c14/1_1548_decision.md` |
+| 1548 | diagnosis r8 | In dev-1459 (10/20 sales, €6348), 3 of the 10 losses are correct no-sales (P-005, P-019, and P-014: €12 today vs a €15 floor, €13.50 even at the 10% max) | 1 problems · $0.22 | `reviews/07_dev-1459/8_1548.md` |
+| 1550 | diagnosis r9 | In dev-1459 (10/20 sales, €6348), 3 of the 10 losses are correct no-sales: P-005, P-019, and P-014 (€12 today vs a €15 floor, €13.50 even at the 10% max) | 1 problems · $0.20 | `reviews/07_dev-1459/9_1550.md` |
+| 1551 | diagnosis r10 | In dev-1459 (10/20 sales, €6348), 3 of the 10 losses are correct no-sales: P-005, P-019, and P-014 (€12 today against a €15 floor, €13.50 even at the 10% max) | 1 problems · $0.20 | `reviews/07_dev-1459/10_1551.md` |
+| 1556 | measure | m1554: 20 tests x1 (P-*) | 11/20 sales · €6204.0 · €310.2/run | `runs/1556-m1554.json` |
+| 1556 | compare | c10 → m1554 | public -1 sales, €-828.0 · regressions 3 | `reviews/20_m1554/1_1556_compare.md` |
+| 1556 | decision | merge onto live: Replaced the 'do whatever it takes' discount rule in Phase 2 with a fixed pricing ladder: list price first, then cheaper plan or setup waiver,  | rolled back (branch left, nothing deployed) | `reviews/20_m1554/1_1556_decision.md` |
+| 1558 | measure | m1557: 20 tests x1 (P-*) | 12/20 sales · €6616.0 · €330.8/run | `runs/1558-m1557.json` |
+| 1558 | compare | c10 → m1557 | public +0 sales, €-416.0 · regressions 3 | `reviews/21_m1557/1_1558_compare.md` |
+| 1558 | decision | merge onto live: create_order description: order only once, after an explicit yes, matching the last price_quote exactly; conditional yes answered from Nimbus t | rolled back (branch left, nothing deployed) | `reviews/21_m1557/1_1558_decision.md` |
 
 ## Problems found and what happened to them
 
@@ -87,6 +124,14 @@ One line per measurement, diagnosis and cycle, oldest first. Written by the coac
 | 1523 | Prices are stated before price_quote, and the discount parameter accepts off-policy values (3%) | tool_description | rolled back |
 | 1523 | Pablo switches to Spanish with buyers who speak English | prompt | rolled back |
 | 1529 | Pablo doesn't use the catalog's own 'notes' and 'fits' as the reason a plan or extra suits the buyer, so ready buyers hear only the gap | tool_description | proposed |
-| 1529 | create_order has no rule tying the order to an explicit yes and to the last quote, so unseen buyers can produce orders that don't count | tool_description | proposed |
+| 1529 | create_order has no rule tying the order to an explicit yes and to the last quote, so unseen buyers can produce orders that don't count | tool_description | rolled back |
 | 1531 | Pablo doesn't use the catalog's plan 'notes' and extra 'fits' as the reason a plan or extra suits the buyer's stated use, so ready buyers hear only the gap | tool_description | proposed |
-| 1531 | create_order has no rule tying the order to an explicit yes and to the last quote, so unseen buyers can produce orders that don't count | tool_description | proposed |
+| 1531 | create_order has no rule tying the order to an explicit yes and to the last quote, so unseen buyers can produce orders that don't count | tool_description | rolled back |
+| 1540 | Pablo answers a buyer's stated use or worry only with the gap, never with the catalog's own plan note or extra 'fits' field, so ready buyers walk | tool_description | proposed |
+| 1540 | create_order has no rule tying the order to an explicit yes and to the last quote, so unseen buyers can produce orders that don't count | tool_description | rolled back |
+| 1544 | Pablo answers a buyer's stated use or worry only with the gap, never with the catalog's plan 'notes' or extra 'fits', so ready buyers walk | tool_description | proposed |
+| 1544 | The unknown-detail rule makes Pablo say 'I don't have it' about all-in price and VAT, which Nimbus does document, then repeat the same turn | prompt | rolled back |
+| 1544 | The €49 setup fee on 1 Gb plans is left in the first quote unless it becomes the only objection, adding a cost to an in-budget offer | prompt | rolled back |
+| 1548 | Pablo answers a buyer's stated use or worry only with the gap, never with the catalog's plan 'notes' or extra 'fits', so ready buyers walk | tool_description | proposed |
+| 1550 | Pablo answers a buyer's stated use or worry only with the gap, never with the catalog's plan 'notes' or extra 'fits', so ready buyers walk | tool_description | proposed |
+| 1551 | Pablo answers a buyer's stated use or worry only with the gap, never with the catalog's plan 'notes' or extra 'fits', so ready buyers walk | tool_description | proposed |

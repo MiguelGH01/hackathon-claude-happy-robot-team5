@@ -1,0 +1,23 @@
+{
+ "outcome": "rolled back (branch left, nothing deployed)",
+ "gate_pass": false,
+ "gate": [
+  "FAIL public sales +1 (need ≥ +2)",
+  "FAIL public revenue €-418.8 (need ≥ €+0.0)",
+  "FAIL regressions ['P-003', 'P-016'] (max 1)",
+  "PASS new discount penalties none",
+  "FAIL no holdout measured: can't rule out a patch for the public tests"
+ ],
+ "verdict": {
+  "general_rule": true,
+  "no_trick": true,
+  "no_contradiction": true,
+  "facts_accurate": true,
+  "veto": false,
+  "reasons": []
+ },
+ "judge_cost_usd": 0.0314,
+ "ship": null,
+ "change": "reviews/12_arch/1_1533_arch-phases.json",
+ "compare": "reviews/13_carch1-phases/1_1538_compare.json"
+}

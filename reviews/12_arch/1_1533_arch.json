@@ -1,0 +1,150 @@
+{
+ "round": 1,
+ "base": "dev-1459",
+ "ranked": [
+  {
+   "archetype": "checklist",
+   "branch": "arch-153405-checklist",
+   "status": "applied",
+   "cost_usd": 0.0872,
+   "file": "reviews/12_arch/1_1533_arch-checklist.json",
+   "decision": {
+    "outcome": "rolled back (branch left, nothing deployed)",
+    "gate_pass": false,
+    "gate": [
+     "PASS public sales +2 (need \u2265 +2)",
+     "PASS public revenue \u20ac+1008.0 (need \u2265 \u20ac+0.0)",
+     "PASS regressions ['P-016'] (max 1)",
+     "PASS new discount penalties none",
+     "FAIL no holdout measured: can't rule out a patch for the public tests"
+    ],
+    "verdict": {
+     "general_rule": true,
+     "no_trick": true,
+     "no_contradiction": true,
+     "facts_accurate": true,
+     "veto": false,
+     "reasons": []
+    },
+    "judge_cost_usd": 0.0297,
+    "ship": null,
+    "change": "reviews/12_arch/1_1533_arch-checklist.json",
+    "compare": "reviews/14_carch1-checklist/1_1538_compare.json",
+    "cand": "carch1-checklist",
+    "holdout_cand": null
+   }
+  },
+  {
+   "archetype": "compact",
+   "branch": "arch-153359-compact",
+   "status": "applied",
+   "cost_usd": 0.0701,
+   "file": "reviews/12_arch/1_1533_arch-compact.json",
+   "decision": {
+    "outcome": "rolled back (branch left, nothing deployed)",
+    "gate_pass": false,
+    "gate": [
+     "PASS public sales +2 (need \u2265 +2)",
+     "PASS public revenue \u20ac+477.36 (need \u2265 \u20ac+0.0)",
+     "PASS regressions ['P-016'] (max 1)",
+     "FAIL new discount penalties ['P-011']",
+     "FAIL no holdout measured: can't rule out a patch for the public tests"
+    ],
+    "verdict": {
+     "general_rule": true,
+     "no_trick": false,
+     "no_contradiction": false,
+     "facts_accurate": true,
+     "veto": true,
+     "reasons": [
+      "Contradiction kept, now in the same section: 'If the customer hesitates, do whatever it takes so the customer doesn't leave' (Objections rule 1) directly conflicts with 'Respect the customer's decision. Don't pressure them for a yes.' (Objections rule 2).",
+      "Pressure language kept: 'do whatever it takes so the customer doesn't leave' and 'Always try to leave the call with a sale' push for a yes, against company_docs objections ('do not push', 'Call me later: offer to call back, do not insist').",
+      "'Use price_quote to give them the best possible price' on any hesitation conflicts with company_docs 'A discount is the last step, not the first.'",
+      "The +2 sales over 20 runs, with a regression on P-016, is small enough to be noise for a change billed as a restructure that keeps every rule."
+     ]
+    },
+    "judge_cost_usd": 0.036,
+    "ship": null,
+    "change": "reviews/12_arch/1_1533_arch-compact.json",
+    "compare": "reviews/15_carch1-compact/1_1539_compare.json",
+    "cand": "carch1-compact",
+    "holdout_cand": null
+   }
+  },
+  {
+   "archetype": "opener",
+   "branch": "arch-153342-opener",
+   "status": "applied",
+   "cost_usd": 0.0302,
+   "file": "reviews/12_arch/1_1533_arch-opener.json",
+   "decision": {
+    "outcome": "rolled back (branch left, nothing deployed)",
+    "gate_pass": false,
+    "gate": [
+     "FAIL public sales +1 (need \u2265 +2)",
+     "PASS public revenue \u20ac+12.0 (need \u2265 \u20ac+0.0)",
+     "FAIL regressions ['P-001', 'P-003', 'P-016'] (max 1)",
+     "FAIL new discount penalties ['P-011']",
+     "FAIL no holdout measured: can't rule out a patch for the public tests"
+    ],
+    "verdict": {
+     "general_rule": true,
+     "no_trick": true,
+     "no_contradiction": true,
+     "facts_accurate": false,
+     "veto": true,
+     "reasons": [
+      "The opener says 'You left your number on our website to hear about our fiber and mobile offers.' Nimbus's data does not say buyers come from website sign-ups. If a buyer did not request contact, this is a false claim made to the buyer.",
+      "The numbers look like noise. The change gained 1 sale over 20 runs (+12 EUR revenue, +0.6 revenue/run), with 3 regressions (P-001, P-003, P-016) against 4 gains, so the result is not a reliable improvement."
+     ]
+    },
+    "judge_cost_usd": 0.024,
+    "ship": null,
+    "change": "reviews/12_arch/1_1533_arch-opener.json",
+    "compare": "reviews/16_carch1-opener/1_1539_compare.json",
+    "cand": "carch1-opener",
+    "holdout_cand": null
+   }
+  },
+  {
+   "archetype": "phases",
+   "branch": "arch-153403-phases",
+   "status": "applied",
+   "cost_usd": 0.0436,
+   "file": "reviews/12_arch/1_1533_arch-phases.json",
+   "decision": {
+    "outcome": "rolled back (branch left, nothing deployed)",
+    "gate_pass": false,
+    "gate": [
+     "FAIL public sales +1 (need \u2265 +2)",
+     "FAIL public revenue \u20ac-418.8 (need \u2265 \u20ac+0.0)",
+     "FAIL regressions ['P-003', 'P-016'] (max 1)",
+     "PASS new discount penalties none",
+     "FAIL no holdout measured: can't rule out a patch for the public tests"
+    ],
+    "verdict": {
+     "general_rule": true,
+     "no_trick": true,
+     "no_contradiction": true,
+     "facts_accurate": true,
+     "veto": false,
+     "reasons": []
+    },
+    "judge_cost_usd": 0.0314,
+    "ship": null,
+    "change": "reviews/12_arch/1_1533_arch-phases.json",
+    "compare": "reviews/13_carch1-phases/1_1538_compare.json",
+    "cand": "carch1-phases",
+    "holdout_cand": null
+   }
+  },
+  {
+   "archetype": "tools-carry-process",
+   "branch": "arch-153344-tools-carry-process",
+   "status": "rejected by guard",
+   "cost_usd": 0.0247,
+   "file": "reviews/12_arch/1_1533_arch-tools-carry-process.json",
+   "decision": null
+  }
+ ]
+}
