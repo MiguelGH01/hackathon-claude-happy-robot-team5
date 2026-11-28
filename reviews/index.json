@@ -122,5 +122,59 @@
   "file": "reviews/02_c2/1_1243_decision.md",
   "summary": "Added a Nimbus facts section to the prompt so the agent answers commitment, price-stability and fee questions from documented terms, keeping the get_catalog lin",
   "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "1251-baseline-holdout",
+  "time": "1251",
+  "kind": "measure",
+  "label": "baseline-holdout",
+  "branch_id": "01a21e9b-6fcf-79ca-ae62-ea888eb2941f",
+  "file": "runs/1251-baseline-holdout.json",
+  "summary": "baseline-holdout: 0 tests x2 (H-*)",
+  "result": "0/0 sales · €0 · €0/run",
+  "sales": 0,
+  "runs": 0,
+  "revenue": 0
+ },
+ {
+  "id": "01_baseline/2_1253",
+  "time": "1253",
+  "kind": "diagnosis r2",
+  "label": "baseline",
+  "file": "reviews/01_baseline/2_1253.md",
+  "runs_file": "runs/1212-baseline.json",
+  "summary": "Most lost sales come from how Pablo sells, not from missing plans",
+  "result": "3 problems · $0.37",
+  "problems": [
+   {
+    "title": "Agent pitches a fixed 'best plan' instead of matching needs, and talks itself out of a plan that already fits",
+    "change_target": "prompt",
+    "sales_lost": 2,
+    "status": "testing on coach-1253-agent-pitches-a-fixed-best-pla"
+   },
+   {
+    "title": "Discounts improvised: over the 15% cap, given unasked or too large, or stopping one step short of winning",
+    "change_target": "prompt",
+    "sales_lost": 3,
+    "status": "proposed"
+   },
+   {
+    "title": "On any unknown detail the agent sends a ready buyer away instead of asking for the decision on what is known",
+    "change_target": "prompt",
+    "sales_lost": 12,
+    "status": "proposed"
+   }
+  ]
+ },
+ {
+  "id": "01_baseline/2_1253_change",
+  "time": "1253",
+  "kind": "change",
+  "label": "baseline",
+  "file": "reviews/01_baseline/2_1253_change.md",
+  "branch_name": "coach-1253-agent-pitches-a-fixed-best-pla",
+  "branch_id": "01a22201-4da8-75fe-8ed3-3b37bd248a1a",
+  "summary": "Phase 1: ask for needs if unknown, recommend the cheapest single plan covering them, treat included extras as a fit, waive the setup fee when it is the only obj",
+  "result": "applied · $0.038"
  }
 ]

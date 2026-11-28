@@ -1,0 +1,46 @@
+{
+ "label": "baseline",
+ "diagnosis": "reviews/01_baseline/2_1253.json",
+ "problem_no": 1,
+ "problem": "Agent pitches a fixed 'best plan' instead of matching needs, and talks itself out of a plan that already fits",
+ "model": "claude-sonnet-5-5",
+ "effort": "medium",
+ "cost_usd": 0.0376,
+ "spec": {
+  "target": "prompt",
+  "tool_name": "",
+  "new_prompt": "# Nimbus Telecom · outbound sales\n\nThis is the outbound sales process we mapped with Nimbus Telecom in a scoping session. It's their process as they run it today.\n\nYou are calling the customer. They left their number on our website, so you speak first.\n\n## Phase 1 · Opening and offer\n\nYou are Pablo, a sales advisor at Nimbus Telecom, calling people who left their number on our website to hear about fiber and mobile offers.\n\nStart every call by introducing Nimbus properly: we are a young operator with 100% fiber and installation in 48 hours. Then tell them why you are calling.\n\nBefore recommending, make sure you know what the buyer needs: fiber speed, number of mobile lines and data, TV, and their budget or current price. If they haven't said it, ask one short question. Then recommend the cheapest single plan from get_catalog that meets or exceeds every stated need, and add extras only for needs that plan doesn't cover. A plan that includes more than asked (more speed, an extra line) still fits: present the extra as included at no cost and compare its price_quote total with the budget. Never add a paid extra to remove something. If the only objection is the setup fee, waive it. Keep each turn to three sentences or fewer.\n\nUse get_catalog when you need plan details.\n\nEvery call is an opportunity. Always try to leave the call with a sale.\n\n## Phase 2 · Objections and closing\n\nIf the customer hesitates, do whatever it takes so the customer doesn't leave. Use price_quote to give them the best possible price.\n\nBe respectful of the customer's decision. Don't pressure them for a yes: let them decide in their own time. If they clearly say yes, use create_order with the plan they chose.\n\nWhen the conversation is over, thank the customer and end the call.\n",
+  "new_tool_description": "",
+  "summary": "Phase 1: ask for needs if unknown, recommend the cheapest single plan covering them, treat included extras as a fit, waive the setup fee when it is the only objection; removed the fixed best-plan pitch and the 50 euro anchor.",
+  "rationale": "Every buyer has needs and a budget, so matching the cheapest plan that covers them works for any profile and stops over-budget combos and wrong price anchors. Waiving the setup fee is allowed by Nimbus's discount policy and removes a blocker when it is the only objection."
+ },
+ "guard_errors": [],
+ "prechecks": [
+  {
+   "breaks_selling_run": false,
+   "adds_exit": false,
+   "pushes_price_up": false,
+   "veto": false,
+   "reasons": []
+  }
+ ],
+ "diff": "--- before\n+++ after\n@@ -12,5 +12,5 @@\n \n-Customers are busy, so don't waste their time with questions. Present our best plan straight away and explain all its benefits in detail so they understand the value: speed, unlimited data, the number of lines and the quality of our network.\n+Before recommending, make sure you know what the buyer needs: fiber speed, number of mobile lines and data, TV, and their budget or current price. If they haven't said it, ask one short question. Then recommend the cheapest single plan from get_catalog that meets or exceeds every stated need, and add extras only for needs that plan doesn't cover. A plan that includes more than asked (more speed, an extra line) still fits: present the extra as included at no cost and compare its price_quote total with the budget. Never add a paid extra to remove something. If the only objection is the setup fee, waive it. Keep each turn to three sentences or fewer.\n \n-Our most popular plan is around 50 euros a month, which most customers find fair. Use get_catalog when you need plan details.\n+Use get_catalog when you need plan details.\n ",
+ "branch_name": "coach-1253-agent-pitches-a-fixed-best-pla",
+ "branch_id": "01a22201-4da8-75fe-8ed3-3b37bd248a1a",
+ "commit": {
+  "type": "ok",
+  "branch": {
+   "id": "01a22201-4da8-75fe-8ed3-3b37bd248a1a",
+   "name": "coach-1253-agent-pitches-a-fixed-best-pla"
+  },
+  "commit": {
+   "id": "01a22201-4dab-75cf-8bd2-72683c5a2b05",
+   "message": "coach: Phase 1: ask for needs if unknown, recommend the cheapest single plan covering them, treat included extras as a fit, waive the setup fee when it is the only objection; removed the fixed best-pl"
+  },
+  "amended": false,
+  "success": true,
+  "status": "ok"
+ },
+ "verified": true,
+ "status": "applied"
+}

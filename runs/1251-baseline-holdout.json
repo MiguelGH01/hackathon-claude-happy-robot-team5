@@ -1,0 +1,16 @@
+{
+ "label": "baseline-holdout",
+ "branch_id": "01a21e9b-6fcf-79ca-ae62-ea888eb2941f",
+ "at": "2026-11-28T12:51:48",
+ "repeats": 2,
+ "summary": {
+  "runs": 0,
+  "sales": 0,
+  "sale_rate": 0,
+  "revenue": 0,
+  "revenue_per_run": 0,
+  "errors": 0,
+  "per_test": {}
+ },
+ "rows": []
+}
