@@ -70,6 +70,11 @@ as the general sales rule behind it, or drop it.
   log it as "dropped" and move to the next problem.
 - Every decision (deployed / dropped) is appended to `CHANGELOG.md` (format in
   the `coach-cycle` skill), with run ids and EUR before → after.
+- Every change has an experiment record `experiments/E<nnn>-<slug>.md`
+  (`experiments/README.md`): create it as `proposed` before forking, fill
+  `result`, `status` and `verdict` after the buyer tests. Count northstar
+  fails on **every** run of the batch (`dashboard/data/batches.csv`), not a
+  sample: a rise is a regression even when EUR goes up.
 
 ## 7. Close the loop
 Next cycle re-measures the deployed version on fresh buyer runs. EUR below

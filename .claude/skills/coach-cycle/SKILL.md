@@ -71,7 +71,12 @@ Append to `CHANGELOG.md`:
 - EUR per buyer: <before> → <after> (<buyer runs used>)
 - Why: <decision rule that fired>
 ```
-Then `git add CHANGELOG.md coach/state.json reviews/ && git commit -m "coach: cycle <n> <decision>"`.
+Also write or update the experiment record: `experiments/E<nnn>-<slug>.md`
+(format in `experiments/README.md`, `result` filled from
+`python3 dashboard/collect.py` → `dashboard/data/batches.csv`) and its row in
+`experiments/index.md`.
+
+Then `git add CHANGELOG.md coach/state.json reviews/ experiments/ dashboard/data/ && git commit -m "coach: cycle <n> <decision>"`.
 Commit only. Pushing is done by a person or session that can run the subagent review (CLAUDE.md → Git).
 
 ## Output

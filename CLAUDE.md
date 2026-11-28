@@ -97,6 +97,15 @@ before workflow work: `/mcp__happyrobot-workflows__workflow-patterns`,
 6. **One source.** A rule lives in one place of the workflow; before adding,
    check nothing already says it (or contradicts it).
 
+## Experiments (read before changing anything)
+
+Every coach test is recorded in `experiments/`: one file per experiment with
+machine-readable front matter (hypothesis, change, branch/commit, measured
+batches, side effects, verdict, next) and a short body. Format and rules:
+`experiments/README.md`. Start from `experiments/index.md`. Every change to
+the sales agent gets an `E<nnn>` file; numbers come from `dashboard/data/`.
+Team setup and workflow: `docs/TEAM.md`.
+
 ## Skills here
 
 | Skill | Use |

@@ -9,6 +9,9 @@ Adapted from ShowMe's feature-watch + operator-problems analysis. Reads only:
 no `update_workflow_nodes`, `manage_versions`, `trigger_run` here.
 
 ## 1. Scope
+- First read `experiments/index.md` and the latest experiments' `next` and
+  `## Learnings`. Don't re-propose a hypothesis that was `dropped` unless the
+  runs show new evidence; build on what was `kept`.
 - Workflow: the sales agent (`list_workflows` / `browse_workflows`; note its id
   and live version).
 - Window: since the last published version (default) or the dates given.
