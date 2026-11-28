@@ -119,12 +119,24 @@ but not tests.
 ## Loop diagram (keep it current)
 
 `docs/coach-loop.html` is the picture of the coach loop (steps, model, effort,
-cost per run and per test), published as the artifact
-https://claude.ai/artifact/L2YrE7RF3CzaGQ5vi57hDc. **Whenever Claude Code
-changes how the loop works** (steps, models, effort, costs, stop rules in
-`coach/`), it updates `docs/coach-loop.html` in the same change and republishes
-that artifact (Artifact tool, `url` above). Claude Code does this, never the
-coach engine (API).
+cost per run), **with every version of the loop**: a version picker in the
+title (the newest is shown by default) and a "How the loop changed" history.
+It is published as the artifact https://claude.ai/artifact/L2YrE7RF3CzaGQ5vi57hDc.
+
+**Whenever Claude Code changes how the loop works** (steps, models, effort,
+costs, gate thresholds, stop rules, error handling in `coach/`), in the same
+change it:
+1. Adds a **new loop version** at the top of `VERSIONS` in the page's script:
+   next number (`v2.2` for a fix, `v3` for a new or removed step), time
+   (HH:MM), title, the step list, cost and minutes per run, **changed** (what
+   is different) and **why** (the run or cycle that made us change it, with
+   its numbers). New steps go in `STEPS`; a step that works differently gets
+   its own entry with `changed: true`. Never edit or delete an older version:
+   it is the history.
+2. Moves `status: "running now"` to the new version.
+3. Republishes the artifact (Artifact tool, `url` above) and commits the page.
+
+Claude Code does this, never the coach engine (API).
 
 ## Experiments (read before changing anything)
 

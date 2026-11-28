@@ -2,10 +2,10 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap">
 <style>
-/* Layout: ShowMe look (cyan #00D4E6, slate ink, Manrope + DM Mono). The loop is a track: steps 1-4 left to right, 5-8 right to left, back to 1. Version history below. */
+/* Layout: ShowMe look (cyan #00D4E6, slate ink, Manrope + DM Mono). The loop is a track: first half of the steps left to right, second half back right to left. A version picker redraws it; the history below lists every version. */
 :root{--bg:#f8fafc;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--faint:#94a3b8;--line:#e5e7eb;--tint:#f0fdfd;
 --cyan:#00D4E6;--cyan-ink:#0b8f9c;--track:#b3f3f9;--new:#7c3aed;--new-bg:#f5f3ff;--new-line:#ddd6fe;
---good:#15803d;--bad:#b91c1c;
+--good:#15803d;--bad:#b91c1c;--on-cyan:#0f172a;
 --font:"Manrope",system-ui,sans-serif;--mono:"DM Mono",ui-monospace,monospace}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A0A0A;--card:#111827;--ink:#f1f5f9;--muted:#94a3b8;--faint:#64748b;--line:#1f2937;--tint:#06282b;--cyan-ink:#4de3f1;--track:#0b5961;--new:#c4b5fd;--new-bg:#1e1533;--new-line:#3b2f63;--good:#4ade80;--bad:#f87171;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#0A0A0A;--card:#111827;--ink:#f1f5f9;--muted:#94a3b8;--faint:#64748b;--line:#1f2937;--tint:#06282b;--cyan-ink:#4de3f1;--track:#0b5961;--new:#c4b5fd;--new-bg:#1e1533;--new-line:#3b2f63;--good:#4ade80;--bad:#f87171;color-scheme:dark}
@@ -14,26 +14,27 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font);padding-left:
 main{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:36px}
 header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px}
 .eyebrow{font:500 .72rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--cyan-ink)}
-h1{font-size:2.1rem;font-weight:800;letter-spacing:-.03em;margin:4px 0 0}
-h1 .ver{font:500 .9rem var(--mono);color:var(--cyan-ink);border:1px solid var(--track);background:var(--tint);padding:3px 10px;border-radius:99px;vertical-align:middle;margin-left:8px;letter-spacing:0}
+h1{font-size:2.1rem;font-weight:800;letter-spacing:-.03em;margin:4px 0 0;display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.picker{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--track);background:var(--tint);border-radius:99px;letter-spacing:0}
+.picker button{font:500 .85rem var(--mono);color:var(--cyan-ink);background:none;border:0;border-radius:99px;padding:4px 11px;cursor:pointer}
+.picker button[aria-pressed="true"]{background:var(--cyan);color:var(--on-cyan)}
+.picker button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.sub{font-size:.85rem;color:var(--muted);margin:6px 0 0}
 .totals{display:flex;gap:12px;flex-wrap:wrap}
 .total{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px;display:flex;flex-direction:column;gap:2px;min-width:160px}
 .total.main{border-color:var(--cyan);box-shadow:0 0 0 4px rgba(0,212,230,.12)}
 .total b{font:500 1.4rem var(--mono);font-variant-numeric:tabular-nums}
 .total small{color:var(--muted);font-size:.78rem}
 
-/* loop track */
-.loop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 30px;position:relative;padding:22px;border:2px dashed var(--track);border-radius:28px}
+/* loop track; --cols is set from the step count */
+.loop{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:34px 30px;padding:22px;border:2px dashed var(--track);border-radius:28px}
 .step{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;box-shadow:0 10px 28px rgba(15,23,42,.06);min-width:0}
-.step.new{border-color:var(--new-line);background:linear-gradient(var(--new-bg),var(--card) 60%)}
-.s1{grid-area:1/1}.s2{grid-area:1/2}.s3{grid-area:1/3}.s4{grid-area:1/4}
-.s5{grid-area:2/4}.s6{grid-area:2/3}.s7{grid-area:2/2}.s8{grid-area:2/1}
-/* arrows: right along the top row, down at the end, left along the bottom row */
-.s1::after,.s2::after,.s3::after,.s5::after,.s6::after,.s7::after{content:"";position:absolute;top:50%;width:14px;height:14px;border-top:3px solid var(--cyan);border-right:3px solid var(--cyan);border-radius:2px}
-.s1::after,.s2::after,.s3::after{right:-24px;transform:translateY(-50%) rotate(45deg)}
-.s5::after,.s6::after,.s7::after{left:-24px;transform:translateY(-50%) rotate(-135deg)}
-.s4::after{content:"";position:absolute;left:50%;bottom:-25px;width:14px;height:14px;border-top:3px solid var(--cyan);border-right:3px solid var(--cyan);border-radius:2px;transform:translateX(-50%) rotate(135deg)}
-.s8::after{content:"";position:absolute;left:50%;top:-25px;width:14px;height:14px;border-top:3px solid var(--cyan);border-right:3px solid var(--cyan);border-radius:2px;transform:translateX(-50%) rotate(-45deg)}
+.step.is-new{border-color:var(--new-line);background:linear-gradient(var(--new-bg),var(--card) 60%)}
+.step::after{content:"";position:absolute;width:14px;height:14px;border-top:3px solid var(--cyan);border-right:3px solid var(--cyan);border-radius:2px}
+.step[data-arrow="right"]::after{top:50%;right:-24px;transform:translateY(-50%) rotate(45deg)}
+.step[data-arrow="left"]::after{top:50%;left:-24px;transform:translateY(-50%) rotate(-135deg)}
+.step[data-arrow="down"]::after{left:50%;bottom:-25px;transform:translateX(-50%) rotate(135deg)}
+.step[data-arrow="up"]::after{left:50%;top:-25px;transform:translateX(-50%) rotate(-45deg)}
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .num{font:500 .75rem var(--mono);color:var(--faint)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
@@ -41,7 +42,7 @@ h1 .ver{font:500 .9rem var(--mono);color:var(--cyan-ink);border:1px solid var(--
 .badge.ai{color:var(--cyan-ink);border-color:var(--track);background:var(--tint)}
 .badge.new{color:var(--new);border-color:var(--new-line);background:var(--new-bg)}
 h2{font-size:1rem;font-weight:700;margin:0;text-wrap:balance}
-.what{font-size:.84rem;color:var(--ink);line-height:1.45;margin:0}
+.what{font-size:.84rem;line-height:1.45;margin:0}
 .how{font-size:.78rem;color:var(--muted);line-height:1.45;margin:0}
 .foot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.74rem;color:var(--faint);padding-top:7px;border-top:1px solid var(--line);margin-top:auto}
 .foot b{font:500 .9rem var(--mono);color:var(--ink);font-variant-numeric:tabular-nums}
@@ -53,117 +54,161 @@ h2{font-size:1rem;font-weight:700;margin:0;text-wrap:balance}
 /* version history */
 section h3{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin:0 0 4px}
 section > p{color:var(--muted);margin:0 0 16px;max-width:65ch;line-height:1.5}
-.versions{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:0;border-left:2px solid var(--track);margin-left:8px}
+.versions{list-style:none;margin:0 0 0 8px;padding:0;border-left:2px solid var(--track)}
 .v{position:relative;padding:0 0 22px 24px}
-.v::before{content:"";position:absolute;left:-8px;top:4px;width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--track)}
-.v.current::before{border-color:var(--cyan);background:var(--cyan)}
+.v::before{content:"";position:absolute;left:-8px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--card);border:3px solid var(--track)}
+.v.shown::before{border-color:var(--cyan);background:var(--cyan)}
 .vhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 12px}
-.vtag{font:500 .8rem var(--mono);color:var(--cyan-ink)}
+.vhead button{font:500 .8rem var(--mono);color:var(--cyan-ink);background:none;border:1px solid var(--track);border-radius:99px;padding:2px 10px;cursor:pointer}
+.v.shown .vhead button{background:var(--cyan);color:var(--on-cyan);border-color:var(--cyan)}
+.vhead button:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
 .vtime{font:400 .78rem var(--mono);color:var(--faint)}
 .vtitle{font-weight:700}
-.vnow{font:500 .66rem var(--mono);padding:2px 8px;border-radius:99px;background:var(--cyan);color:#0f172a}
-.vbody{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin-top:8px;font-size:.86rem;line-height:1.5;max-width:80ch}
+.vnow{font:500 .66rem var(--mono);padding:2px 8px;border-radius:99px;border:1px solid var(--cyan);color:var(--cyan-ink)}
+.vbody{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:8px 0 0;font-size:.86rem;line-height:1.5;max-width:80ch}
 .vbody dt{font:500 .72rem var(--mono);color:var(--faint);text-transform:uppercase;letter-spacing:.08em;padding-top:2px}
 .vbody dd{margin:0}
 .vbody ul{margin:0;padding-left:18px}
 .bad{color:var(--bad)}.good{color:var(--good)}
 
 @media (max-width:860px){
- .loop{grid-template-columns:minmax(0,1fr);gap:26px;padding:16px}
- .s1,.s2,.s3,.s4,.s5,.s6,.s7,.s8{grid-area:auto}
- .s1::after,.s2::after,.s3::after,.s4::after,.s5::after,.s6::after,.s7::after{left:50%;right:auto;top:auto;bottom:-21px;transform:translateX(-50%) rotate(135deg)}
- .s8::after{display:none}
+ .loop{grid-template-columns:minmax(0,1fr)!important;gap:26px;padding:16px}
+ .step{grid-area:auto!important}
+ .step[data-arrow]::after{left:50%;right:auto;top:auto;bottom:-21px;transform:translateX(-50%) rotate(135deg)}
+ .step[data-last]::after{display:none}
  .hub{order:-1}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <main>
 <header>
-<div><div class="eyebrow">Team 5 · Nimbus × HappyRobot</div><h1>Coach Loop <span class="ver">v2.1</span></h1></div>
-<div class="totals">
-<div class="total main"><small>One run of the loop</small><b>~$0.45–0.65</b><small>~8–11 min · 20 buyers × 2</small></div>
-<div class="total"><small>Models</small><b>3 of 8</b><small>steps use a model; the rest is code</small></div>
+<div>
+<div class="eyebrow">Team 5 · Nimbus × HappyRobot</div>
+<h1>Coach Loop <span class="picker" id="picker" role="group" aria-label="Loop version"></span></h1>
+<p class="sub" id="vsub"></p>
 </div>
+<div class="totals" id="totals"></div>
 </header>
 
-<div class="loop">
-<div class="hub"><b>development-branch</b><span>what's live and scored</span><span class="mono">18/40 sales · €10,592 at start</span><span>stops at 15:55 or at the $ budget</span></div>
-
-<div class="step s1">
-<div class="top"><span class="num">01</span><div class="chips"><span class="badge">code</span></div></div>
-<h2>Measure</h2><p class="what">Every public buyer, twice, against what's live.</p>
-<p class="how">A sale only counts if the buyer clearly said yes, the price fits their budget and the discount stays within policy.</p>
-<div class="foot">40 test runs<b>$0.00</b></div></div>
-
-<div class="step s2">
-<div class="top"><span class="num">02</span><div class="chips"><span class="badge ai">Opus 5.5 · high</span><span class="badge new">changed v2</span></div></div>
-<h2>Diagnose</h2><p class="what">Finds the fix worth the most money, net.</p>
-<p class="how">Reads the lost calls, the calls that sell and past reviews. Money won minus sales put at risk. How Pablo sells comes before adding facts, and it never proposes a way out of the sale.</p>
-<div class="foot">~40k in · 5k out<b>~$0.30</b></div></div>
-
-<div class="step s3">
-<div class="top"><span class="num">03</span><div class="chips"><span class="badge ai">Sonnet 5.5 · medium</span></div></div>
-<h2>Change</h2><p class="what">Writes one general rule, for any buyer.</p>
-<p class="how">Code checks it first: no invented numbers or prices, all three tools intact.</p>
-<div class="foot">~5k in · 1k out<b>~$0.02/try</b></div></div>
-
-<div class="step s4 new">
-<div class="top"><span class="num">04</span><div class="chips"><span class="badge ai">Opus 5.5 · high</span><span class="badge new">new v2</span></div></div>
-<h2>Pre-check</h2><p class="what">Replays the three best-selling calls with the new rule.</p>
-<p class="how">Says no if the rule would lose one of them, open a way out (a callback, "check with Nimbus") or make Pablo announce a higher price nobody asked about.</p>
-<p class="retry">no → back to 03 · max 3 tries</p>
-<div class="foot">before any test runs<b>~$0.06/try</b></div></div>
-
-<div class="step s5">
-<div class="top"><span class="num">05</span><div class="chips"><span class="badge">code</span></div></div>
-<h2>Measure branch</h2><p class="what">The rule goes on its own branch and meets the same buyers, plus buyers it never saw.</p>
-<p class="how">María's holdout buyers tell us the rule works in general, not just for the 20.</p>
-<div class="foot">40 + holdout runs<b>$0.00</b></div></div>
-
-<div class="step s6 new">
-<div class="top"><span class="num">06</span><div class="chips"><span class="badge">code</span><span class="badge new">new v2</span></div></div>
-<h2>Confirm</h2><p class="what">Calls again, twice, any buyer who used to buy and now doesn't.</p>
-<p class="how">One unlucky call isn't a regression. Only buyers who still don't buy count against the rule.</p>
-<div class="foot">2 runs per suspect<b>$0.00</b></div></div>
-
-<div class="step s7">
-<div class="top"><span class="num">07</span><div class="chips"><span class="badge ai">code + Opus veto</span></div></div>
-<h2>Decide</h2><p class="what">Ship it or throw it away.</p>
-<p class="how">Numbers decide: +2 sales or more, revenue not down, unseen buyers not worse, at most one confirmed regression. Opus can only say no, for a trick or a special case. Ship = merge and deploy in one step.</p>
-<div class="foot">judge · high<b>~$0.03</b></div></div>
-
-<div class="step s8">
-<div class="top"><span class="num">08</span><div class="chips"><span class="badge">code</span></div></div>
-<h2>Log</h2><p class="what">Writes what changed, why and the numbers, shipped or not.</p>
-<p class="how">One CHANGELOG entry per change, and the reviews index the next diagnosis reads first.</p>
-<div class="foot">written by code<b>$0.00</b></div></div>
-</div>
+<div class="loop" id="loop"></div>
 
 <section>
 <h3>How the loop changed</h3>
-<p>Every version of the loop, newest first, with the run that made us change it.</p>
-<ol class="versions">
-<li class="v current">
-<div class="vhead"><span class="vtag">v2.1</span><span class="vtime">12:58</span><span class="vtitle">Survives server errors</span><span class="vnow">running now</span></div>
-<dl class="vbody">
-<dt>Changed</dt><dd>Calls to HappyRobot retry with backoff. One test run that fails no longer stops the whole batch, and a run that never finished is left out of the comparison.</dd>
-<dt>Why</dt><dd>Cycle 3 died in step 05 when HappyRobot answered one request with an error.</dd>
-</dl></li>
-<li class="v">
-<div class="vhead"><span class="vtag">v2</span><span class="vtime">12:50</span><span class="vtitle">Safer changes: pre-check and confirm</span></div>
-<dl class="vbody">
-<dt>Changed</dt><dd><ul>
-<li>New step 04 <b>Pre-check</b>: Opus replays the best-selling calls with the new rule before any test runs.</li>
-<li>New step 06 <b>Confirm</b>: buyers who stopped buying are called again before counting a regression.</li>
-<li>Step 02 ranks fixes by net money, fixes the sales process before adding facts, and never proposes a way out of the sale.</li></ul></dd>
-<dt>Why</dt><dd>The first change (Nimbus facts) was <span class="bad">rolled back</span>: 18 → 18 sales, <span class="bad">−€1,842</span>. It lost P-012 by offering a callback and P-003 by announcing the month-13 price after a discount nobody asked for.</dd>
-</dl></li>
-<li class="v">
-<div class="vhead"><span class="vtag">v1</span><span class="vtime">12:40</span><span class="vtitle">First full loop: six steps</span></div>
-<dl class="vbody">
-<dt>Steps</dt><dd>Measure (code) → Diagnose (Opus) → Change (Sonnet, code guard) → Measure branch (code) → Decide (code gate, Opus veto) → Log (code).</dd>
-<dt>Result</dt><dd>Worked end to end. Its first change was measured worse and <span class="good">not deployed</span>, logged as v2 in the CHANGELOG.</dd>
-</dl></li>
-</ol>
+<p>Every version of the loop, newest first, with the run that made us change it. Pick one to see its loop above.</p>
+<ol class="versions" id="history"></ol>
 </section>
 </main>
+
+<script>
+/* ── Data. To add a loop version: add its steps to STEPS (or reuse ids), then put a new entry
+   FIRST in VERSIONS. The newest version is shown by default. ── */
+const STEPS = {
+  measure: {title: "Measure", model: "code", what: "Every public buyer, twice, against what's live.",
+    how: "A sale only counts if the buyer clearly said yes, the price fits their budget and the discount stays within policy.",
+    foot: ["40 test runs", "$0.00"]},
+  measure21: {title: "Measure", model: "code", what: "Every public buyer, twice, against what's live.",
+    how: "A sale only counts if the buyer clearly said yes, the price fits their budget and the discount stays within policy. Server errors are retried; a run that never finishes doesn't stop the rest.",
+    foot: ["40 test runs", "$0.00"], changed: true},
+  diagnose1: {title: "Diagnose", model: "Opus 5.5 · high", ai: true, what: "Finds the one reason we lose the most sales.",
+    how: "Reads the lost calls, groups them by why they failed and points to the calls that prove it. Not proven, no change.",
+    foot: ["~40k in · 5k out", "~$0.27"]},
+  diagnose2: {title: "Diagnose", model: "Opus 5.5 · high", ai: true, what: "Finds the fix worth the most money, net.",
+    how: "Reads the lost calls, the calls that sell and past reviews. Money won minus sales put at risk. How Pablo sells comes before adding facts, and it never proposes a way out of the sale.",
+    foot: ["~40k in · 5k out", "~$0.30"], changed: true},
+  change: {title: "Change", model: "Sonnet 5.5 · medium", ai: true, what: "Writes one general rule, for any buyer.",
+    how: "Code checks it first: no invented numbers or prices, all three tools intact.",
+    foot: ["~5k in · 1k out", "~$0.02/try"]},
+  precheck: {title: "Pre-check", model: "Opus 5.5 · high", ai: true, what: "Replays the three best-selling calls with the new rule.",
+    how: "Says no if the rule would lose one of them, open a way out (a callback, \"check with Nimbus\") or make Pablo announce a higher price nobody asked about.",
+    retry: "no → back to Change · max 3 tries", foot: ["before any test runs", "~$0.06/try"]},
+  branch: {title: "Measure branch", model: "code", what: "The rule goes on its own branch and meets the same buyers, plus buyers it never saw.",
+    how: "María's holdout buyers tell us the rule works in general, not just for the 20.", foot: ["40 + holdout runs", "$0.00"]},
+  confirm: {title: "Confirm", model: "code", what: "Calls again, twice, any buyer who used to buy and now doesn't.",
+    how: "One unlucky call isn't a regression. Only buyers who still don't buy count against the rule.", foot: ["2 runs per suspect", "$0.00"]},
+  decide1: {title: "Decide", model: "code + Opus veto", ai: true, what: "Ship it or throw it away.",
+    how: "Numbers decide: +2 sales or more, revenue not down, unseen buyers not worse, at most one regression. Opus can only say no, for a trick or a special case. Ship = merge and deploy in one step.",
+    foot: ["judge · high", "~$0.03"]},
+  decide2: {title: "Decide", model: "code + Opus veto", ai: true, what: "Ship it or throw it away.",
+    how: "Numbers decide: +2 sales or more, revenue not down, unseen buyers not worse, at most one confirmed regression. Opus can only say no, for a trick or a special case. Ship = merge and deploy in one step.",
+    foot: ["judge · high", "~$0.03"]},
+  log: {title: "Log", model: "code", what: "Writes what changed, why and the numbers, shipped or not.",
+    how: "One CHANGELOG entry per change, and the reviews index the next diagnosis reads first.", foot: ["written by code", "$0.00"]},
+};
+
+const VERSIONS = [
+  {id: "v2.1", time: "12:58", title: "Survives server errors", status: "running now",
+    steps: ["measure21", "diagnose2", "change", "precheck", "branch", "confirm", "decide2", "log"],
+    cost: "~$0.45–0.65", minutes: "~8–11 min",
+    changed: "Calls to HappyRobot retry with backoff. One test run that fails no longer stops the whole batch, and a run that never finished is left out of the comparison.",
+    why: "Cycle 3 died while measuring its branch when HappyRobot answered one request with an error."},
+  {id: "v2", time: "12:50", title: "Safer changes: pre-check and confirm",
+    steps: ["measure", "diagnose2", "change", "precheck", "branch", "confirm", "decide2", "log"],
+    cost: "~$0.45–0.65", minutes: "~8–11 min",
+    changed: ["New step <b>Pre-check</b>: Opus replays the best-selling calls with the new rule before any test runs.",
+      "New step <b>Confirm</b>: buyers who stopped buying are called again before counting a regression.",
+      "Diagnose ranks fixes by net money, fixes the sales process before adding facts, and never proposes a way out of the sale."],
+    why: "The first change (Nimbus facts) was <span class=\"bad\">rolled back</span>: 18 → 18 sales, <span class=\"bad\">−€1,842</span>. It lost P-012 by offering a callback and P-003 by announcing the month-13 price after a discount nobody asked for."},
+  {id: "v1", time: "12:40", title: "First full loop: six steps",
+    steps: ["measure", "diagnose1", "change", "branch", "decide1", "log"],
+    cost: "~$0.35", minutes: "~7 min",
+    changed: "Measure (code) → Diagnose (Opus) → Change (Sonnet, code guard) → Measure branch (code) → Decide (code gate, Opus veto) → Log (code).",
+    why: "Worked end to end. Its first change was measured worse and <span class=\"good\">not deployed</span>, logged as v2 in the CHANGELOG."},
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const hashOf = id => id.replace(".", "-");
+const byHash = h => VERSIONS.find(v => hashOf(v.id) === h.replace("#", ""));
+
+function render(v) {
+  const i = VERSIONS.indexOf(v), prev = VERSIONS[i + 1];
+  const prevSteps = new Set((prev ? prev.steps : []).map(id => STEPS[id].title));
+  const n = v.steps.length, cols = Math.ceil(n / 2);
+
+  document.querySelectorAll("#picker button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === v.id));
+  document.getElementById("vsub").textContent = `${v.id} · ${v.time} · ${v.title}` + (i === 0 ? " · latest" : "");
+  document.getElementById("totals").innerHTML =
+    `<div class="total main"><small>One run of the loop</small><b>${v.cost}</b><small>${v.minutes} · 20 buyers × 2</small></div>` +
+    `<div class="total"><small>Models</small><b>${v.steps.filter(id => STEPS[id].ai).length} of ${n}</b><small>steps use a model; the rest is code</small></div>`;
+
+  const loop = document.getElementById("loop");
+  loop.style.setProperty("--cols", cols);
+  loop.innerHTML = `<div class="hub"><b>development-branch</b><span>what's live and scored</span><span class="mono">18/40 sales · €10,592 at start</span><span>stops at 15:55 or at the $ budget</span></div>` +
+    v.steps.map((id, k) => {
+      const s = STEPS[id];
+      const isNew = prev && !prevSteps.has(s.title);
+      const changed = prev && !isNew && s.changed && !prev.steps.includes(id);
+      const topRow = k < cols, col = topRow ? k + 1 : cols - (k - cols);
+      const arrow = topRow ? (k === cols - 1 ? "down" : "right") : (k === n - 1 ? "up" : "left");
+      const chips = `<span class="badge${s.ai ? " ai" : ""}">${esc(s.model)}</span>` +
+        (isNew ? `<span class="badge new">new ${v.id}</span>` : changed ? `<span class="badge new">changed ${v.id}</span>` : "");
+      return `<div class="step${isNew ? " is-new" : ""}" style="grid-area:${topRow ? 1 : 2}/${col}" data-arrow="${arrow}"${k === n - 1 ? " data-last" : ""}>
+        <div class="top"><span class="num">${String(k + 1).padStart(2, "0")}</span><div class="chips">${chips}</div></div>
+        <h2>${esc(s.title)}</h2><p class="what">${esc(s.what)}</p><p class="how">${esc(s.how)}</p>
+        ${s.retry ? `<p class="retry">${esc(s.retry)}</p>` : ""}
+        <div class="foot">${esc(s.foot[0])}<b>${esc(s.foot[1])}</b></div></div>`;
+    }).join("");
+
+  document.querySelectorAll(".v").forEach(li => li.classList.toggle("shown", li.dataset.v === v.id));
+}
+
+function show(v, push) {
+  render(v);
+  if (push) { try { history.replaceState(null, "", "#" + hashOf(v.id)); } catch (e) { location.hash = hashOf(v.id); } }
+}
+
+document.getElementById("picker").innerHTML = VERSIONS.slice().reverse()
+  .map(v => `<button type="button" data-v="${v.id}" aria-pressed="false">${v.id}</button>`).join("");
+document.getElementById("history").innerHTML = VERSIONS.map(v => {
+  const changed = Array.isArray(v.changed) ? `<ul>${v.changed.map(c => `<li>${c}</li>`).join("")}</ul>` : v.changed;
+  return `<li class="v" data-v="${v.id}"><div class="vhead"><button type="button" data-v="${v.id}">${v.id}</button>
+    <span class="vtime">${v.time}</span><span class="vtitle">${esc(v.title)}</span>${v.status ? `<span class="vnow">${esc(v.status)}</span>` : ""}</div>
+    <dl class="vbody"><dt>${v === VERSIONS[VERSIONS.length - 1] ? "Steps" : "Changed"}</dt><dd>${changed}</dd><dt>${v === VERSIONS[VERSIONS.length - 1] ? "Result" : "Why"}</dt><dd>${v.why}</dd></dl></li>`;
+}).join("");
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-v]");
+  if (b) show(VERSIONS.find(v => v.id === b.dataset.v), true);
+});
+window.addEventListener("hashchange", () => { const v = byHash(location.hash); if (v) render(v); });
+render(byHash(location.hash) || VERSIONS[0]);
+</script>
