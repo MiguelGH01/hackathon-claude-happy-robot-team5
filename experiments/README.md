@@ -18,7 +18,7 @@ worked, what broke and what is still open.
 
 Related sources. Link to them instead of copying them:
 - `CHANGELOG.md`: the coach's decision log, which the judges read.
-- `reviews/<HH_MM>-cycle<n>.md` (UTC time): the run analyses that produced each hypothesis.
+- `reviews/`: the run analyses that produced each hypothesis (`reviews/<HHMM>-<topic>.md` notes, `reviews/<NN>_<label>/<round>_<HHMM>.md` coach rounds, `reviews/INDEX.md`; naming rules in CLAUDE.md → Git).
 - `dashboard/data/batches.csv` and `runs.csv`: measured numbers per batch and
   per run. `python3 dashboard/collect.py` refreshes them.
 - The scoreboard, at the link in `dashboard/ARTIFACT_URL`.

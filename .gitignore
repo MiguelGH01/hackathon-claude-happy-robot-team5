@@ -5,3 +5,12 @@ node_modules/
 .DS_Store
 coach/logs/
 dashboard/.cache/
+
+# coach
+coach/.venv/
+coach/.auth/
+__pycache__/
+
+# local tooling state (oh-my-claudecode, Claude Code local settings)
+.omc/
+.claude/settings.local.json

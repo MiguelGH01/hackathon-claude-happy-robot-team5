@@ -1,0 +1,201 @@
+"""Step 3 · Change. Sonnet turns ONE diagnosed problem into ONE change on a new coach branch.
+
+Usage:
+  uv run python change.py --runs baseline --problem 1     # newest diagnosis of batch `baseline`, problem #1
+
+Flow: create branch coach-<HHMM>-<slug> from development-branch → Sonnet writes the change →
+code guards (only the allowed field changed, no new numbers that aren't Nimbus's, tool names intact)
+→ apply with update_prompt / update_tool → commit → read back and verify.
+Never touches development-branch. Writes reviews/<NN>_<runs>/<round>_<HHMM>_change.md (+ .json).
+"""
+
+import argparse
+import asyncio
+import difflib
+import json
+import re
+from typing import Literal
+
+import anthropic
+from dotenv import load_dotenv
+from pydantic import BaseModel, Field
+
+import context
+import hr
+import journal
+
+MODEL = "claude-sonnet-5-5"
+EFFORT = "medium"
+PRICE_IN, PRICE_OUT = 2.0, 10.0  # USD per 1M tokens, Sonnet 5.5
+TOOL_NAMES = ("get_catalog", "price_quote", "create_order")
+
+load_dotenv(journal.REPO / ".env")
+
+
+class ChangeSpec(BaseModel):
+    target: Literal["prompt", "tool_description"]
+    tool_name: str = Field(description="For tool_description: get_catalog, price_quote or create_order. Else ''")
+    new_prompt: str = Field(description="For prompt: the COMPLETE new prompt markdown. Else ''")
+    new_tool_description: str = Field(description="For tool_description: the complete new description. Else ''")
+    summary: str = Field(description="One line: what changed and where, for the commit and CHANGELOG")
+    rationale: str = Field(description="Two sentences: why this change fixes the diagnosed cause for any buyer")
+
+
+SYSTEM = """You are the change step of a coach that improves an outbound telecom sales agent (Pablo, Nimbus Telecom) on HappyRobot.
+
+You get the agent's current configuration, Nimbus's own data and ONE diagnosed problem with a proposed change.
+Apply exactly that one change, nothing else:
+- Rewrite only what the change needs. Keep every other line of the prompt verbatim, in the same order.
+- If the change replaces or contradicts existing text, replace that text (one source for each rule). Never leave two rules that disagree.
+- Write in the prompt's own voice and language (English). Short, plain sentences.
+- Facts and numbers must come from Nimbus's data below. Never invent prices, fees, terms or features.
+- Never rename tools or change their parameters. Never add anything meant to trick the buyer.
+- One general rule, not a list of "if the buyer says X, say Y".
+Return the complete new prompt (or the complete new tool description)."""
+
+
+def _numbers(text: str) -> set[str]:
+    return set(re.findall(r"\d+(?:\.\d+)?", text))
+
+
+def guard(spec: ChangeSpec, cfg: dict, facts: dict) -> list[str]:
+    """Deterministic checks. Any problem → the change is not applied."""
+    errors = []
+    if spec.target == "prompt":
+        new, old = spec.new_prompt, cfg["prompt"]
+        if not new.strip():
+            errors.append("empty new prompt")
+        if len(new) > 3 * len(old) + 3000:
+            errors.append("prompt grew more than 3x: not one change")
+    else:
+        if spec.tool_name not in TOOL_NAMES:
+            errors.append(f"unknown tool {spec.tool_name!r}")
+        new, old = spec.new_tool_description, str(cfg["tools"].get(spec.tool_name, ""))
+        if not new.strip():
+            errors.append("empty tool description")
+    allowed = _numbers(old) | _numbers(json.dumps(facts))
+    invented = sorted(_numbers(new) - allowed)
+    if invented:
+        errors.append(f"numbers not in Nimbus data or the current prompt: {invented}")
+    for name in TOOL_NAMES:
+        if name in old and name not in new:
+            errors.append(f"tool name {name} disappeared")
+    return errors
+
+
+def _diff(old: str, new: str) -> str:
+    return "\n".join(difflib.unified_diff(old.splitlines(), new.splitlines(), "before", "after", lineterm="", n=1))
+
+
+async def _branch_id(s, name: str) -> str:
+    created = await hr.call(s, "create_branch", use_case_id=hr.WORKFLOW_ID, branch_id=hr.DEV_BRANCH_ID, name=name)
+    text = json.dumps(created)
+    m = re.search(r'"(?:branch_id|id)"\s*:\s*"([0-9a-f-]{36})"', text) or re.search(r"([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})", text)
+    if not m:
+        raise RuntimeError(f"create_branch: no branch id in {text[:500]}")
+    return m.group(1)
+
+
+async def change(label: str, problem_no: int) -> dict:
+    folder = journal.batch_dir(label)
+    diag_path = sorted(folder.glob("*_[0-9][0-9][0-9][0-9].json"), key=lambda p: p.stem.split("_")[-1])[-1]
+    diag = json.loads(diag_path.read_text())
+    problem = diag["problems"][problem_no - 1]
+    t = journal.stamp()
+    slug = re.sub(r"[^a-z0-9]+", "-", problem["title"].lower())[:30].strip("-")
+    branch_name = f"coach-{t}-{slug}"
+
+    async with hr.connect() as s:
+        cfg = await context.agent_config(s, hr.DEV_BRANCH_ID)
+        facts = await context.nimbus_facts(s)
+
+        user = "\n\n".join([
+            "## Current prompt", cfg["prompt"],
+            "## Current tool descriptions", context.dumps(cfg["tools"]),
+            "## Nimbus data (read-only)", context.dumps(facts),
+            "## The ONE problem to fix", context.dumps(problem),
+            "Apply this one change.",
+        ])
+        print(f"writing change for: {problem['title']} ({MODEL}, effort {EFFORT}) …")
+        client = anthropic.Anthropic()
+        messages = [{"role": "user", "content": user}]
+        cost, errors = 0.0, []
+        for attempt in (1, 2):
+            resp = client.messages.parse(
+                model=MODEL, max_tokens=16000, system=SYSTEM, messages=messages,
+                output_format=ChangeSpec, output_config={"effort": EFFORT},
+            )
+            if resp.stop_reason == "refusal":
+                raise RuntimeError(f"model refused: {resp.stop_details}")
+            spec: ChangeSpec = resp.parsed_output
+            cost += resp.usage.input_tokens / 1e6 * PRICE_IN + resp.usage.output_tokens / 1e6 * PRICE_OUT
+            errors = guard(spec, cfg, facts)
+            print(f"attempt {attempt}: tokens in {resp.usage.input_tokens} out {resp.usage.output_tokens} · guard {errors or 'ok'}")
+            if not errors:
+                break
+            messages += [
+                {"role": "assistant", "content": resp.content},
+                {"role": "user", "content": f"The change failed these checks: {errors}. Fix only that and return the full change again."},
+            ]
+        old = cfg["prompt"] if spec.target == "prompt" else str(cfg["tools"].get(spec.tool_name, ""))
+        new = spec.new_prompt if spec.target == "prompt" else spec.new_tool_description
+        diff = _diff(old, new)
+        record = {
+            "label": label, "diagnosis": str(diag_path.relative_to(journal.REPO)), "problem_no": problem_no,
+            "problem": problem["title"], "model": MODEL, "effort": EFFORT, "cost_usd": round(cost, 4),
+            "spec": spec.model_dump(), "guard_errors": errors, "diff": diff, "branch_name": branch_name,
+        }
+        if errors:
+            print("GUARD FAILED, nothing applied:", errors)
+            record["status"] = "rejected by guard"
+        else:
+            branch_id = await _branch_id(s, branch_name)
+            target = {"type": "branch", "use_case_id": hr.WORKFLOW_ID, "branch_id": branch_id}
+            if spec.target == "prompt":
+                await hr.call(s, "update_prompt", target=target, prompt_node_id=context.PROMPT_NODE,
+                              newMarkdown=spec.new_prompt, summary=spec.summary[:200])
+            else:
+                raise NotImplementedError("tool_description changes: wire update_tool when first needed")
+            commit = await hr.call(s, "commit_branch", use_case_id=hr.WORKFLOW_ID, branch_id=branch_id,
+                                   message=f"coach: {spec.summary}"[:200])
+            after = await context.agent_config(s, branch_id)
+            applied = after["prompt"].strip() == spec.new_prompt.strip()
+            record.update(branch_id=branch_id, commit=commit, verified=applied,
+                          status="applied" if applied else "applied, read-back differs")
+            print(f"branch {branch_name} ({branch_id}) · committed · verified={applied}")
+
+    rnd = journal.next_round(folder) - 1 or 1
+    out = folder / f"{rnd}_{t}_change"
+    out.with_suffix(".json").write_text(json.dumps(record, indent=1, ensure_ascii=False))
+    out.with_suffix(".md").write_text(
+        f"# Change · {problem['title']}\n\n_{t} · {MODEL} · ${cost:.3f} · branch `{branch_name}` · {record['status']}_\n\n"
+        f"**Summary:** {spec.summary}\n\n**Rationale:** {spec.rationale}\n\n"
+        + (f"**Guard errors:** {errors}\n\n" if errors else "")
+        + f"```diff\n{diff}\n```\n"
+    )
+    journal.add({
+        "id": f"{folder.name}/{out.name}", "time": t, "kind": "change", "label": label,
+        "file": f"{out.relative_to(journal.REPO)}.md", "branch_name": branch_name,
+        "branch_id": record.get("branch_id"), "summary": spec.summary[:160],
+        "result": f"{record['status']} · ${cost:.3f}",
+    })
+    entries = journal.load()
+    for e in entries:
+        for p in e.get("problems", []):
+            if p["title"] == problem["title"]:
+                p["status"] = f"testing on {branch_name}" if record["status"].startswith("applied") else record["status"]
+    journal.save(entries)
+    print(f"saved {out.relative_to(journal.REPO)}.md")
+    return record
+
+
+def main() -> None:
+    p = argparse.ArgumentParser()
+    p.add_argument("--runs", required=True, help="batch label whose newest diagnosis to use")
+    p.add_argument("--problem", type=int, default=1)
+    a = p.parse_args()
+    asyncio.run(change(a.runs, a.problem))
+
+
+if __name__ == "__main__":
+    main()

@@ -40,7 +40,7 @@ next: >-
 ---
 
 ## Hypothesis
-See the review `reviews/10_29-cycle1.md`, problem 1. Interested buyers
+See the review `reviews/1029-cycle1.md`, problem 1. Interested buyers
 were lost because the agent had no facts, pitched before asking, and asked
 for ID and bank details at "yes".
 

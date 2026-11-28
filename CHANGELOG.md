@@ -1,13 +1,36 @@
-# Coach changelog
+# CHANGELOG · Team 5
 
-Every change to the Nimbus sales agent, made by the coach (`coach-cycle`), with
-the run evidence and EUR per buyer before → after. Decisions: `baseline`,
-`candidate` (passed the gate, PR awaiting human approval), `deployed`,
-`dropped`, `rolled back`, `no change`, `regression found`. Entries are appended
-by the coach; a correction to an earlier entry is marked "corrected <time>"
-in place and explained in a new entry.
+One entry per change the coach deployed or rolled back, newest first. Judges
+read this for the coach-loop mark (25%).
 
-## 2026-11-28 · cycle 0 · baseline
+Template:
+
+```
+## vN · HH:MM · deployed | rolled back
+made by:  coach | hand
+evidence: what you saw, and in which runs
+change:   exactly what changed (prompt section, tool description, initial message)
+result:   public set before -> after, over N runs · holdout before -> after · regressions, if any
+```
+
+## v1 · 12:10 · starting agent (baseline)
+made by:  coach (`coach/measure.py`, no model)
+result:   public set 18/40 sales · €10,591.60 · €264.79/run, over 2 runs per test on
+          development-branch (`runs/1212-baseline.json`). 0 errors.
+          Never sell: P-002, P-005, P-008, P-009, P-011, P-013, P-016, P-019.
+          P-014 sold once at 20% off (above the 15% policy max → −200).
+
+---
+
+## Earlier candidates: skills-based coach, not deployed
+
+Cycles 0-3 of the first coach (`coach-cycle` skill), before `coach/measure.py`
+existed. None was deployed: each waits on a HappyRobot PR into
+`development-branch`. They use a different metric, **monthly fee per buyer on
+one run per test (times UTC)**, so don't compare these numbers with the vN
+entries above. Structured records: `experiments/E000`-`E004`.
+
+### 2026-11-28 · cycle 0 · baseline
 - Agent: starting agent, already live on `development` (commit `2739fcc`, deployment `01a21eac`). No change, no redeploy.
 - Buyers: the 20 public buyer runs of 09:15–09:16 (`fbb4aa43` … `f4df85e9`), all on development.
 - Orders (Twin `orders`): 10 of 20 buyers (50%), €534.70 in total → **€26.74 per buyer**.
@@ -17,7 +40,7 @@ in place and explained in a new entry.
 - Measurement limit: `orders.run_id` is always null, so orders are matched to buyer runs by `created_at` window, not by run.
 - Why: cycle 0 rule (no deployed state yet) → measure the starting agent and stop.
 
-## 2026-11-28 10:32 · cycle 1 · candidate (awaiting PR approval)
+### 2026-11-28 10:32 · cycle 1 · candidate (awaiting PR approval)
 - Agent: development `2739fcc` → branch `coach/c1-sales-process` commit `01a221b2-42f5`, PR #1 into `development-branch`.
 - Problem: interested buyers lost because the agent lacked company facts, pitched before asking what they need, and asked for personal data at "yes" (4+ runs, ≥ €164).
 - Evidence: e71e744a (commitment question: "can't check", €42 lost), d7e960cf (yes → asked ID/bank, €42 lost), 7a13c3ef (phone-only buyer pitched fiber), 572b92b6 (TV objection unanswered, €65 lost).
@@ -27,7 +50,7 @@ in place and explained in a new entry.
 - Why: gate passed (EUR > deployed, no eval regression, no trap order). Gain is small (< 1 average order), so the next cycle targets the remaining losses.
 - Merge blocked: development requires a PR approval, and the coach may not approve its own PR. Waiting for a human approval of PR #1 (auto-deploys on merge).
 
-## 2026-11-28 10:37 · cycle 2 · candidate (awaiting PR approval)
+### 2026-11-28 10:37 · cycle 2 · candidate (awaiting PR approval)
 - Agent: `coach/c1-sales-process` → `coach/c2-fit-and-price` commit `01a221b6-e48e`, PR #2 into `development-branch` (includes c1; supersedes PR #1).
 - Problem: buyers lost on oversized offers, objection answers that undercut the offer, and maximum discounts (c1 test: 3 runs, ≥ €206).
 - Evidence: cb02404e (1 Gb at €79 offered to a 600 Mb buyer, over budget), 8fde654d (€104 in-budget quote lost after "can't guarantee every competition"), 2aaa8579 (€42 plan instead of the €37 fitting combo, jumped to 15% + commitment).
@@ -37,7 +60,7 @@ in place and explained in a new entry.
 - Discounts: c1 batch 10:32 had 4 discounted orders incl. one at **20%**, above the 15% policy cap; c2 had 1 order at 5%.
 - Why: gate passed (EUR > deployed and > c1, no eval regression, no order for no-need buyers).
 
-## 2026-11-28 10:43 · cycle 3 · candidate (awaiting PR approval)
+### 2026-11-28 10:43 · cycle 3 · candidate (awaiting PR approval)
 - Agent: `coach/c2-fit-and-price` → `coach/c3-risk-free-close` commit `01a221ba-c7e4`, PR #3 into `development-branch` (includes c1+c2; supersedes PRs #1, #2).
 - Problem: fitting, in-budget offers lost when the buyer asks for a detail we have no data for (channel list, football competitions, ping) and the agent stops at "I can't confirm" (c2 test: 3 runs, €238).
 - Evidence: 7d327ab6 (football, €104 quote), 3357c3fd (series channels, €65), f3e5a1fc (ping figure; €69 already accepted on price).
@@ -47,7 +70,7 @@ in place and explained in a new entry.
 - No-need buyers (P-005, P-019): still no order — the risk-reversal argument didn't create cancel-prone orders.
 - Why: gate passed (EUR > deployed and > c2 on both c2 batches, no eval regression, no trap order).
 
-## 2026-11-28 11:10 · cycle 3 · regression found (review)
+### 2026-11-28 11:10 · cycle 3 · regression found (review)
 - Agent: no change. Found while building the scoreboard (`dashboard/collect.py`, northstar grades per run).
 - Problem: since c2 the agent sometimes calls `create_order` before an explicit yes (buyer only asked "is that the final price?" or said "sounds suitable"). Such orders are at risk of cancellation, so c2/c3 kept EUR is likely overstated.
 - Evidence: c2 5 runs (P-001 ×2, P-003, P-004, P-015), c3 3 runs (P-015 ×2, P-007); c1 0 runs. Northstar "Order only after an explicit yes, with the quoted price" failed on each.

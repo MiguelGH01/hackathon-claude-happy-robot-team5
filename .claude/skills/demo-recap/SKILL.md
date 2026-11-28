@@ -8,15 +8,17 @@ description: Build the before/after story of what the reviewer changed in the Ha
 Adapted from ShowMe's recap. Same shape every time, plain language, short.
 
 ## Sources
-- `CHANGELOG.md` (every coach decision, with evidence and EUR), `reviews/*.md` (each `analyze-runs` output) and `coach/state.json`
-  (what is deployed now).
-- `monitor_runs` / `get_workflow_details` for current version and numbers.
+- `CHANGELOG.md` (each `improve-agent` change) and `reviews/*.md` (each
+  `analyze-runs` output).
+- `get_adversarial_test_runs` / `view_run` for current numbers.
+- `experiments/index.md` (one record per test: hypothesis, change, result) and
+  the Coach Scoreboard (`dashboard/ARTIFACT_URL`, data in `dashboard/data/`).
 - `git log` for what was built in the reviewer itself.
 
 ## Output
 ```
-Sales agent: <workflow> · now on version <v> (<n> versions by the reviewer)
-EUR per buyer: <starting agent> → <now> (<runs before> vs <runs after>)
+Sales agent: <workflow> · deployed commit <c> (<n> changes by the coach)
+Sales: public <before> → <now> · holdout <before> → <now> · revenue €<before> → €<now>
 
 Cycle 1 · <date>
   Found:   <problem> (<n> runs, ids)
