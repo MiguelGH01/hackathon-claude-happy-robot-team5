@@ -128,6 +128,8 @@ but not tests.
 
 ## Git
 
+- **File names: time, not date** (one-day hackathon). Reviews and other
+  dated notes go as `reviews/<HHMM>-<topic>.md`, e.g. `reviews/1122-baseline.md`.
 - **Commit straight to `main`, no PRs.** Everyone has write access. Before
   every push: `git pull --rebase origin main`, resolve conflicts keeping
   everyone's work, then push (the `push` skill does it). Never force-push.
