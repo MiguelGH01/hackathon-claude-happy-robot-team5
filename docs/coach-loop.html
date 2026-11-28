@@ -113,6 +113,14 @@ const STEPS = {
     foot: ["40 runs · 8 at a time", "$0.00"], changed: true},
   branch22: {title: "Measure branch", model: "code", what: "The rule goes on its own branch and meets the same buyers, plus buyers it never saw.",
     how: "María's holdout buyers tell us the rule works in general, not just for the 20. 8 runs at a time.", foot: ["40 + holdout · 8 at a time", "$0.00"], changed: true},
+  branch23: {title: "Measure branch", model: "code", what: "The rule goes on its own branch and meets the same 20 buyers.",
+    how: "With --holdout it also meets María's holdout buyers, which the diagnosis never saw. 8 runs at a time.", foot: ["40 runs (+ holdout)", "$0.00"], changed: true},
+  decide23: {title: "Decide", model: "code + Opus veto", ai: true, what: "Ship it or throw it away.",
+    how: "Numbers decide: +2 sales or more, revenue not down, at most one confirmed regression, and with --holdout the unseen buyers not worse. Opus can only say no, for a trick or a special case. Ship = merge and deploy in one step.",
+    foot: ["judge · high", "~$0.03"], changed: true},
+  measure25: {title: "Measure", model: "code", what: "What's live on development, at its current commit, every public buyer twice.",
+    how: "Any push to development (a deploy, a teammate's merge, new tests) makes the old baseline stale, so it is measured again. A sale only counts if the buyer clearly said yes, within budget and policy.",
+    foot: ["40 runs · 8 at a time", "$0.00"], changed: true},
   diagnose1: {title: "Diagnose", model: "Opus 5.5 · high", ai: true, what: "Finds the one reason we lose the most sales.",
     how: "Reads the lost calls, groups them by why they failed and points to the calls that prove it. Not proven, no change.",
     foot: ["~40k in · 5k out", "~$0.27"]},
@@ -144,11 +152,26 @@ const STEPS = {
 
 const VERSIONS = [
   {id: "v3", time: "14:05", title: "Architecture search before the fixes", status: "in review (PR)",
-    steps: ["measure22", "arch", "diagnose2", "change", "precheck", "branch22", "confirm", "decide2", "log"],
+    steps: ["measure25", "arch", "diagnose2", "change", "precheck", "branch23", "confirm", "decide23", "log"],
     cost: "~$0.45–0.65 + ~$0.10 per archetype", minutes: "~12–16 min + ~6 min per archetype",
     changed: "New step <b>Architecture</b> (optional, <code>run.py --arch</code>): before the one-problem fixes, the coach measures whole-prompt structures against the baseline and keeps the best one that passes the gate.",
     why: "Cycles 1–3 each changed one rule and moved little: the first was <span class=\"bad\">rolled back</span> (18 → 18 sales, <span class=\"bad\">−€1,842</span>). The team wanted to know whether a different structure of the whole prompt sells more, within the prompt-only rule."},
-  {id: "v2.2", time: "13:10", title: "Fewer tests at once", status: "next run",
+  {id: "v2.5", time: "13:25", title: "Baseline follows development", status: "next run",
+    steps: ["measure25", "diagnose2", "change", "precheck", "branch23", "confirm", "decide23", "log"],
+    cost: "~$0.45–0.65", minutes: "~12–16 min (+12 after each deploy)",
+    changed: "Before diagnosing, and again after every deploy, the loop checks development's current commit. If no measurement matches it, it measures development again (dev-HHMM) and compares the next change against that.",
+    why: "After cycle 3 went live, the saved baseline (18/40) was from before it. A new change would have been credited with cycle 3's +2 sales and +€2,943 and could have shipped while making things worse."},
+  {id: "v2.4", time: "13:18", title: "First change live",
+    steps: ["measure22", "diagnose2", "change", "precheck", "branch23", "confirm", "decide23", "log"],
+    cost: "~$0.45–0.65", minutes: "~12–16 min",
+    changed: "Ship can be run again safely: it reuses the open PR, skips a merge that already happened, and waits for development's auto-deploy (on merge) before deploying by hand.",
+    why: "Shipping cycle 3 hit three walls: development had the team's 40 new tests uncommitted (committed, tests only), the merge then auto-deployed, so the explicit deploy failed. Cycle 3 is now <span class=\"good\">live: 18 → 20 sales, +€2,943</span> (CHANGELOG v4)."},
+  {id: "v2.3", time: "13:15", title: "Holdout on demand",
+    steps: ["measure22", "diagnose2", "change", "precheck", "branch23", "confirm", "decide23", "log"],
+    cost: "~$0.45–0.65", minutes: "~12–16 min",
+    changed: "The holdout is a run option (<code>--holdout</code>), off by default. Off: the branch meets the 20 public buyers only and the gate decides on them. On: María's holdout buyers are measured too and must not get worse. Reading a transcript also backs off when HappyRobot answers 429 (too many requests).",
+    why: "The holdout buyers aren't in HappyRobot yet, so the gate refused every change. Cycle 3 (needs-matching) went 18 → 20 sales, <span class=\"good\">+€2,943</span>, and could not ship for that alone."},
+  {id: "v2.2", time: "13:10", title: "Fewer tests at once",
     steps: ["measure22", "diagnose2", "change", "precheck", "branch22", "confirm", "decide2", "log"],
     cost: "~$0.45–0.65", minutes: "~12–16 min",
     changed: "8 test runs at a time instead of 20, and each running test checks its status every 20 s instead of every 10 s.",
@@ -188,7 +211,7 @@ function render(v) {
 
   const loop = document.getElementById("loop");
   loop.style.setProperty("--cols", cols);
-  loop.innerHTML = `<div class="hub"><b>development-branch</b><span>what's live and scored</span><span class="mono">18/40 sales · €10,592 at start</span><span>stops at 15:55 or at the $ budget</span></div>` +
+  loop.innerHTML = `<div class="hub"><b>development-branch</b><span>what's live and scored</span><span class="mono">start 18/40 · €10,592 → live 20/40 · €13,534</span><span>stops at 15:55 or at the $ budget</span></div>` +
     v.steps.map((id, k) => {
       const s = STEPS[id];
       const isNew = prev && !prevSteps.has(s.title);

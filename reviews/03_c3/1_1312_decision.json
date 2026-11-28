@@ -1,0 +1,23 @@
+{
+ "outcome": "rolled back (branch left, nothing deployed)",
+ "gate_pass": false,
+ "gate": [
+  "PASS public sales +2 (need ≥ +2)",
+  "PASS public revenue €+2942.8 (need ≥ €+0.0)",
+  "PASS regressions ['P-006'] (max 1)",
+  "PASS new discount penalties none",
+  "FAIL no holdout measured: can't rule out a patch for the public tests"
+ ],
+ "verdict": {
+  "general_rule": true,
+  "no_trick": true,
+  "no_contradiction": true,
+  "facts_accurate": true,
+  "veto": false,
+  "reasons": []
+ },
+ "judge_cost_usd": 0.0231,
+ "ship": null,
+ "change": "reviews/01_baseline/2_1253_change.json",
+ "compare": "reviews/03_c3/1_1308_compare.json"
+}

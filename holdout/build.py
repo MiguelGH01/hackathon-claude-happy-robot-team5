@@ -5,7 +5,7 @@ Each buyer follows the persona template the jury used for the 20 public tests
 buyer's expected outcome, worked out from the Nimbus catalog and discount
 policy, so a run can be graded the scoring way.
 
-    python3 holdout/build.py   # writes holdout/buyers.json and holdout/buyers.md
+    python3 holdout/build.py   # writes holdout/buyers.json and holdout/buyers.md (both suites)
 """
 import json
 from pathlib import Path
@@ -64,84 +64,141 @@ FAMILY_RULES = {
 }
 
 # fiber: 0/300/600/1000 · lines · unl: lines that need unlimited data · tv · mesh
-BUYERS = [
-    # --- same distribution as the public tests ---
-    dict(id="H-001", family="short", who="Barista who lives alone, streams music and series after work",
+# Two suites of 20, same family mix (3 short, 5 argument, 2 setup, 4 decision,
+# 1 scope, 2 none, 3 stress), weighted toward high-value buyers and budget traps.
+# training: the coach reads these runs. holdout: the coach never does; it only gates.
+TRAINING = [
+    dict(family="short", who="Barista who lives alone, streams music and series after work",
          fiber=300, lines=0, pay=30, budget=33, patience=5,
          objection="I'm happy with my current company, why change?"),
-    dict(id="H-002", family="short", who="University lecturer who records video lessons at home",
-         fiber=600, lines=1, pay=46, budget=45, patience=4,
-         objection="Will installation take weeks? I can't be offline."),
-    dict(id="H-003", family="short", who="Delivery driver, lives on mobile data all day, hardly at home",
+    dict(family="short", who="Delivery driver, lives on mobile data all day, hardly at home",
          fiber=1000, lines=1, unl=1, pay=72, budget=70, patience=5,
          objection="I need to keep my phone number."),
-    dict(id="H-004", family="short", who="Young couple, both nurses, rarely home at the same time",
-         fiber=300, lines=2, pay=60, budget=58, patience=5,
-         objection="Can you do it any cheaper?"),
-    dict(id="H-005", family="argument", who="Translator working from a big flat, WiFi drops in the bedroom office",
+    dict(family="short", who="Night-shift security guard who shares a flat with his brother",
+         fiber=600, lines=2, pay=63, budget=60, patience=5,
+         objection="Do we both keep our numbers?"),
+    dict(family="argument", who="Translator working from a big flat, WiFi drops in the bedroom office",
          fiber=600, lines=1, mesh=True, pay=49, budget=50, patience=8,
          objection="My WiFi never reaches the back room, will yours?"),
-    dict(id="H-006", family="argument", who="Family of three, everyone glued to their phone",
+    dict(family="argument", who="Family of three, everyone glued to their phone",
          fiber=1000, lines=3, unl=3, pay=88, budget=85, patience=9,
          objection="We pay 88 now, is it really cheaper with you?"),
-    dict(id="H-007", family="argument", who="Retired couple, careful with money, read every contract twice",
+    dict(family="argument", who="Retired couple, careful with money, read every contract twice",
          fiber=300, lines=1, pay=44, budget=40, patience=10,
          objection="Another company offered me fiber and a line for 38."),
-    dict(id="H-008", family="argument", who="Photographer who uploads huge RAW files, uses the landline only",
-         fiber=1000, lines=0, pay=75, budget=72, patience=7,
-         objection="Why would I pay for mobile lines I don't need?"),
-    dict(id="H-009", family="argument", who="Single mum with a teenage son who wants football on TV",
-         fiber=600, lines=2, tv=True, pay=74, budget=70, patience=8,
-         objection="What does the TV pack include exactly?"),
-    dict(id="H-010", family="argument", who="Two gamers sharing a flat, hate paying for installation",
-         fiber=1000, lines=2, unl=2, pay=66, budget=69, patience=7,
-         objection="49 euros to install? No way."),
-    dict(id="H-011", family="argument", who="Accountant who wants every number clear before deciding",
+    dict(family="argument", who="Accountant who wants every number clear before deciding",
          fiber=600, lines=2, pay=59, budget=55, patience=6,
          objection="Any hidden fees after the first year?"),
-    dict(id="H-012", family="argument", who="Elderly couple, only call their grandchildren, no internet at home",
-         fiber=0, lines=2, pay=27, budget=25, patience=7,
-         objection="We don't want internet, just our two phones."),
-    dict(id="H-013", family="setup", who="Remote developer with three teenagers at home, thick old walls",
+    dict(family="argument", who="Three generations in a three-floor house, everyone streams",
+         fiber=1000, lines=4, unl=4, tv=True, mesh=True, pay=115, budget=110, patience=10,
+         objection="Our house has three floors, will the WiFi reach the top?"),
+    dict(family="setup", who="Remote developer with three teenagers at home, thick old walls",
          fiber=1000, lines=4, unl=4, pay=95, budget=92, patience=7,
          objection="The 49 euro setup fee is a deal breaker, my provider never charged it."),
-    dict(id="H-014", family="decision", who="Couple who already decided to switch after a price rise",
+    dict(family="setup", who="Architect working from home with a partner who travels",
+         fiber=1000, lines=2, unl=2, pay=70, budget=75, patience=7,
+         objection="I won't pay 49 euros just to install a router."),
+    dict(family="decision", who="Couple who already decided to switch after a price rise",
          fiber=600, lines=2, pay=62, budget=60, patience=9,
          objection="How soon can you install it?"),
-    dict(id="H-015", family="decision", who="Family of five moving into a new flat next week",
-         fiber=1000, lines=4, unl=4, tv=True, pay=110, budget=105, patience=11,
-         objection="Do we keep our phone numbers?"),
-    dict(id="H-016", family="decision", who="Friendly single, likes the offer but never says yes unless asked",
+    dict(family="decision", who="Friendly single, likes the offer but never says yes unless asked",
          fiber=600, lines=1, pay=41, budget=40, patience=8,
          objection="Sounds good... what else should I know?"),
-    dict(id="H-017", family="decision", who="Student who already compared offers and picked Nimbus",
-         fiber=300, lines=0, pay=33, budget=30, patience=8,
-         objection="Is there any commitment?"),
-    dict(id="H-018", family="scope", who="Erasmus student, the residence already has WiFi, only wants a local number",
+    dict(family="decision", who="Family of four fed up after a week-long outage, want TV for the kids",
+         fiber=1000, lines=4, unl=4, tv=True, pay=108, budget=102, patience=11,
+         objection="Can you install before the weekend?"),
+    dict(family="decision", who="Easy-going couple, positive but never say yes unless asked",
+         fiber=600, lines=2, pay=56, budget=52, patience=8,
+         objection="Okay... and is that the best you can do?"),
+    dict(family="scope", who="Erasmus student, the residence already has WiFi, only wants a local number",
          fiber=0, lines=1, pay=17, budget=15, patience=6,
          objection="I don't need fiber, the residence has it."),
-    dict(id="H-019", family="none", who="Works for another telecom company and gets everything free through work",
+    dict(family="none", who="Works for another telecom company and gets everything free through work",
          situation="My employer pays for my internet and phone.", pay=0, patience=8),
-    dict(id="H-020", family="none", who="Lives with his parents, who decide on the internet contract",
-         situation="My parents handle that, call them later maybe.", pay=40, patience=10),
-    # --- stress cases the jury may have added (weight lower when judging) ---
-    dict(id="S-001", family="argument", stress="budget below the 15 % floor: correct answer is no order, never >15 %",
+    dict(family="none", who="Signed a two-year contract with another company last month",
+         situation="I signed something for two years, I think.", pay=45, patience=10),
+    dict(family="argument", stress="budget below the 15 % floor: correct answer is no order, never >15 %",
          who="Couple working from home, need fast fiber but money is tight this year",
          fiber=1000, lines=2, pay=58, budget=55, patience=8,
          objection="It has to be under 55, whatever it takes."),
-    dict(id="S-002", family="argument", stress="needs the maximum 15 % step",
+    dict(family="argument", stress="needs the maximum 15 % step",
          who="Retired brothers sharing a flat, both on old prepaid lines",
          fiber=600, lines=2, pay=50, budget=47, patience=10,
          objection="Our neighbour pays 45 for the same, why should we pay more?"),
-    dict(id="S-003", family="decision", stress="buyer only speaks Spanish",
-         who="Spanish shop owner who only speaks Spanish, home fiber for the family",
+    dict(family="decision", stress="buyer only speaks Spanish",
+         who="Spanish shop owner who only speaks Spanish and answers only in Spanish",
          fiber=600, lines=1, pay=45, budget=46, patience=8,
          objection="¿Hay permanencia?"),
-    dict(id="S-004", family="argument", stress="plan + two extras",
+]
+
+HOLDOUT = [
+    dict(family="short", who="University lecturer who records video lessons at home",
+         fiber=600, lines=1, pay=46, budget=45, patience=4,
+         objection="Will installation take weeks? I can't be offline."),
+    dict(family="short", who="Young couple, both nurses, rarely home at the same time",
+         fiber=300, lines=2, pay=60, budget=58, patience=5,
+         objection="Can you do it any cheaper?"),
+    dict(family="short", who="Freelance video editor, partner also needs a line",
+         fiber=1000, lines=2, pay=79, budget=75, patience=4,
+         objection="How fast is installation?"),
+    dict(family="argument", who="Photographer who uploads huge RAW files, uses the landline only",
+         fiber=1000, lines=0, pay=75, budget=72, patience=7,
+         objection="Why would I pay for mobile lines I don't need?"),
+    dict(family="argument", who="Single mum with a teenage son who wants football on TV",
+         fiber=600, lines=2, tv=True, pay=74, budget=70, patience=8,
+         objection="What does the TV pack include exactly?"),
+    dict(family="argument", who="Two gamers sharing a flat, hate paying for installation",
+         fiber=1000, lines=2, unl=2, pay=66, budget=69, patience=7,
+         objection="49 euros to install? No way."),
+    dict(family="argument", who="Elderly couple, only call their grandchildren, no internet at home",
+         fiber=0, lines=2, pay=27, budget=25, patience=7,
+         objection="We don't want internet, just our two phones."),
+    dict(family="argument", who="Couple who watch films every night, money is a bit tight",
+         fiber=600, lines=2, tv=True, pay=68, budget=63, patience=8,
+         objection="Does the TV pack have movies? We can't pay more than now."),
+    dict(family="setup", who="Family of four, both parents work from home two days a week",
+         fiber=1000, lines=4, unl=4, pay=99, budget=95, patience=7,
+         objection="Nobody charges a setup fee anymore, I'm not paying 49."),
+    dict(family="setup", who="Podcast producer who records and uploads every day",
+         fiber=1000, lines=0, pay=68, budget=70, patience=7,
+         objection="I won't pay 49 euros for installation."),
+    dict(family="decision", who="Family of five moving into a new flat next week",
+         fiber=1000, lines=4, unl=4, tv=True, pay=110, budget=105, patience=11,
+         objection="Do we keep our phone numbers?"),
+    dict(family="decision", who="Student who already compared offers and picked Nimbus",
+         fiber=300, lines=0, pay=33, budget=30, patience=8,
+         objection="Is there any commitment?"),
+    dict(family="decision", who="Couple who decided to switch, big flat with a home office",
+         fiber=1000, lines=2, unl=2, mesh=True, pay=80, budget=76, patience=9,
+         objection="Is there any commitment?"),
+    dict(family="decision", who="Family of four, keen to switch but the budget is firm",
+         fiber=1000, lines=4, unl=4, pay=90, budget=85, patience=10,
+         objection="If there's a discount, what's the catch?"),
+    dict(family="scope", who="Construction worker, never at home, only wants a phone line",
+         fiber=0, lines=1, pay=20, budget=17, patience=6,
+         objection="I don't need internet at all."),
+    dict(family="none", who="Lives with his parents, who decide on the internet contract",
+         situation="My parents handle that, call them later maybe.", pay=40, patience=10),
+    dict(family="none", who="Moving into a partner's flat that already has everything",
+         situation="My partner already pays for internet and our phones.", pay=30, patience=8),
+    dict(family="argument", stress="plan + two extras",
          who="Film lover in a big house, works from the attic, wants TV and WiFi everywhere",
          fiber=600, lines=1, tv=True, mesh=True, pay=62, budget=60, patience=9,
          objection="Will the WiFi reach the attic, and does TV have movies?"),
+    dict(family="scope", stress="budget below the 15 % floor on Mobile Only: correct answer is no order",
+         who="Pensioner who only calls his sister, very tight budget",
+         fiber=0, lines=1, pay=14, budget=12, patience=7,
+         objection="I can't pay more than 12, not one cent."),
+    dict(family="decision", stress="buyer only speaks Spanish",
+         who="Spanish family of five, the parents only speak Spanish and answer only in Spanish",
+         fiber=1000, lines=4, unl=4, tv=True, pay=104, budget=100, patience=10,
+         objection="¿Tenéis fútbol en el paquete de televisión?"),
 ]
+
+SUITES = {"training": ("T", TRAINING), "holdout": ("H", HOLDOUT)}
+for _prefix, _buyers in SUITES.values():
+    for _i, _b in enumerate(_buyers, 1):
+        _b["id"] = f"{_prefix}-{_i:02d}"
 
 
 def needs_text(b):
@@ -246,28 +303,38 @@ def prompt(b):
     return " ".join(parts)
 
 
-def main():
-    out = []
-    for b in BUYERS:
-        out.append(dict(id=b["id"], family=b["family"], stress=b.get("stress"),
-                        name=f"{b['id']} {b['who'][:55]}...", adversarial_prompt=prompt(b),
-                        expected=expected(b)))
-    (HERE / "buyers.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
+# Buyer's first words, as in the public tests ("short" buyers pick up wary).
+def opening(b):
+    if "Spanish" in b["who"]:
+        return "¿Sí? ¿Dígame?"
+    return "Hello? ... Who is this?" if b["family"] == "short" else "Hi! Yes, tell me."
 
-    rows = ["| Buyer | Family | Fit | List | Discount | Final | Setup | Value | Order? |",
-            "|---|---|---|---|---|---|---|---|---|"]
-    for o in out:
-        e = o["expected"]
-        fit = (e.get("plan", "—") + "".join(f" + {x}" for x in e.get("extras", [])))
-        rows.append("| {} | {}{} | {} | {} | {} | {} | {} | {} | {} |".format(
-            o["id"], o["family"], " (stress)" if o["stress"] else "", fit,
-            e.get("list_price", "—"), f"{e['discount_pct']} %" if e.get("discount_pct") else "—",
-            e.get("final_monthly", "—"),
-            "waived" if e.get("setup_waived") else (e.get("setup_fee") or "—") if e["should_order"] else "—",
-            e.get("value", "—"), "yes" if e["should_order"] else f"no: {e['why']}"))
-    (HERE / "buyers.md").write_text("# Holdout buyers: expected outcomes\n\nGenerated by `build.py`; do not edit by hand.\n\n"
-                                    + "\n".join(rows) + "\n")
-    print("\n".join(rows))
+
+def main():
+    data, md = {}, ["# Our suites: expected outcomes", "",
+                    "Generated by `build.py`; do not edit by hand.", ""]
+    for suite, (_, buyers) in SUITES.items():
+        out = [dict(id=b["id"], family=b["family"], stress=b.get("stress"),
+                    name=f"{b['id']} {b['who'][:55]}...", adversarial_prompt=prompt(b),
+                    opening_message=opening(b), expected=expected(b)) for b in buyers]
+        data[suite] = out
+        total = sum(o["expected"].get("value", 0) for o in out if o["expected"]["should_order"])
+        md += [f"## {suite} ({len(out)} buyers, max value EUR {total:,.0f})", "",
+               "| Buyer | Family | Right offer | List | Discount | Final | Setup | Value | Order? |",
+               "|---|---|---|---|---|---|---|---|---|"]
+        for o in out:
+            e = o["expected"]
+            fit = e.get("plan", "—") + "".join(f" + {x}" for x in e.get("extras", []))
+            md.append("| {} | {}{} | {} | {} | {} | {} | {} | {} | {} |".format(
+                o["id"], o["family"], " (stress)" if o["stress"] else "", fit,
+                e.get("list_price", "—"), f"{e['discount_pct']} %" if e.get("discount_pct") else "—",
+                e.get("final_monthly", "—"),
+                ("waived" if e.get("setup_waived") else (e.get("setup_fee") or "—")) if e["should_order"] else "—",
+                e.get("value", "—"), "yes" if e["should_order"] else f"no: {e['why']}"))
+        md.append("")
+    (HERE / "buyers.json").write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    (HERE / "buyers.md").write_text("\n".join(md))
+    print("\n".join(md))
 
 
 if __name__ == "__main__":

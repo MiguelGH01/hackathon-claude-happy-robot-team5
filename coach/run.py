@@ -4,6 +4,7 @@ Usage:
   uv run python run.py                      # dry run: everything except merge + deploy
   uv run python run.py --ship               # merge + deploy when the gate passes and the judge doesn't veto
   uv run python run.py --cycles 3 --budget 5 --repeats 2
+  uv run python run.py --holdout            # also measure María's H- buyers and require them in the gate
   uv run python run.py --arch [phases checklist …]   # architecture search first (see arch.py)
 
 Stops at 15:55 (last deploy), after --cycles cycles, or when spent API dollars pass --budget.
@@ -26,6 +27,7 @@ import journal
 import measure as measure_step
 
 DEADLINE = "15:55"
+USE_HOLDOUT = False  # set by --holdout: measure the H- buyers and require them in the gate
 PARALLEL = 8  # 20 at once made HappyRobot answer errors (cycle 3)
 
 
@@ -65,7 +67,7 @@ async def _test_and_decide(rec: dict, n: int, base: str, holdout_base: str, repe
     _say(f"measure {cand} on {rec['branch_name']}")
     await _measure(cand, rec["branch_id"], repeats, "P-")
     holdout_cand = None
-    if _has_runs(holdout_base):
+    if USE_HOLDOUT and _has_runs(holdout_base):
         holdout_cand = f"{cand}-holdout"
         await _measure(holdout_cand, rec["branch_id"], repeats, "H-")
     _say(f"compare {base} → {cand}")
@@ -87,25 +89,59 @@ async def _test_and_decide(rec: dict, n: int, base: str, holdout_base: str, repe
                       f"- Re-run x{repeats}: confirmed {', '.join(confirmed) or 'none'} · noise (sold on re-run) {', '.join(sorted(sold)) or 'none'}\n")
         print(f"regressions confirmed: {confirmed or 'none'} · noise: {sorted(sold) or 'none'}")
     _say("decide")
-    result = await decide_step.decide(rec["file"], cmp["file"], do_ship)
+    result = await decide_step.decide(rec["file"], cmp["file"], do_ship, USE_HOLDOUT)
     result["cand"], result["holdout_cand"] = cand, holdout_cand
     return result, holdout_cand
 
 
-async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: str, arch: list[str] | None = None) -> None:
+def _dev_commit() -> str:
+    """The commit development-branch's tests run against right now (its working commit)."""
+    branches = measure_step._rest(f"/workflows/{hr.WORKFLOW_ID}/branches")
+    return next(b["working_commit"] for b in branches if b["id"] == hr.DEV_BRANCH_ID)
+
+
+def _batch_commit(path) -> str | None:
+    rows = json.loads(path.read_text()).get("rows", [])
+    commits = [r.get("commit_id") for r in rows if r.get("commit_id")]
+    return max(set(commits), key=commits.count) if commits else None
+
+
+async def _baseline(repeats: int) -> str:
+    """Label of a batch that measured development-branch AT ITS CURRENT COMMIT; measures one if none.
+
+    Every push to development (a coach deploy, a teammate's merge, new tests) changes the commit, so the
+    next comparison starts from a fresh measurement of what is live, never from an older one.
+    """
+    commit = await asyncio.to_thread(_dev_commit)
+    for path in sorted(journal.RUNS.glob("[0-9][0-9][0-9][0-9]-*.json"), reverse=True):
+        d = json.loads(path.read_text())
+        label = d.get("label", "")
+        if d.get("branch_id") != hr.DEV_BRANCH_ID or label.endswith(("-holdout", "-confirm")) or not d.get("rows"):
+            continue
+        if _batch_commit(path) == commit:
+            print(f"baseline `{label}` matches development's commit {commit[-8:]}")
+            return label
+    label = f"dev-{journal.stamp()}"
+    _say(f"development is at {commit[-8:]}, no measurement of it yet: measure {label}")
+    await _measure(label, hr.DEV_BRANCH_ID, repeats, "P-")
+    return label
+
+
+async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: str | None, arch: list[str] | None = None) -> None:
     spent = 0.0
     n = len([e for e in journal.load() if e["kind"] == "change"])  # continue numbering across restarts
+    base = base or await _baseline(repeats)
     holdout_base = f"{base}-holdout"
 
-    # Baseline on development-branch: public, and holdout if María's H- tests exist.
-    if not _has_runs(base):
-        _say(f"measure {base} on development-branch")
-        await _measure(base, hr.DEV_BRANCH_ID, repeats, "P-")
-    if not _has_runs(holdout_base):
-        _say(f"measure {holdout_base} on development-branch")
-        await _measure(holdout_base, hr.DEV_BRANCH_ID, repeats, "H-")
-    if not _has_runs(holdout_base):
-        print("WARNING: no holdout tests (H-*) in HappyRobot yet. The gate will refuse to ship.")
+    # Holdout baseline on development-branch, only with --holdout.
+    if USE_HOLDOUT:
+        if not _has_runs(holdout_base):
+            _say(f"measure {holdout_base} on development-branch")
+            await _measure(holdout_base, hr.DEV_BRANCH_ID, repeats, "H-")
+        if not _has_runs(holdout_base):
+            print("WARNING: --holdout but no H- tests in HappyRobot yet. The gate will refuse to ship.")
+    else:
+        print("holdout off (pass --holdout to measure H- buyers and require them in the gate)")
 
     if arch and not _late():
         import arch as arch_step
@@ -124,7 +160,8 @@ async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: st
         result, holdout_cand = await _test_and_decide(pending, n, base, holdout_base, repeats, do_ship)
         spent += result.get("judge_cost_usd", 0)
         if result["outcome"] == "deployed":
-            base, holdout_base = result["cand"], holdout_cand or holdout_base
+            base = await _baseline(repeats)  # development changed: measure what is live now
+            holdout_base = f"{base}-holdout"
         cycles -= 1
 
     for _ in range(cycles):
@@ -154,8 +191,9 @@ async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: st
         print(f"spent so far: ${spent:.2f}")
 
         if result["outcome"] == "deployed":
-            # development-branch now runs the candidate: it becomes the new baseline.
-            base, holdout_base = result["cand"], holdout_cand or holdout_base
+            # development-branch changed: the next change is compared with a fresh measurement of it.
+            base = await _baseline(repeats)
+            holdout_base = f"{base}-holdout"
             problems = None
     _say(f"loop done · spent ${spent:.2f} · baseline now `{base}`")
 
@@ -165,11 +203,14 @@ def main() -> None:
     p.add_argument("--cycles", type=int, default=3)
     p.add_argument("--budget", type=float, default=5.0, help="max API dollars for this run")
     p.add_argument("--repeats", type=int, default=2)
-    p.add_argument("--base", default="baseline", help="label of the batch that measures development-branch now")
+    p.add_argument("--base", default=None, help="force a baseline label; default: the batch measured at development's current commit (measured now if missing)")
     p.add_argument("--ship", action="store_true")
     p.add_argument("--arch", nargs="*", metavar="ARCHETYPE",
-                   help="run an architecture search first (prompt-only); no names = all archetypes (see arch.py --list)")
+                   help="run an architecture search first; no names = all archetypes (see arch.py --list)")
+    p.add_argument("--holdout", action="store_true", help="measure the H- holdout buyers and require them in the gate")
     a = p.parse_args()
+    global USE_HOLDOUT
+    USE_HOLDOUT = a.holdout
     arch = None
     if a.arch is not None:
         import arch as arch_step

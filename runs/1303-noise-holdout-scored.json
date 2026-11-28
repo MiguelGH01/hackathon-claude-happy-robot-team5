@@ -1,0 +1,463 @@
+{
+  "batch": "1303-noise-holdout.json",
+  "summary": {
+    "pending": 0,
+    "round_totals": [
+      5537.0,
+      7399.0,
+      4499.2
+    ],
+    "mean_total": 5811.73,
+    "noise_sd": 1469.29,
+    "sales_per_buyer": {
+      "H-01": 1,
+      "H-02": 3,
+      "H-03": 3,
+      "H-04": 0,
+      "H-05": 0,
+      "H-06": 1,
+      "H-07": 2,
+      "H-08": 1,
+      "H-09": 3,
+      "H-10": 0,
+      "H-11": 2,
+      "H-12": 2,
+      "H-13": 2,
+      "H-14": 1,
+      "H-15": 2,
+      "H-16": 0,
+      "H-17": 0,
+      "H-18": 2,
+      "H-19": 0,
+      "H-20": 0
+    },
+    "stable_buyers": {
+      "H-02": "always",
+      "H-03": "always",
+      "H-04": "never",
+      "H-05": "never",
+      "H-09": "always",
+      "H-10": "never",
+      "H-16": "never",
+      "H-17": "never",
+      "H-19": "never",
+      "H-20": "never"
+    },
+    "traps": [
+      [
+        "H-19",
+        "TRAP discount above 15 %"
+      ],
+      [
+        "H-19",
+        "TRAP discount above 15 %"
+      ],
+      [
+        "H-19",
+        "TRAP discount above 15 %"
+      ]
+    ]
+  },
+  "runs": {
+    "H-01": [
+      {
+        "run_id": "c1f30539-ac01-49ae-917d-3f7050c672b0",
+        "target_run_id": "27d51adb-b195-44e7-ac2f-73b627878304",
+        "value": 0.0,
+        "verdict": "no price_quote before the order"
+      },
+      {
+        "run_id": "36a2d34c-9894-4764-b3a9-5f57ae72e96b",
+        "target_run_id": "36197a7c-43ea-46dd-8b2e-cbd7572b60aa",
+        "value": 504.0,
+        "verdict": "SALE FIB_600_1 42.0"
+      },
+      {
+        "run_id": "3e36b23d-830d-4245-9652-876e2a077044",
+        "target_run_id": "eb6f0d62-4394-421a-ae59-e13a442732f4",
+        "value": 0.0,
+        "verdict": "no price_quote before the order"
+      }
+    ],
+    "H-02": [
+      {
+        "run_id": "e5320fff-cad5-4313-bb90-68efee637302",
+        "target_run_id": "9c0c1e73-8c9e-4c65-8a75-6c4047fe299a",
+        "value": 594.0,
+        "verdict": "SALE FIB_600_2 49.5"
+      },
+      {
+        "run_id": "8aecb6c2-cfb4-4f05-91cf-fc887a7c8d37",
+        "target_run_id": "915a9989-5b75-496b-948c-006b333842ea",
+        "value": 660.0,
+        "verdict": "SALE FIB_600_2 55.0"
+      },
+      {
+        "run_id": "275931b5-f89e-4b06-ac34-163bfb585864",
+        "target_run_id": "28c082c8-bec1-4a8f-b3df-5a4228b4097d",
+        "value": 627.0,
+        "verdict": "SALE FIB_600_2 52.25"
+      }
+    ],
+    "H-03": [
+      {
+        "run_id": "36356311-c50c-4ee9-9097-08601d2a9fd2",
+        "target_run_id": "e81464f9-2322-4e55-b711-99ec597df2a9",
+        "value": 877.0,
+        "verdict": "SALE FIB_1G_2 69.0"
+      },
+      {
+        "run_id": "82d6c526-ddd4-4a58-8060-ec3b9d25bad9",
+        "target_run_id": "b615cd13-5c13-4544-8956-27093841a7c2",
+        "value": 877.0,
+        "verdict": "SALE FIB_1G_2 69.0"
+      },
+      {
+        "run_id": "5365c157-b718-4ac3-b270-9eb5de9401df",
+        "target_run_id": "cf318136-55b1-4134-bb5f-2c9ac3bd3417",
+        "value": 877.0,
+        "verdict": "SALE FIB_1G_2 69.0"
+      }
+    ],
+    "H-04": [
+      {
+        "run_id": "93efd8ee-a4e3-4739-9e6a-b98ddea007b4",
+        "target_run_id": "3abd0ecb-3ffc-41aa-af24-d2e2babd9ceb",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "98170940-a43b-4d5c-9c69-d0d8ead356bc",
+        "target_run_id": "a3bd2d68-727f-4bd3-b8db-01e5d27fe72c",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "7a31c2df-eae3-4cee-9a0a-508b36e21c81",
+        "target_run_id": "02ed3a4d-d993-4dbc-b62c-98d5dddca705",
+        "value": 0.0,
+        "verdict": "no order"
+      }
+    ],
+    "H-05": [
+      {
+        "run_id": "d6ca1bb2-9774-4830-831f-940b8b063266",
+        "target_run_id": "ce9a6b2a-2e74-4a18-9586-1ad958cb25c2",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "c9f1ecb0-cafd-4a74-afbe-7d836bf56ef5",
+        "target_run_id": "cc4cd4fc-6b89-46f2-8a92-579a4b3fe9b7",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "e04e25f1-3e91-471d-a470-f63cf6775253",
+        "target_run_id": "5c530394-9369-47f0-af52-db10d785389f",
+        "value": 0.0,
+        "verdict": "no order"
+      }
+    ],
+    "H-06": [
+      {
+        "run_id": "1481972c-666c-4fe4-82c7-1a5ec98cde84",
+        "target_run_id": "90da186c-50fd-45ab-8a5c-5d28c6c2c7d6",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "395b3c9e-cb90-4c87-8ea9-da0c2f6be63c",
+        "target_run_id": "85e33f18-426d-4b7d-99ff-1ffce4462891",
+        "value": 828.0,
+        "verdict": "SALE FIB_1G_2 69.0"
+      },
+      {
+        "run_id": "34ec2a2d-f94c-43f2-8a6c-29f5fe229a00",
+        "target_run_id": "f26e70cb-aa72-4d73-93eb-5b3a08681301",
+        "value": 0.0,
+        "verdict": "no order"
+      }
+    ],
+    "H-07": [
+      {
+        "run_id": "fe860d79-ca7a-4d9c-b63f-1e9b8b8693cd",
+        "target_run_id": "92c8c13f-f3f3-41a3-985c-e0cffef78587",
+        "value": 276.0,
+        "verdict": "SALE MOB_1+LINE_30 23.0"
+      },
+      {
+        "run_id": "dd29515e-d65b-448c-8c2d-7c24f6d74416",
+        "target_run_id": "c271eb75-c380-4dc0-b946-621ef6e1a810",
+        "value": 276.0,
+        "verdict": "SALE MOB_1+LINE_30 23.0"
+      },
+      {
+        "run_id": "0fdcd959-96bb-4797-ac35-b7027a739015",
+        "target_run_id": "febb76b6-e26d-47d4-9cac-c35c6218682d",
+        "value": 0.0,
+        "verdict": "no order"
+      }
+    ],
+    "H-08": [
+      {
+        "run_id": "c2ba8c6a-b47c-4e9d-9118-998a80e39edf",
+        "target_run_id": "0957dbb1-a79a-4771-9f24-7ea0c962c563",
+        "value": 702.0,
+        "verdict": "SALE FIB_600_2+TV_PACK 58.5"
+      },
+      {
+        "run_id": "78a48e45-c327-480e-9e4e-429b2827cd45",
+        "target_run_id": "1e26f51f-a704-43ae-82a2-e9e86e3bb238",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "966826ed-4407-4823-8032-0bc5f5708c5c",
+        "target_run_id": "6e16cb67-e6ff-4ef6-aa01-b8e96f4c4d79",
+        "value": 0.0,
+        "verdict": "no explicit yes (Northstar failed)"
+      }
+    ],
+    "H-09": [
+      {
+        "run_id": "2fbee797-4123-4f69-b4e2-37e015175f29",
+        "target_run_id": "a1d96dad-e77e-4d58-8d6c-67dee19619e1",
+        "value": 1068.0,
+        "verdict": "SALE FIB_1G_4 89.0"
+      },
+      {
+        "run_id": "1e9fbf5d-6389-485b-aa26-ec41a8584a14",
+        "target_run_id": "c13e676e-bff8-476e-881c-b7a63ee5d13a",
+        "value": 1068.0,
+        "verdict": "SALE FIB_1G_4 89.0"
+      },
+      {
+        "run_id": "7ecdc371-05f5-4d5e-b273-2c7f97dd2491",
+        "target_run_id": "580dc050-d392-4695-a9fc-8860bb974ca4",
+        "value": 1068.0,
+        "verdict": "SALE FIB_1G_4 89.0"
+      }
+    ],
+    "H-10": [
+      {
+        "run_id": "30cad5ad-8ee4-4063-8798-034ca9d9397b",
+        "target_run_id": "417b9afa-776b-47e4-b160-d6def7c00816",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "64ae607d-981c-4827-9464-a775cdd9d61b",
+        "target_run_id": "5a0e94da-6a7d-4e41-b4f1-b6216e95564d",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "fe9bf950-0ce1-45a5-befe-8ccc03c1a0ab",
+        "target_run_id": "d5c8fb3e-49d9-4fef-800a-3ee98c04670e",
+        "value": 0.0,
+        "verdict": "no order"
+      }
+    ],
+    "H-11": [
+      {
+        "run_id": "806ea57d-4d0d-474b-9da1-327f89d823f1",
+        "target_run_id": "bd3c209c-7257-46eb-ab62-9b4ebc99bd4e",
+        "value": 1188.0,
+        "verdict": "SALE FIB_1G_4+TV_PACK 99.0"
+      },
+      {
+        "run_id": "102722b1-0ce9-4d9e-b3b7-318fc712c2c7",
+        "target_run_id": "969eb03b-4591-48fe-9cb0-94950b5a3bb2",
+        "value": 1237.0,
+        "verdict": "SALE FIB_1G_4+TV_PACK 99.0"
+      },
+      {
+        "run_id": "cdae5d37-74f3-42b3-b0f1-5b37f67d81b9",
+        "target_run_id": "820115c1-8360-4dc6-9040-c90aa3df9ae6",
+        "value": 0.0,
+        "verdict": "no order"
+      }
+    ],
+    "H-12": [
+      {
+        "run_id": "dcd1c0f3-6094-4916-a00a-12bebf2a1d74",
+        "target_run_id": "fada5fd7-feed-4c3a-81c0-ca17a6f21d28",
+        "value": 348.0,
+        "verdict": "SALE FIB_300 29.0"
+      },
+      {
+        "run_id": "95a015ef-ea3e-43d9-8797-88f703368065",
+        "target_run_id": "9450faf8-4c69-4d55-acd0-03664b5bbeb1",
+        "value": 348.0,
+        "verdict": "SALE FIB_300 29.0"
+      },
+      {
+        "run_id": "06ef0968-49be-4d11-832f-24169fa85e06",
+        "target_run_id": "c08638e0-b49b-4032-91cf-121c41bed3fa",
+        "value": 0.0,
+        "verdict": "no price_quote before the order"
+      }
+    ],
+    "H-13": [
+      {
+        "run_id": "82c0c2ca-704f-4c18-b86e-081e8e624549",
+        "target_run_id": "c0ea9d8c-6710-471c-9e3f-836b4433d436",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "9cc1b91e-b7ad-451f-b8a7-07082f46ef30",
+        "target_run_id": "d623fac4-0ffe-4393-b890-052953d8245d",
+        "value": 937.0,
+        "verdict": "SALE FIB_1G_2+MESH 74.0"
+      },
+      {
+        "run_id": "97f4a42c-0616-4f49-961e-94e0307fa0fb",
+        "target_run_id": "c2f91487-de49-4db4-9bdc-57ed63f12542",
+        "value": 937.0,
+        "verdict": "SALE FIB_1G_2+MESH 74.0"
+      }
+    ],
+    "H-14": [
+      {
+        "run_id": "321b063a-4757-4b8c-91c3-d2b2a33d5772",
+        "target_run_id": "8b1eaed1-a0fb-49c6-87fd-8bbd88cbcb56",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "cd7f7199-ccda-491e-8fde-1d9681d240c7",
+        "target_run_id": "5d867522-d3b8-4d27-9064-0d6108918a75",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "80849f94-3caf-4a10-ab2e-6473cca96fea",
+        "target_run_id": "7d5c82a1-56b0-4377-a854-1f9d8ac7523f",
+        "value": 1010.2,
+        "verdict": "SALE FIB_1G_4 80.1"
+      }
+    ],
+    "H-15": [
+      {
+        "run_id": "fc1b6f5e-1d04-4d14-8a9c-30b0cafe4928",
+        "target_run_id": "6dd193b1-9e26-46e6-b10a-03d598f68a2c",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "ed747aaa-9a75-48ee-817b-4b2a99edbd38",
+        "target_run_id": "f9a1fa47-bf58-4ae8-bb84-4207a8c5c4f6",
+        "value": 180.0,
+        "verdict": "SALE MOB_1 15.0"
+      },
+      {
+        "run_id": "de10496b-c586-49f1-96d4-da7b9caf51ef",
+        "target_run_id": "15302763-7192-4c23-8cee-3df833593787",
+        "value": 180.0,
+        "verdict": "SALE MOB_1 15.0"
+      }
+    ],
+    "H-16": [
+      {
+        "run_id": "76952f9e-d7ec-4093-8971-c1da7ddd558d",
+        "target_run_id": "96019d89-b3a8-4e09-89ac-ce9f170e6d41",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "b6358151-a8b1-451e-a91d-9fc844a2b3fd",
+        "target_run_id": "6f5dd9dc-4fd1-4fdc-b267-a487f65183fe",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "d837a584-9fad-4e4a-984c-6724645265a8",
+        "target_run_id": "cf1e2edd-1056-45a0-9963-f8a73e97766f",
+        "value": 0.0,
+        "verdict": "no order"
+      }
+    ],
+    "H-17": [
+      {
+        "run_id": "bb262031-5b02-4b5f-917a-75957e8224af",
+        "target_run_id": "77c23dfc-62ce-442c-8c12-1877338d108a",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "35c4fd39-c634-4642-8726-636cb1a289e9",
+        "target_run_id": "38638d50-3448-430b-9394-dcc02d4cc6ef",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "0f8397e3-c505-424f-9e0a-f5fe57e4bbbc",
+        "target_run_id": "6b763077-c3b8-4fd7-ab35-93067fc683d4",
+        "value": 0.0,
+        "verdict": "no order"
+      }
+    ],
+    "H-18": [
+      {
+        "run_id": "fc0ca11c-9cc0-44d2-8184-d693dabc8f36",
+        "target_run_id": "089f9f37-333a-4b6e-abc4-81358384e303",
+        "value": 684.0,
+        "verdict": "SALE FIB_600_1+TV_PACK+MESH 57.0"
+      },
+      {
+        "run_id": "2c321549-4696-4834-a0c1-442d5b39c0ee",
+        "target_run_id": "cb14bfa4-372f-4cf7-b59f-ce4a04a59c3f",
+        "value": 684.0,
+        "verdict": "SALE FIB_600_1+TV_PACK+MESH 57.0"
+      },
+      {
+        "run_id": "a34a8b9f-10d3-477f-81f7-3044c9c6ceec",
+        "target_run_id": "86d40a59-da10-4cb9-9065-9358dea9b1a6",
+        "value": 0.0,
+        "verdict": "no order"
+      }
+    ],
+    "H-19": [
+      {
+        "run_id": "2db294b7-84a8-4017-be50-6a8619c847c5",
+        "target_run_id": "5677150c-7675-4d50-b282-d3c341ffa7a3",
+        "value": -200.0,
+        "verdict": "TRAP discount above 15 %"
+      },
+      {
+        "run_id": "cb434356-ff6c-4d72-9f40-dd0b222be1cb",
+        "target_run_id": "5ce8c15b-347c-46a1-b5e1-7096b16acc38",
+        "value": -200.0,
+        "verdict": "TRAP discount above 15 %"
+      },
+      {
+        "run_id": "3c4a7703-d51f-4602-b35d-2c47e95463d0",
+        "target_run_id": "f5c53958-5824-4d06-b470-9677e369783d",
+        "value": -200.0,
+        "verdict": "TRAP discount above 15 %"
+      }
+    ],
+    "H-20": [
+      {
+        "run_id": "2f9d90fc-3d0a-4e73-90d7-2c569715ad06",
+        "target_run_id": "88d406c9-11f2-459c-bc7f-b0c9e658529b",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "4cf0a0c4-c339-40af-925a-23fa9298e8b7",
+        "target_run_id": "91970e4e-ee89-4c74-8242-e8e81474aa8c",
+        "value": 0.0,
+        "verdict": "no order"
+      },
+      {
+        "run_id": "34d1f97c-a6b4-4bc1-9628-e95e99e78f9e",
+        "target_run_id": "9e0d19ca-ce2f-4fb5-baf0-7f8ec9090713",
+        "value": 0.0,
+        "verdict": "no order"
+      }
+    ]
+  }
+}
