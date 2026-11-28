@@ -43,9 +43,20 @@ run tests ──► read lost calls ──► diagnose ──► change one thin
 - **Only the coach changes the sales agent.** We (Claude Code, the team) read
   it to build and debug the coach; hand edits don't count for the loop mark.
 - **What we may change:** the agent's prompt, initial message and tool
-  descriptions; our own tests. **Never:** tool names/parameters
-  (`get_catalog`, `price_quote`, `create_order`), the catalog/prices/policy,
-  the 20 public tests.
+  descriptions; our own tests; and, since the organizers' rule update
+  (2026-11-28), **Pablo's workflow**: new tools, code nodes, extra logic,
+  the agent's model and settings. Four conditions, or the sale may count 0:
+  1. Keep the main path **web call → sales agent → its prompt**. New things
+     go in as tools of the agent or behind its tools, never between the web
+     call and the agent.
+  2. `get_catalog`, `price_quote`, `create_order` keep their names and
+     parameters, and there is **only one** `create_order`.
+  3. A sale counts only through `create_order`, at the price from `price_quote`.
+  4. **No calls to outside services** (no webhooks, no external APIs).
+  **Never:** the catalog/prices/policy data, the 20 public tests. Test every
+  workflow change on a branch, check the scoring still works through the web
+  call, log it in `CHANGELOG.md`. `coach/arch.py` checks 1 and 2 in code
+  after every change (`verify_rules`).
 - **Branches, never live edits.** `development-branch` is what's deployed and
   scored. Fork a branch from it, change, commit, test on the branch. Better →
   PR, merge **and** `create_deployment` in the same step. Worse → leave the
@@ -78,11 +89,13 @@ run tests ──► read lost calls ──► diagnose ──► change one thin
 7. **Log** in `CHANGELOG.md` (evidence, change, result), deployed or rolled
    back. Back to 1.
 
-**Architecture search (prompt-only, optional):** `run.py --arch` (or
-`arch.py`) first tries whole structures of the same agent against each other:
+**Architecture search (optional):** `run.py --arch` (or `arch.py`) first
+tries whole structures of the agent against each other. Rewrite archetypes:
 phases, a stage checklist, compact rules, tools that carry the process, a new
-opener. It changes only what the rules allow (prompt, initial message, tool
-descriptions; never tool names or parameters). Each archetype runs through the
+opener. Workflow archetypes: the agent's model (`model-<id>`), a read-only
+`get_company_facts` tool on an internal Twin SQL node, agent settings
+(`fillers-off`, `quote-announce`). After each apply, code checks the
+organizers' workflow conditions above. Each archetype runs through the
 same guard, pre-check, branch measure (public + holdout) and gate; only the
 best one that passes can ship, and only with `--ship`.
 

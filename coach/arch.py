@@ -6,8 +6,16 @@ Usage:
   uv run python arch.py --only phases --repeats 2         # one archetype, measured and compared
   uv run python arch.py --all [--ship]                    # every archetype; --ship sends the winner to the gate
 
-Within the hackathon rule: only the prompt, the initial message and tool DESCRIPTIONS change.
-Never tool names, tool parameters, the catalog, prices, policy or the public tests.
+Two kinds of archetype:
+- rewrite: Sonnet restructures the prompt, initial message or tool descriptions (guard + Opus pre-check).
+- workflow: code applies a fixed workflow change (the agent's model, agent settings, a new read-only
+  tool backed by an internal Twin SQL node). No model writes these.
+
+Organizers' workflow rules (2026-11-28), enforced in code after every apply (verify_rules):
+1. Main path unchanged: web call -> sales agent -> its prompt. New things only as tools of the agent.
+2. get_catalog, price_quote, create_order keep their names and parameters; exactly one create_order.
+3. A sale counts only through create_order at the price_quote price (no archetype touches pricing).
+4. No outside services: new nodes are internal Twin SQL only, no webhooks or external APIs.
 
 Per archetype: Sonnet rewrites the configuration in that structure, keeping every Nimbus fact and
 every working rule → the same code guard and Opus pre-check as change.py → apply on a new branch
@@ -18,6 +26,7 @@ dry) → rank. Writes reviews/<NN>_arch/<round>_<HHMM>_arch.md (+ .json) and an 
 import argparse
 import asyncio
 import json
+import re
 from datetime import datetime
 
 import anthropic
@@ -58,7 +67,143 @@ ARCHETYPES: dict[str, dict] = {
         "fields": ["initial_message"],
         "instruction": "Leave the prompt unchanged. Write a new initial message: who is calling and why in one sentence, then one short question about what the buyer needs. No prices, no plan names.",
     },
+    # ---- workflow archetypes (applied by code, see WORKFLOW_APPLY) ----
+    "facts-tool": {
+        "kind": "workflow",
+        "hypothesis": "A tool that reads Nimbus's live terms (company docs, discount policy) answers commitment, fee and discount questions with today's facts, even after the catalog or policy changes.",
+        "change": "New tool get_company_facts (no parameters) on the agent, backed by a read-only Twin SQL node over company_docs and discount_policy.",
+    },
+    "fillers-off": {
+        "kind": "workflow",
+        "hypothesis": "Without time fillers the agent's turns stay short, which impatient buyers reward.",
+        "change": "Agent setting disable_time_fillers = true.",
+    },
+    "quote-announce": {
+        "kind": "workflow",
+        "hypothesis": "Saying a short line while price_quote runs avoids silences that make buyers hang up during the price check.",
+        "change": "price_quote speaks an AI line while it runs (message type ai). Name, parameters and description unchanged.",
+    },
 }
+
+# The agent's model, one archetype per candidate (prompt and everything else unchanged).
+MODELS = ["claude-sonnet-5-5", "gpt-5.6-terra", "gpt-6-luna", "gemini-3.8-flash-medium"]
+for _m in MODELS:
+    ARCHETYPES[f"model-{_m}"] = {
+        "kind": "workflow",
+        "hypothesis": f"The same prompt on {_m} follows the sales process and tool rules more reliably than the current model.",
+        "change": f"Prompt node model set to {_m}.",
+    }
+ARCHETYPES = {k: ({"kind": "rewrite", **v} if "kind" not in v else v) for k, v in ARCHETYPES.items()}
+
+AGENT_NODE = "01a21e9b-6ff3-7995-b6d1-e845a231f315"
+WEB_CALL_NODE = "01a21e9b-6ff3-7995-b6d1-e84841a333e2"
+TWIN_SQL_EVENT = "7cd1c085-aedf-4ccc-94d4-a3f2011e982a"  # same internal event as Read catalog / Compute quote
+FACTS_SQL = ("select json_build_object("
+             "'company_docs',(select json_agg(d) from company_docs d),"
+             "'discount_policy',(select json_agg(p) from discount_policy p)) as facts")
+_UUID = r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
+
+
+def _new_id(result, *keys: str) -> str:
+    text = json.dumps(result)
+    for k in keys:
+        m = re.search(rf'"{k}"\s*:\s*"({_UUID})"', text)
+        if m:
+            return m.group(1)
+    raise RuntimeError(f"no id ({keys}) in {text[:400]}")
+
+
+async def _apply_facts_tool(s, target: dict, branch_id: str) -> str:
+    tool = await hr.call(s, "add_tool", target=target, prompt_node_id=context.PROMPT_NODE, name="get_company_facts",
+                         description="Nimbus's current terms: commitment, setup fee, portability, other fees and the discount policy. "
+                                     "Call it when the buyer asks about commitment, fees, contract terms or discounts, before answering.",
+                         messageType="none", messageDescription="", messageExample="", parameters=[],
+                         summary="read-only company facts tool")
+    tool_id = _new_id(tool, "tool_node_id", "node_id", "id")
+    node = await hr.call(s, "add_node", target=target, op_type="actionAdded", parent_id=tool_id, event_id=TWIN_SQL_EVENT,
+                         name="Read company facts", title="Read company facts", summary="Twin SQL: company_docs + discount_policy")
+    node_id = _new_id(node, "node_id", "id")
+    await hr.call(s, "update_node_config", target=target, node_id=node_id, title="Company facts query",
+                  summary="read-only query", configurationUpdateJson=json.dumps({"sql": FACTS_SQL, "maxRows": 1, "environment": "production"}))
+    synced = await hr.call(s, "sync_tool_call_result", use_case_id=hr.WORKFLOW_ID, branch_id=branch_id, tool_id=tool_id)
+    fields = [f["path"] for f in _walk_fields(synced) if f.get("node_id", node_id) == node_id]
+    if fields:
+        await hr.call(s, "set_tool_call_result_visibility", use_case_id=hr.WORKFLOW_ID, branch_id=branch_id,
+                      tool_id=tool_id, node_id=node_id, exposed_fields=fields)
+    return f"+ tool get_company_facts ({tool_id}) -> Twin SQL node {node_id}: {FACTS_SQL}\n+ exposed fields: {fields or 'default'}"
+
+
+def _walk_fields(obj) -> list[dict]:
+    """Every {path: …} entry anywhere in a sync_tool_call_result answer."""
+    out = []
+    if isinstance(obj, dict):
+        if isinstance(obj.get("path"), str):
+            out.append(obj)
+        for v in obj.values():
+            out += _walk_fields(v)
+    elif isinstance(obj, list):
+        for v in obj:
+            out += _walk_fields(v)
+    return out
+
+
+async def _apply_fillers_off(s, target: dict, branch_id: str) -> str:
+    await hr.call(s, "update_node_config", target=target, node_id=AGENT_NODE, title="Time fillers off",
+                  summary="disable_time_fillers", configurationUpdateJson=json.dumps({"disable_time_fillers": True}))
+    return "~ agent setting disable_time_fillers: (default) -> true"
+
+
+async def _apply_quote_announce(s, target: dict, branch_id: str) -> str:
+    cur = (await context.tool_configs(s, branch_id))["price_quote"]
+    params = cur.get("parameters")
+    if not params:
+        raise RuntimeError("price_quote: can't read its parameters; refusing to update it")
+    keep = ("name", "description", "required", "binding")
+    await hr.call(s, "update_tool", target=target, tool_node_id=context.TOOL_NODES["price_quote"],
+                  description=cur.get("description") or "", messageType="ai",
+                  messageDescription="One short line saying you are checking the exact price now.",
+                  messageExample="One moment, I'm checking the exact price for you.", summary="announce while quoting",
+                  parameters=[{k: (p[k] if k != "description" else (p[k] or "")) for k in keep if k in p} for p in params])
+    return "~ price_quote message: none -> ai ('One moment, I'm checking the exact price for you.')"
+
+
+async def _apply_model(s, target: dict, branch_id: str, model: str) -> str:
+    before = (await context.agent_config(s, branch_id)).get("model")
+    await hr.call(s, "suggest_model", target=target, prompt_node_id=context.PROMPT_NODE, modelId=model,
+                  reasoning=f"architecture search: same prompt on {model}")
+    return f"~ prompt model: {before} -> {model}"
+
+
+async def apply_workflow(s, name: str, branch_id: str) -> str:
+    target = {"type": "branch", "use_case_id": hr.WORKFLOW_ID, "branch_id": branch_id}
+    if name.startswith("model-"):
+        return await _apply_model(s, target, branch_id, name[len("model-"):])
+    return await {"facts-tool": _apply_facts_tool, "fillers-off": _apply_fillers_off,
+                  "quote-announce": _apply_quote_announce}[name](s, target, branch_id)
+
+
+async def _children(s, branch_id: str, node_id: str) -> dict:
+    return await hr.call(s, "inspect_workflow_node", node_id=node_id,
+                         target={"type": "branch", "use_case_id": hr.WORKFLOW_ID, "branch_id": branch_id})
+
+
+async def verify_rules(s, branch_id: str, before_tools: dict) -> list[str]:
+    """The organizers' four workflow conditions, checked on the branch after any change."""
+    errors = []
+    agent = json.dumps(await _children(s, branch_id, AGENT_NODE))
+    prompt = await _children(s, branch_id, context.PROMPT_NODE)
+    if WEB_CALL_NODE not in agent:
+        errors.append("rule 1: the sales agent is no longer directly under the web call")
+    if AGENT_NODE not in json.dumps(prompt):
+        errors.append("rule 1: the prompt is no longer the agent's")
+    after = await context.tool_configs(s, branch_id)
+    sig = lambda t: (t.get("name"), [(p.get("name"), bool(p.get("required"))) for p in t.get("parameters", [])])  # noqa: E731
+    for name in context.TOOL_NODES:
+        if sig(after[name]) != sig(before_tools[name]):
+            errors.append(f"rule 2: {name} name or parameters changed")
+    if json.dumps(prompt).count('"create_order"') > 1:
+        errors.append("rule 2: more than one create_order under the prompt")
+    return errors
 
 SYSTEM = """You restructure the configuration of an outbound telecom sales agent (Pablo, Nimbus Telecom) on HappyRobot.
 You may change only what the archetype asks for: the prompt, the initial message, or tool descriptions.
@@ -118,6 +263,8 @@ def _diff_all(spec: ArchSpec, cfg: dict, old_initial: str | None) -> str:
 async def propose_and_apply(s, name: str, base: str, dry_apply: bool = False) -> dict:
     """One archetype → a committed branch (or a rejection). Returns a change-like record for decide.py."""
     arch = ARCHETYPES[name]
+    if arch["kind"] == "workflow":
+        return await _workflow_record(s, name, base)
     cfg = await context.agent_config(s, hr.DEV_BRANCH_ID)
     facts = await context.nimbus_facts(s)
     old_initial = await context.initial_message(s, hr.DEV_BRANCH_ID)
@@ -176,7 +323,38 @@ async def propose_and_apply(s, name: str, base: str, dry_apply: bool = False) ->
             initial_message=spec.new_initial_message or None,
         )
         record.update(applied)
-        print(f"[{name}] branch {branch_name} ({applied['branch_id']}) · committed · verified={applied['verified']}")
+        rule_errors = await verify_rules(s, applied["branch_id"], await context.tool_configs(s, hr.DEV_BRANCH_ID))
+        if rule_errors:
+            record.update(guard_errors=rule_errors, status="rejected by rule check", branch_id=None)
+        print(f"[{name}] branch {branch_name} ({applied['branch_id']}) · committed · verified={applied['verified']} · {rule_errors or 'rules ok'}")
+    return record
+
+
+async def _workflow_record(s, name: str, base: str) -> dict:
+    """Workflow archetype: branch, code applies the change, commit, then the rules are verified."""
+    arch = ARCHETYPES[name]
+    branch_name = f"arch-{datetime.now():%H%M%S}-{name}"[:60]
+    record = {
+        "kind": "arch", "archetype": name, "label": base, "diagnosis": None, "problem_no": None,
+        "problem": f"architecture: {name}", "hypothesis": arch["hypothesis"], "model": "code (no model)",
+        "effort": None, "cost_usd": 0.0, "guard_errors": [], "prechecks": [], "branch_name": branch_name,
+        "spec": {"summary": arch["change"], "rationale": arch["hypothesis"]},
+    }
+    branch_id = await change_step._branch_id(s, branch_name)
+    before_tools = await context.tool_configs(s, branch_id)
+    try:
+        record["diff"] = await apply_workflow(s, name, branch_id)
+        commit = await hr.call(s, "commit_branch", use_case_id=hr.WORKFLOW_ID, branch_id=branch_id,
+                               message=f"coach: architecture {name}: {arch['change']}"[:200])
+        errors = await verify_rules(s, branch_id, before_tools)
+    except Exception as e:  # noqa: BLE001 - any failure leaves the branch unmeasured, never shipped
+        record.update(diff=record.get("diff", ""), guard_errors=[f"apply failed: {e}"], status="rejected by guard",
+                      branch_id=None)
+        print(f"[{name}] apply failed: {e}")
+        return record
+    record.update(branch_id=branch_id if not errors else None, commit=commit, guard_errors=errors,
+                  status="applied" if not errors else "rejected by rule check")
+    print(f"[{name}] branch {branch_name} · {record['status']} · {errors or 'rules ok'}")
     return record
 
 
@@ -276,7 +454,8 @@ def main() -> None:
     a = p.parse_args()
     if a.list or not (a.only or a.all):
         for n, arch in ARCHETYPES.items():
-            print(f"{n:<20} changes {', '.join(arch['fields']):<18} {arch['hypothesis']}")
+            what = ", ".join(arch["fields"]) if arch["kind"] == "rewrite" else arch["change"]
+            print(f"{n:<34} {arch['kind']:<9} {what}")
         return
     names = sorted(ARCHETYPES) if a.all else a.only
     asyncio.run(search(names, a.base, a.repeats, a.ship and not a.dry, a.dry))

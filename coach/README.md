@@ -11,7 +11,7 @@ that needs no judgment; models only where judgment is needed.
 | 4 Compare: test by test, public + holdout | `compare.py` | none |
 | 5 Decide: code gate; judge can only veto; ship = PR, merge, deploy | `decide.py` | Opus 5.5, high (veto only) |
 | 6 Log: CHANGELOG entry + reviews index | `decide.py`, `journal.py` | none |
-| 0 Architecture (optional): whole-prompt structures vs each other, prompt-only | `arch.py` | Sonnet 5.5, medium (+ pre-check, gate, judge as above) |
+| 0 Architecture (optional): prompt structures, model, facts tool, agent settings vs each other; organizer rules checked in code | `arch.py` | Sonnet 5.5, medium for rewrites; code for workflow changes (+ gate, judge) |
 | Loop | `run.py` | — |
 
 ## Run
