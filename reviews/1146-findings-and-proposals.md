@@ -1,7 +1,7 @@
 # Findings and proposals · 2026-11-28 · starting agent
 
 What we know so far about why Pablo loses sales, and what the coach should
-change, in which order. Builds on `reviews/2026-11-28-baseline.md` (per-test
+change, in which order. Builds on `reviews/1122-baseline.md` (per-test
 grades). This file adds the run ids behind each test, the revenue at stake and
 draft wording for each change.
 

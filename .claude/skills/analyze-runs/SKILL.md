@@ -59,5 +59,5 @@ Funnel: reached a · engaged b · qualified c · goal d (d/a %)
 2. …
 Also seen: …
 ```
-Save it as `reviews/<date>-<time>.md` when the coach runs it, so the next
+Save it as `reviews/<HHMM>-<topic>.md` when the coach runs it, so the next
 review and `demo-recap` can compare.
