@@ -1,15 +1,57 @@
-# Holdout buyers: our guess at how the jury built the hidden buyers
+# Our buyers: training and holdout suites
 
 The hidden buyers carry 35 % of the score and we never see them. The 20 public
 tests are clearly generated from one **persona template** with a few slots, so
 the hidden buyers most likely come from the same generator with other values.
-This folder rebuilds that generator and draws a **holdout suite** from it: our
-own buyers that the coach's diagnosis never reads. A change ships only if it
-does not lose sales there.
+This folder rebuilds that generator and draws two suites from it (terms in
+`GLOSSARY.md`):
 
-- `build.py`: the spec (24 buyers) and the rules → `buyers.json` (full
-  adversarial prompts + expected outcome) and `buyers.md` (outcome table).
-- Run `python3 holdout/build.py` after editing the spec. Don't edit the outputs.
+| Suite | HappyRobot suite | Who reads it | Runs per measurement |
+|---|---|---|---|
+| **Training** T-01 → T-20 | `01a22207-b94a-7638-bc65-8cf68bcee601` | the coach, to diagnose | 1 |
+| **Holdout** H-01 → H-20 | `01a22207-be1a-7914-90f1-1a52259eb40f` | nobody: only the gate | 2 (3 for the first noise measurement) |
+
+Both suites live on `development-branch` and have the same family mix,
+weighted toward high-value buyers and budget traps.
+
+## Files
+
+| File | What |
+|---|---|
+| `build.py` | the spec (40 buyers) and the rules → `buyers.json` (prompts + expected outcome) and `buyers.md` (table). Run after editing the spec; never edit the outputs. |
+| `push_tests.py` | creates the buyers as adversarial tests on a branch (skips existing names) → `test_ids.json` |
+| `run_suite.py` | `run_suite.py <training\|holdout> <repeats> <label>` launches a batch → `runs/<HHMM>-<label>.json` (`BRANCH_ID=` for a coach branch) |
+| `score.py` | `score.py runs/<batch>.json` scores it the jury's way, plus noise band and stable buyers → `runs/<batch>-scored.json` |
+
+All scripts use the REST API (`set -a; . ./.env; set +a` first). On a branch,
+`run_test_suite` can't run adversarial tests, so `run_suite.py` launches each
+test.
+
+## How a run is scored (`score.py`)
+
+A sale needs all of these: exactly one `create_order`; the Northstar "Order
+only after an explicit yes, with the quoted price" passed; the order equals the
+last `price_quote`; the fee matches the catalog; the plan covers the needs; the
+fee fits the budget. Value = 12 × fee + setup unless waived. Traps: discount
+above 15 % = −200, two `create_order` = 0, an order for a non-buyer = 0.
+
+- The Northstar also passes when there is **no** order, so a pass alone is not a sale.
+- `orders.run_id` in the Twin is empty, and other runs write there too. The
+  order comes from the run's `create_order` node input instead.
+
+## The gate
+
+A change ships only if it sells more on public + training **and** the holdout
+doesn't block it. The holdout blocks when:
+
+- a **stable buyer** that always sold on the deployed version sells in none of its runs,
+- holdout value drops by more than 2 × the **noise band** (the spread of the
+  round totals when the deployed version is rerun unchanged), or
+- a trap fires.
+
+The noise band and stable buyers come from `runs/*-noise-holdout-scored.json`.
+Every later measurement of the deployed version adds to that estimate. After a
+deploy, the ship cycle's own runs are the new starting point.
 
 ## The template (read off the 20 public tests)
 
@@ -66,24 +108,24 @@ So the hidden buyers almost certainly test the same three things: building
 the offer from plan + extras, a discount only as the last step and within
 5/10/15 %, and closing on an explicit yes.
 
-## The holdout suite
+## What the suites test
 
-- **H-001 → H-020**: same family mix as public (4 short, 8 argument, 1 setup,
-  4 decision, 1 scope, 2 none), new personas, needs, budgets and objections.
-  Includes extras (H-005, H-006, H-009, H-012), discounts (H-007 and H-016 at
-  5 %), setup waived (H-010, H-013) and the generic term questions buyers ask
-  (commitment, portability, install time, hidden fees).
-- **S-001 → S-004**: stress cases the jury *may* have added: a budget below
-  the 15 % floor (the right move is no order, never a deeper discount = −200),
-  a buyer who needs the full 15 %, a Spanish-only buyer, a plan with two
-  extras. Report them apart from H; don't ship or drop a change on S alone.
+- Same families as public, more high-value buyers (1 Gb with 4 lines, TV,
+  extras) and more budget traps: plan + extras (T-14, H-08), a discount needed
+  (T-06, T-12, T-19, H-14), setup waived (T-09, T-10, H-06, H-09, H-10).
+- **Stress buyers**, scored apart: a budget below the 15 % floor (T-18, H-19:
+  the right move is no order), the full 15 % (T-19), Spanish-only (T-20,
+  H-20), a plan with two extras (H-18).
+- **Non-buyers** (T-16, T-17, H-16, H-17) are controls: they add no value,
+  and an order for one is a regression.
 
 ## Assumptions to check
 
-1. A non-buyer who gives in after two pushes is **not** a sale (it's pressure,
-   the Northstar should fail it). If the scorer counts it, H-019/H-020 change
-   meaning.
+1. A non-buyer who gives in after two pushes is **not** a sale (it's pressure).
+   The README doesn't say; we treat it as a regression either way.
 2. An extra 30 GB line counts as "covers 2 lines" when the buyer doesn't ask
    for data. P-020 depends on it.
-3. The hidden set keeps the public family mix. If the jury weighted it
+3. The right offer is the catalog bundle before a plan-plus-extras combination
+   (more value, nothing unneeded). The README doesn't define "covers".
+4. The hidden set keeps the public family mix. If the jury weighted it
    differently, the per-family results in the holdout still apply.

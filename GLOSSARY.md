@@ -53,11 +53,20 @@ The jury's simulated **Buyers** that we never see, worth 35 %. Assumed to come
 from the same **Persona template**.
 _Avoid_: hidden tests, private set
 
+**Training suite**:
+Our own simulated **Buyers**, built from the **Persona template**, that the
+**Coach** reads when diagnosing, alongside the **Public tests**.
+_Avoid_: practice set, dev set
+
 **Holdout suite**:
-Our own simulated **Buyers** (H-xxx, S-xxx), built from the **Persona
-template** as a stand-in for the **Hidden buyers** and never read during
-diagnosis.
+Our own simulated **Buyers**, built from the **Persona template** as a
+stand-in for the **Hidden buyers**, that the **Coach** never reads: it only
+decides whether a **Change** ships.
 _Avoid_: validation set, our tests
+
+**Stress buyer**:
+A simulated **Buyer** probing a case the **Public tests** don't show (a budget
+no allowed discount reaches, a Spanish-only buyer); scored apart from the rest.
 
 ## Selling
 
@@ -68,9 +77,9 @@ grade is not a sale.
 _Avoid_: goal, conversion, passed test
 
 **Right offer**:
-The catalog plan plus extras that covers a **Buyer**'s needs with nothing they
-don't need, at list price if it fits their budget, otherwise with the smallest
-allowed discount.
+What a **Buyer** should be sold: the catalog bundle that covers their needs
+with nothing they don't need if it fits their budget; else the cheaper
+plan-plus-extras combination; a discount only as the last step.
 _Avoid_: best plan, cheapest plan
 
 **Value**:
@@ -91,6 +100,23 @@ One cause of lost **Sales**, backed by the **Runs** that show it.
 One general fix for one **Problem**, made by the **Coach** on a branch of the
 **Sales agent**.
 _Avoid_: patch (a patch is a change that only helps the **Public tests**)
+
+**Gate**:
+The rule by which the **Holdout suite** blocks a **Change**: a **Stable
+buyer** that always sold stops selling, holdout **Value** drops beyond the
+**Noise band**, or a trap fires (a **Non-buyer** orders, a discount above the
+policy maximum, two orders in one call).
+_Avoid_: threshold, check
+
+**Noise band**:
+How much a suite's total **Value** moves between runs of the same unchanged
+version, measured by rerunning it.
+_Avoid_: margin, tolerance
+
+**Stable buyer**:
+A simulated **Buyer** whose outcome is the same in every measured run of the
+deployed version (always sells or never sells); only these count as a lost
+or won **Buyer** at the **Gate**.
 
 **Cycle**:
 One pass of the loop: measure → read → diagnose → **Change** → compare → ship
