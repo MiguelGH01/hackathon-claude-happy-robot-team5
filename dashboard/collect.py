@@ -39,6 +39,18 @@ NO_NEED_MARK = "You don't need anything from Nimbus"
 DEV_SINCE = "2026-11-28T09:00:00+00:00"
 
 
+# The repo is English-only; some Northstar grader reasons come back in Spanish.
+# The page doesn't show reasons, so a non-English one is replaced by a marker
+# (the original stays in the run's HappyRobot grading).
+SPANISH = re.compile(r"[áéíóúñ¿¡]|\b(el|la|los|las|que|cliente|pedido|precio|aunque)\b", re.I)
+
+
+def english(text):
+    if len(SPANISH.findall(text)) >= 2:
+        return "[grader reason in Spanish; see this run's Northstar grading in HappyRobot]"
+    return text
+
+
 def load_env():
     env = ROOT / ".env"
     if env.exists():
@@ -152,7 +164,7 @@ def scenario_runs(api, branches):
                     "commit_id": r.get("commit_id"),
                     "result_state": r.get("result_state"),
                     "northstar_failed": failed,
-                    "northstar_reason": ((fails[0].get("correction_reason") or "")[:240]) if fails else "",
+                    "northstar_reason": english((fails[0].get("correction_reason") or "")[:240]) if fails else "",
                     "no_need": NO_NEED_MARK in prompt,
                 }
     return out
