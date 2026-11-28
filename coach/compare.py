@@ -96,7 +96,7 @@ def compare(base: str, cand: str, base_holdout: str | None = None, cand_holdout:
         "result": f"public {p['delta']['sales']:+d} sales, €{p['delta']['revenue']:+} · regressions {len(p['regressions'])}"
                   + (f" · holdout {result['holdout']['delta']['sales']:+d}" if "holdout" in result else ""),
     })
-    result["file"] = str(out.relative_to(journal.REPO))
+    result["file"] = f"{out.relative_to(journal.REPO)}.json"
     print("\n".join(md))
     return result
 

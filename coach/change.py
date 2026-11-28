@@ -186,6 +186,7 @@ async def change(label: str, problem_no: int) -> dict:
                 p["status"] = f"testing on {branch_name}" if record["status"].startswith("applied") else record["status"]
     journal.save(entries)
     print(f"saved {out.relative_to(journal.REPO)}.md")
+    record["file"] = f"{out.relative_to(journal.REPO)}.json"
     return record
 
 
