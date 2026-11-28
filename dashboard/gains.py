@@ -3,7 +3,8 @@
 
 Writes:
   dashboard/data/tests.csv      one row per buyer test: € per call at the start and now, and the gain
-  dashboard/data/evolution.csv  one row per measurement of development: sales and € per round of 20 buyers
+  dashboard/data/evolution.csv  one row per measurement of development (ours and the hackathon scorer's zz)
+  dashboard/data/versions.csv   per agent version and group of buyers: share sold and € per round
 
 Groups: public (P-, the 20 the organizers gave us), holdout (H-) and training (T-), María's own buyers.
 Money is the hackathon's value: 12 x monthly fee + setup fee due, per sale (coach/measure.py scoring;
@@ -23,6 +24,12 @@ RUNS = ROOT / "runs"
 DATA = ROOT / "dashboard" / "data"
 DEV = "01a21e9b-6fcf-79ca-ae62-ea888eb2941f"
 GROUPS = {"P-": "public", "H-": "holdout", "T-": "training"}
+# Agent version live on development at a given local time (CHANGELOG): v4 deployed at 13:17.
+VERSIONS = [("00:00", "v1 · starting agent"), ("13:17", "v4 · needs-matching (coach c3)")]
+
+
+def version_at(hhmm: str) -> str:
+    return [v for t, v in VERSIONS if hhmm >= t][-1]
 
 
 def group_of(test: str) -> str | None:
@@ -42,28 +49,21 @@ def loop_batches():
     return out
 
 
-def noise_batch():
-    """María's 3 rounds of the holdout on development at 13:03 (holdout/score.py)."""
-    path = RUNS / "1303-noise-holdout-scored.json"
-    if not path.exists():
-        return None
-    d = json.loads(path.read_text())
+def noise_batches():
+    """María's holdout rounds on development (holdout/score.py): runs/<HHMM>-noise-holdout*-scored.json."""
     names = {}
-    try:
-        names = {k: v.get("name", k) if isinstance(v, dict) else k
-                 for k, v in json.loads((ROOT / "holdout" / "test_ids.json").read_text())["holdout"].items()}
-    except (OSError, ValueError, KeyError):
-        pass
-    rows = [{"test": t, "name": names.get(t, t), "sale": (r.get("value") or 0) > 0, "eur": float(r.get("value") or 0)}
-            for t, rs in d["runs"].items() for r in rs]
-    return ("1303", "noise-holdout", rows)
+    out = []
+    for path in sorted(RUNS.glob("[0-9][0-9][0-9][0-9]-noise-holdout*-scored.json")):
+        d = json.loads(path.read_text())
+        rows = [{"test": t, "name": names.get(t, t), "sale": (r.get("value") or 0) > 0, "eur": float(r.get("value") or 0)}
+                for t, rs in d["runs"].items() for r in rs if r.get("value") is not None or r.get("verdict")]
+        out.append((path.stem[:4], path.stem[5:].replace("-scored", ""), rows))
+    return out
 
 
 def main() -> None:
     batches = loop_batches()
-    nb = noise_batch()
-    if nb:
-        batches.append(nb)
+    batches += noise_batches()
     batches.sort(key=lambda b: b[0])
 
     # evolution: one row per (measurement, group)
@@ -72,16 +72,46 @@ def main() -> None:
         by_group = {}
         for r in rows:
             g = group_of(r["test"])
-            if g:
+            # trends compare the same buyers: leave out the BlueWave buyers added at 13:45 (numbers above 20)
+            if g and int(r["test"].split("-")[1]) <= 20:
                 by_group.setdefault(g, []).append(r)
         for g, rs in by_group.items():
             n = len(rs)
+            t = f"{hhmm[:2]}:{hhmm[2:]}"
             evolution.append({
-                "time": f"{hhmm[:2]}:{hhmm[2:]}", "group": g, "batch": label, "runs": n,
+                "time": t, "group": g, "source": "team", "version": version_at(t), "batch": label, "runs": n,
                 "sales": sum(r["sale"] for r in rs),
                 "sale_rate": round(sum(r["sale"] for r in rs) / n, 3),
                 "eur_per_round": round(sum(r["eur"] for r in rs) / n * 20, 2),
             })
+
+    # the hackathon's own scorer runs (zz-scorer-* branches), scored by dashboard/scorer.py
+    scorer_path = DATA / "scorer.json"
+    if scorer_path.exists():
+        for b in json.loads(scorer_path.read_text())["batches"]:
+            rs = [r for r in b["rows"] if r["test"].startswith("P-")]
+            if not rs or not b["time"]:
+                continue
+            n = len(rs)
+            evolution.append({
+                "time": b["time"], "group": "scorer", "source": "hackathon", "version": b["agent_version"],
+                "batch": b["branch"], "runs": n, "sales": sum(r["sale"] for r in rs),
+                "sale_rate": round(sum(r["sale"] for r in rs) / n, 3),
+                "eur_per_round": round(sum(r["revenue"] for r in rs) / n * 20, 2),
+            })
+    evolution.sort(key=lambda e: (e["time"], e["group"]))
+
+    # per version and group: runs-weighted average over the measurements of that version
+    versions = []
+    for (ver, g), es in sorted({(e["version"], e["group"]): None for e in evolution}.items()):
+        es = [e for e in evolution if e["version"] == ver and e["group"] == g]
+        runs = sum(e["runs"] for e in es)
+        versions.append({
+            "version": ver, "group": g, "measurements": len(es), "runs": runs,
+            "sale_rate": round(sum(e["sale_rate"] * e["runs"] for e in es) / runs, 3),
+            "eur_per_round": round(sum(e["eur_per_round"] * e["runs"] for e in es) / runs, 2),
+            "first": min(e["time"] for e in es), "last": max(e["time"] for e in es),
+        })
 
     # per test: first and latest measurement of development
     first, last, names = {}, {}, {}
@@ -113,14 +143,16 @@ def main() -> None:
         })
 
     DATA.mkdir(parents=True, exist_ok=True)
-    for name, rows in (("tests.csv", tests), ("evolution.csv", evolution)):
+    for name, rows in (("tests.csv", tests), ("evolution.csv", evolution), ("versions.csv", versions)):
         with open(DATA / name, "w", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=list(rows[0].keys()))
             w.writeheader()
             w.writerows(rows)
     for e in evolution:
         print(f"  {e['time']} {e['group']:<9} {e['batch']:<16} {e['sales']:>3}/{e['runs']:<3} €{e['eur_per_round']:>9.2f} per round")
-    print(f"{len(tests)} tests → dashboard/data/tests.csv, {len(evolution)} rows → evolution.csv")
+    for v in versions:
+        print(f"  {v['version']:<32} {v['group']:<9} {v['measurements']} meas · {v['runs']:>3} calls · {v['sale_rate']:.0%} sold · €{v['eur_per_round']:>9.2f}/round")
+    print(f"{len(tests)} tests → tests.csv, {len(evolution)} rows → evolution.csv, {len(versions)} rows → versions.csv")
 
 
 if __name__ == "__main__":

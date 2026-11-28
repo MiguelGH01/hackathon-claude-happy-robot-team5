@@ -1,4 +1,7 @@
-time,group,batch,runs,sales,sale_rate,eur_per_round
-12:12,public,baseline,40,18,0.45,5295.8
-13:03,holdout,noise-holdout,60,25,0.417,5811.73
-13:40,public,dev-1323,40,21,0.525,7107.3
+time,group,source,version,batch,runs,sales,sale_rate,eur_per_round
+12:12,public,team,v1 · starting agent,baseline,40,18,0.45,5295.8
+13:03,holdout,team,v1 · starting agent,noise-holdout,60,25,0.417,5811.73
+13:40,public,team,v4 · needs-matching (coach c3),dev-1323,40,21,0.525,7107.3
+13:51,holdout,team,v4 · needs-matching (coach c3),noise-holdout-v4,60,26,0.433,6754.4
+14:03,holdout,team,v4 · needs-matching (coach c3),dev-holdout,40,19,0.475,6545.52
+14:14,training,team,v4 · needs-matching (coach c3),dev-training,40,23,0.575,7742.18

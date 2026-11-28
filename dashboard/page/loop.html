@@ -4,7 +4,8 @@
   .lg { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
   .lg-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
   .lg-lede { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); max-width: 72ch; line-height: 1.5; }
-  .lg-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--cds-gap-md); }
+  .lg-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cds-gap-md); }
+  @media (max-width: 760px) { .lg-cards { grid-template-columns: minmax(0, 1fr); } }
   .lg-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
   .lg-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
   .lg-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
@@ -28,6 +29,46 @@
   .lg-pill.up { background: color-mix(in srgb, var(--color-ok) 18%, transparent); color: var(--color-ok); }
   .lg-pill.down { background: color-mix(in srgb, var(--color-bad) 14%, transparent); color: var(--color-bad); }
   .lg-error { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+  .lg-tabs { display: flex; gap: var(--cds-gap-md); border-bottom: 1px solid var(--color-border-line); }
+  .lg-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: var(--cds-pad-sm) 2px; font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg-muted); cursor: pointer; }
+  .lg-tabs button[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .lg-tabs button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .lg-pane { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+  .lg-batches { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: var(--cds-gap-md); min-height: 120px; }
+  .lg-batch { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+  .lg-batch.is-running { border-color: color-mix(in srgb, var(--color-warn) 60%, var(--color-border-line)); }
+  .lg-bhead { display: flex; justify-content: space-between; align-items: baseline; gap: var(--cds-gap-sm); }
+  .lg-bname { font-weight: var(--cds-font-weight-medium); overflow-wrap: anywhere; }
+  .lg-meta { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); overflow-wrap: anywhere; line-height: 1.5; }
+  .lg-meta b { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .lg-chip { flex: none; font-size: var(--cds-font-size-caption); padding: 1px 8px; border-radius: 99px; white-space: nowrap; }
+  .lg-chip.running { background: color-mix(in srgb, var(--color-warn) 20%, transparent); color: var(--color-fg); }
+  .lg-chip.done { background: color-mix(in srgb, var(--color-ok) 18%, transparent); color: var(--color-ok); }
+  .lg-chip.stopped { background: color-mix(in srgb, var(--color-bad) 14%, transparent); color: var(--color-bad); }
+  .lg-nums { display: flex; gap: var(--cds-gap-lg); flex-wrap: wrap; align-items: baseline; }
+  .lg-num { display: flex; flex-direction: column; }
+  .lg-num .v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; }
+  .lg-num .k { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .lg-bar { height: 6px; border-radius: 99px; background: var(--color-border-line); overflow: hidden; display: flex; }
+  .lg-bar span { display: block; height: 100%; }
+  .lg-dots { display: flex; flex-wrap: wrap; gap: 3px; }
+  .lg-dotline { display: flex; gap: var(--cds-gap-sm); align-items: flex-start; }
+  .lg-dotline > .lg-meta { flex: none; width: 1.2em; line-height: 12px; }
+  .lg-dot { width: 12px; height: 12px; border-radius: 3px; box-sizing: border-box; flex: none; }
+  .lg-dot.sold { background: var(--color-ok); }
+  .lg-dot.notsold { background: color-mix(in srgb, var(--color-fg-muted) 35%, transparent); }
+  .lg-dot.running, .lg-dot.grading { border: 2px solid var(--color-warn); }
+  .lg-dot.grading { background: color-mix(in srgb, var(--color-warn) 30%, transparent); }
+  .lg-dot.queued { border: 1px dashed var(--color-border-line); }
+  .lg-dot.error { background: var(--color-bad); }
+  .lg-dot.stopped { border: 1px dashed var(--color-bad); }
+  @media (prefers-reduced-motion: no-preference) { .lg-dot.running { animation: lg-pulse 1.4s ease-in-out infinite; } }
+  @keyframes lg-pulse { 50% { opacity: .35; } }
+  .lg-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 0 0 var(--cds-gap-sm); }
+  .lg-legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .lg-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); }
+  .lg details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  @media print { .lg-tabs { display: none; } }
 </style>
 
 <div class="lg">
@@ -36,27 +77,96 @@
     <p class="lg-lede"><span data-draw="takeaway" class="dash-skeleton">—</span></p>
   </header>
 
+  <nav class="lg-tabs" role="tablist" aria-label="Views">
+    <button type="button" role="tab" id="tabbtn-runs" aria-controls="runs-now" aria-selected="true">Runs now</button>
+    <button type="button" role="tab" id="tabbtn-earnings" aria-controls="earnings" aria-selected="false">Earnings</button>
+  </nav>
+
+  <div class="lg-pane" id="runs-now" role="tabpanel" aria-labelledby="tabbtn-runs">
+    <section id="batches">
+      <h2>Each branch, latest public and training batch</h2>
+      <p class="lg-note">One card per branch measured in the last 3 hours, running first: its latest public batch (P-, the 20 public buyers), its latest training batch (T-, our own buyers the coach may learn from) and both together. € per call is € so far divided by finished calls, so batches of different size compare. A sale counts the way the hackathon scores it (one order, the Northstar passed, within budget and discount policy). Holdout batches are not shown. The data refreshes every 3 minutes while batches run.</p>
+      <div class="lg-legend" aria-hidden="true">
+        <span><i class="lg-dot sold"></i>sold</span><span><i class="lg-dot notsold"></i>not sold</span><span><i class="lg-dot running"></i>in the call</span><span><i class="lg-dot grading"></i>being graded</span><span><i class="lg-dot queued"></i>waiting</span><span><i class="lg-dot error"></i>error</span><span><i class="lg-dot stopped"></i>stopped</span>
+      </div>
+      <div class="lg-batches" data-draw="batch-cards" data-source="branch_now progress"></div>
+    </section>
+
+    <section id="platform">
+      <h2>All test calls on HappyRobot, last 30 minutes</h2>
+      <p class="lg-note">Everyone's test calls, ours and teammates', by the branch whose version they run. A version no branch has any more shows as "older version".</p>
+      <div class="lg-scroll">
+        <table data-source="platform" data-row-key="branch,version">
+          <thead><tr>
+            <th data-field="branch">Branch</th>
+            <th data-field="version">Version</th>
+            <th class="num" data-field="running">Running</th>
+            <th class="num" data-field="finished">Finished</th>
+            <th class="num" data-field="first">First start</th>
+            <th class="num" data-field="last">Last start</th>
+          </tr></thead>
+          <tbody data-draw="platform-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <details id="coach-steps">
+      <summary>Steps of the latest coach loop run (coach/run.py)</summary>
+      <p class="lg-note">Newest first. Started at <b data-draw="live-run">—</b>.</p>
+      <div class="lg-scroll">
+        <table data-source="live" data-row-key="run,time,step">
+          <thead><tr>
+            <th data-field="time">Time</th>
+            <th data-field="step">Step</th>
+            <th data-field="detail">What</th>
+          </tr></thead>
+          <tbody data-draw="live-rows"></tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+
+  <div class="lg-pane" id="earnings" role="tabpanel" aria-labelledby="tabbtn-earnings" hidden>
   <section class="lg-cards" id="headline" aria-label="Totals">
-    <div class="lg-card" id="card-public">
-      <span class="lg-label">Earnings · the 20 public buyers</span>
-      <span class="lg-big" data-draw="pub-eur">—</span>
-      <span class="lg-change" data-draw="pub-change">—</span>
-      <span class="lg-sub">per round of the 20 buyers · 12 × monthly fee + setup</span>
-      <div class="lg-spark" data-draw="spark-pub" data-source="evolution"></div>
+    <div class="lg-card" id="card-scorer">
+      <span class="lg-label">Earnings · hackathon scorer (zz), 20 public buyers</span>
+      <span class="lg-big" data-draw="sc-eur">—</span>
+      <span class="lg-change" data-draw="sc-change">—</span>
+      <span class="lg-sub" data-draw="sc-sub">—</span>
+      <div class="lg-spark" data-draw="spark-sc" data-source="evolution"></div>
     </div>
     <div class="lg-card" id="card-rest">
-      <span class="lg-label">Earnings · the other buyers (holdout)</span>
+      <span class="lg-label">Earnings · holdout, buyers the coach never reads</span>
       <span class="lg-big" data-draw="hold-eur">—</span>
       <span class="lg-change" data-draw="hold-change">—</span>
-      <span class="lg-sub">per round of the 20 holdout buyers the coach never reads</span>
+      <span class="lg-sub">per round of the same 20 holdout buyers (H-01…H-20), our measurement</span>
       <div class="lg-spark" data-draw="spark-hold" data-source="evolution"></div>
     </div>
     <div class="lg-card" id="card-sales">
-      <span class="lg-label">Sales · the 20 public buyers</span>
-      <span class="lg-big" data-draw="pub-sales">—</span>
+      <span class="lg-label">Sales · hackathon scorer (zz), 20 public buyers</span>
+      <span class="lg-big" data-draw="sc-sales">—</span>
       <span class="lg-change" data-draw="sales-change">—</span>
       <span class="lg-sub" data-draw="sales-sub">—</span>
       <div class="lg-spark" data-draw="spark-sales" data-source="evolution"></div>
+    </div>
+  </section>
+
+  <section id="versions">
+    <h2>Evolution by version of the agent</h2>
+    <p class="lg-note">Each row is a version of Pablo that was live on development. Hackathon scorer: the organizers' own runs (zz branches), 1 call per public buyer each time they score. Our 20 public and holdout: our measurements, 2 calls per buyer. € per round = average value of a call × 20 buyers; 12 × monthly fee + setup fee per sale.</p>
+    <div class="lg-scroll">
+      <table>
+        <thead><tr>
+          <th>Version</th>
+          <th class="num">Hackathon scorer (zz)</th>
+          <th class="num">Sold</th>
+          <th class="num">Our 20 public</th>
+          <th class="num">Sold</th>
+          <th class="num">Holdout</th>
+          <th class="num">Sold</th>
+        </tr></thead>
+        <tbody data-draw="rows-versions" data-source="versions"></tbody>
+      </table>
     </div>
   </section>
 
@@ -81,7 +191,7 @@
 
   <section id="rest">
     <h2>What we earn on the other buyers</h2>
-    <p class="lg-note">Holdout (H-): buyers built like the hidden ones and never read by the coach. Training (T-): buyers the coach may learn from. A buyer with no start value was first measured after the coach's first change went live.</p>
+    <p class="lg-note">Holdout (H-): buyers built like the hidden ones and never read by the coach. Training (T-): buyers the coach may learn from. A buyer with no start value was first measured after the coach's first change went live; H-21…H-24 and T-21…T-24 are the BlueWave buyers added with the 13:45 market update.</p>
     <div class="lg-scroll">
       <table data-source="tests" data-row-key="test">
         <thead><tr>
@@ -97,6 +207,7 @@
       </table>
     </div>
   </section>
+  </div>
 </div>
 
 <script>
@@ -107,11 +218,11 @@
 
   dash.calc('totals', {
     title: 'First and latest measurement of development',
-    description: 'For each group of buyers (public, holdout): € per round of 20 buyers and share of calls sold at the first and at the latest measurement of development.',
+    description: 'For each group of buyers (hackathon scorer zz, our public, holdout): € per round of 20 buyers and share of calls sold at the first and at the latest measurement of development.',
     inputs: ['evolution'],
     fn: (evolution) => {
       const out = [];
-      for (const group of ['public', 'holdout']) {
+      for (const group of ['scorer', 'public', 'holdout']) {
         const rs = evolution.filter((e) => e.group === group).sort((a, b) => d3.ascending(a.time, b.time));
         if (!rs.length) continue;
         const f = rs[0], l = rs[rs.length - 1];
@@ -130,17 +241,17 @@
   const tone = (el, v) => { el.classList.toggle('lg-good', v > 0); el.classList.toggle('lg-bad', v < 0); };
 
   dash.draw('takeaway', (el) => {
-    const p = tot('public'), h = tot('holdout');
+    const sc = tot('scorer'), p = tot('public'), h = tot('holdout');
     el.classList.remove('dash-skeleton');
-    if (!p) { el.textContent = 'No measurement of development yet.'; return; }
-    const pub = `On the 20 public buyers development now earns ${lgEur(p.now_eur)} per round, ${lgSigned(p.change_eur)} since ${p.start_at}, and sells ${lgPct(p.now_rate)} of calls (${lgPct(p.start_rate)} at the start).`;
-    const hold = !h ? ' The holdout buyers have not been measured yet.'
-      : h.measurements < 2 ? ` The holdout buyers were measured once (${h.now_at}), before the coach's change went live: ${lgEur(h.now_eur)} per round.`
-      : ` On the holdout buyers it earns ${lgEur(h.now_eur)} per round, ${lgSigned(h.change_eur)} since ${h.start_at}.`;
-    el.textContent = pub + hold;
+    const lead = sc ? sc : p;
+    if (!lead) { el.textContent = 'No measurement of development yet.'; return; }
+    const who = sc ? 'The hackathon scorer' : 'Our measurement';
+    const first = lead.measurements > 1 ? `, ${lgSigned(lead.change_eur)} since ${lead.start_at},` : '';
+    const hold = h && h.measurements > 1 ? ` On the holdout buyers the coach never reads: ${lgEur(h.now_eur)} per round, ${lgSigned(h.change_eur)} since ${h.start_at}.` : '';
+    el.textContent = `${who} now values the 20 public buyers at ${lgEur(lead.now_eur)} per round${first} selling ${lgPct(lead.now_rate)} of calls.` + hold;
   });
 
-  for (const [g, eurId, chId] of [['public', 'pub-eur', 'pub-change'], ['holdout', 'hold-eur', 'hold-change']]) {
+  for (const [g, eurId, chId] of [['scorer', 'sc-eur', 'sc-change'], ['holdout', 'hold-eur', 'hold-change']]) {
     dash.draw(eurId, (el) => { const t = tot(g); el.textContent = t ? lgEur(t.now_eur) : '—'; if (t) markTot(el, g, 'now_eur'); });
     dash.draw(chId, (el) => {
       const t = tot(g);
@@ -149,15 +260,17 @@
       el.textContent = `${lgSigned(t.change_eur)} since ${t.start_at}`; tone(el, t.change_eur); markTot(el, g, 'change_eur');
     });
   }
-  dash.draw('pub-sales', (el) => { const t = tot('public'); el.textContent = t ? lgPct(t.now_rate) : '—'; if (t) markTot(el, 'public', 'now_rate'); });
+  dash.draw('sc-sub', (el) => { const t = tot('scorer'); el.textContent = t ? `per round of the 20 buyers · ${t.measurements} scorer run${t.measurements === 1 ? '' : 's'}, last ${t.now_at}` : 'the scorer has not graded development yet'; });
+  dash.draw('sc-sales', (el) => { const t = tot('scorer'); el.textContent = t ? lgPct(t.now_rate) : '—'; if (t) markTot(el, 'scorer', 'now_rate'); });
   dash.draw('sales-change', (el) => {
-    const t = tot('public'); if (!t) { el.textContent = '—'; return; }
+    const t = tot('scorer'); if (!t) { el.textContent = '—'; return; }
+    if (t.measurements < 2) { el.textContent = `measured once, ${t.now_at}`; tone(el, 0); return; }
     const pts = Math.round((t.now_rate - t.start_rate) * 100);
     el.textContent = `${pts >= 0 ? '+' : '−'}${Math.abs(pts)} points since ${t.start_at}`; tone(el, pts);
   });
   dash.draw('sales-sub', (el) => {
-    const t = tot('public'), h = tot('holdout');
-    el.textContent = t ? `of calls sold, from ${lgPct(t.start_rate)}` + (h ? ` · holdout ${lgPct(h.now_rate)}` : '') : '—';
+    const t = tot('scorer'), p = tot('public');
+    el.textContent = (t ? `of calls sold, from ${lgPct(t.start_rate)}` : 'of calls sold') + (p ? ` · our measurement ${lgPct(p.now_rate)}` : '');
   });
 
   // sparkline: one point per measurement of development
@@ -195,9 +308,28 @@
       el.replaceChildren(svg.node(), made.tip);
     },
   });
-  dash.draw('spark-pub', spark('public', 'eur_per_round', lgEur));
+  dash.draw('spark-sc', spark('scorer', 'eur_per_round', lgEur));
   dash.draw('spark-hold', spark('holdout', 'eur_per_round', lgEur));
-  dash.draw('spark-sales', spark('public', 'sale_rate', lgPct));
+  dash.draw('spark-sales', spark('scorer', 'sale_rate', lgPct));
+
+  dash.draw('rows-versions', (tb) => {
+    const q = dash.data('versions');
+    tb.replaceChildren();
+    if (q.status === 'error') { const tr = tb.insertRow(); const td = tr.insertCell(); td.colSpan = 7; td.className = 'lg-error'; td.textContent = 'Could not load the versions.'; return; }
+    if (q.status !== 'ok') return;
+    const vs = Array.from(new Set(q.data.map((r) => r.version))).sort();
+    for (const v of vs) {
+      const tr = tb.insertRow(); const td0 = tr.insertCell(); td0.textContent = v;
+      for (const g of ['scorer', 'public', 'holdout']) {
+        const r = q.data.find((x) => x.version === v && x.group === g);
+        const a = tr.insertCell(), b = tr.insertCell(); a.className = b.className = 'num';
+        if (!r) { a.textContent = '—'; b.textContent = '—'; continue; }
+        a.textContent = lgEur(+r.eur_per_round); a.title = `${r.measurements} measurement(s), ${r.runs} calls, ${r.first}–${r.last}`;
+        a.setAttribute('data-source', 'versions'); a.setAttribute('data-field', 'eur_per_round'); a.setAttribute('data-where', `version=${encodeURIComponent(v)}&group=${g}`);
+        b.textContent = lgPct(+r.sale_rate);
+      }
+    }
+  });
 
   const rowsFor = (pred) => (tb) => {
     const q = dash.data('tests');
@@ -225,12 +357,14 @@
 
   dash.calc('test_totals', {
     title: 'Gain summed over buyers',
-    description: 'Per group of tables (public; holdout and training): sum of € per call at the start and now, and their difference, over buyers measured at both times.',
+    description: 'Per group of tables (public; holdout and training): sum and mean over buyers of € per call at the start and now, and their difference, over buyers measured at both times.',
     inputs: ['tests'],
     fn: (tests) => [['public', (t) => t.group === 'public'], ['rest', (t) => t.group !== 'public']].map(([table, pred]) => {
       const both = tests.filter(pred).filter((t) => t.start_eur_per_call !== null && t.start_eur_per_call !== '');
       const start = d3.sum(both, (t) => +t.start_eur_per_call), now = d3.sum(both, (t) => +t.now_eur_per_call);
-      return { table, buyers: both.length, start: +start.toFixed(2), now: +now.toFixed(2), gain: +(now - start).toFixed(2) };
+      const n = both.length || 1;
+      return { table, buyers: both.length, start: +start.toFixed(2), now: +now.toFixed(2), gain: +(now - start).toFixed(2),
+        mean_start: +(start / n).toFixed(2), mean_now: +(now / n).toFixed(2), mean_gain: +((now - start) / n).toFixed(2) };
     }),
   });
   const footFor = (table) => (tf) => {
@@ -239,15 +373,163 @@
     if (q.status !== 'ok' || !q.data) return;
     const t = q.data.find((r) => r.table === table);
     if (!t || !t.buyers) return;
-    const tr = tf.insertRow();
-    const cells = ['Total', `${t.buyers} buyers measured at start and now`, lgEur(t.start), lgEur(t.now), null, ''];
-    cells.forEach((v, i) => {
-      const td = tr.insertCell(); if (i > 1) td.className = 'num';
-      if (i === 4) { const p = document.createElement('span'); p.className = 'lg-pill' + (t.gain > 0 ? ' up' : t.gain < 0 ? ' down' : ''); p.textContent = lgSigned(t.gain);
-        p.setAttribute('data-source', 'test_totals'); p.setAttribute('data-field', 'gain'); p.setAttribute('data-where', 'table=' + table); td.append(p); }
-      else td.textContent = v;
-    });
+    for (const [label, sKey, nKey, gKey, what] of [['Mean per buyer', 'mean_start', 'mean_now', 'mean_gain', `average over ${t.buyers} buyers`], ['Total', 'start', 'now', 'gain', `${t.buyers} buyers measured at start and now`]]) {
+      const tr = tf.insertRow();
+      const cells = [label, what, lgEur(t[sKey]), lgEur(t[nKey]), null, ''];
+      cells.forEach((v, i) => {
+        const td = tr.insertCell(); if (i > 1) td.className = 'num';
+        if (i === 4) { const p = document.createElement('span'); p.className = 'lg-pill' + (t[gKey] > 0 ? ' up' : t[gKey] < 0 ? ' down' : ''); p.textContent = lgSigned(t[gKey]);
+          p.setAttribute('data-source', 'test_totals'); p.setAttribute('data-field', gKey); p.setAttribute('data-where', 'table=' + table); td.append(p); }
+        else td.textContent = v;
+      });
+    }
   };
   dash.draw('foot-public', footFor('public'));
   dash.draw('foot-rest', footFor('rest'));
+</script>
+<script>
+  // ── Tabs: only toggles hidden / aria-selected (no drawing) ──
+  (() => {
+    const btns = [...document.querySelectorAll('.lg-tabs [role="tab"]')];
+    const show = (id) => {
+      for (const b of btns) {
+        const on = b.getAttribute('aria-controls') === id;
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+        b.tabIndex = on ? 0 : -1;
+        const pane = document.getElementById(b.getAttribute('aria-controls'));
+        if (pane) pane.hidden = !on;
+      }
+    };
+    for (const b of btns) b.addEventListener('click', () => { const id = b.getAttribute('aria-controls'); show(id); dash.setLink(id); });
+    const start = (location.hash || '').slice(1);
+    if (btns.some((b) => b.getAttribute('aria-controls') === start)) show(start);
+    let before = null;
+    window.addEventListener('beforeprint', () => { before = before || btns.find((b) => b.getAttribute('aria-selected') === 'true')?.getAttribute('aria-controls');
+      for (const b of btns) { const p = document.getElementById(b.getAttribute('aria-controls')); if (p) p.hidden = false; } });
+    window.addEventListener('afterprint', () => { if (before) show(before); before = null; });
+  })();
+
+  // ── Runs now: one card per branch, latest public (P-) and training (T-) batch, and both together ──
+  const DONE_STATES = ['sold', 'not sold', 'error'];
+  const SCOPES = [['all', 'All (P + T)'], ['public', 'Public (P)'], ['training', 'Training (T)']];
+  window.lgLatest = (progress) => {
+    // per branch and suite, the latest batch (holdout left out)
+    const keep = new Map();
+    for (const [key, rs] of d3.group(progress.filter((r) => r.suite === 'public' || r.suite === 'training'), (r) => r.branch + '|' + r.suite)) {
+      const latest = d3.greatest(d3.groups(rs, (r) => r.batch), ([, x]) => d3.max(x, (r) => r.started || r.updated))[0];
+      keep.set(key, latest);
+    }
+    return progress.map((r, i) => ({ ...r, i })).filter((r) => keep.get(r.branch + '|' + r.suite) === r.batch);
+  };
+  dash.calc('branch_now', {
+    title: 'Latest public and training batch of each branch',
+    description: 'Per branch: its latest public (P-) batch, its latest training (T-) batch and both together: calls, finished, in progress, sold, share of finished calls sold, € so far and € per finished call (12 × monthly fee + setup of each sale). Holdout batches are left out.',
+    inputs: ['progress'],
+    fn: (progress) => {
+      const rows = lgLatest(progress), out = [];
+      for (const [branch, rs] of d3.group(rows, (r) => r.branch)) {
+        for (const [scope] of SCOPES) {
+          const x = scope === 'all' ? rs : rs.filter((r) => r.suite === scope);
+          if (!x.length) continue;
+          const n = (st) => x.filter((r) => r.state === st).length;
+          const done = x.filter((r) => DONE_STATES.includes(r.state)).length, sold = n('sold');
+          const revenue = d3.sum(x, (r) => +r.revenue || 0);
+          const states = new Set(x.map((r) => r.batch_state));
+          out.push({
+            branch, scope, batches: [...new Set(x.map((r) => r.batch))].join(' + '),
+            versions: [...new Set(x.map((r) => r.version).filter(Boolean))].join(', '),
+            state: states.has('running') ? 'running' : states.has('stopped') ? 'stopped' : 'done',
+            updated: d3.max(x, (r) => r.updated), total: x.length, done, running: n('running') + n('grading'),
+            queued: n('queued'), errors: n('error'), sold,
+            sale_rate: done ? +(sold / done).toFixed(3) : null,
+            revenue: +revenue.toFixed(2), eur_per_call: done ? +(revenue / done).toFixed(2) : null,
+          });
+        }
+      }
+      const rank = { running: 0, stopped: 1, done: 2 };
+      const allRows = out.filter((r) => r.scope === 'all');
+      const order = new Map(allRows.sort((a, b) => d3.ascending(rank[a.state], rank[b.state]) || d3.descending(a.updated, b.updated)).map((r, i) => [r.branch, i]));
+      return out.sort((a, b) => d3.ascending(order.get(a.branch), order.get(b.branch)) || d3.ascending(SCOPES.findIndex(([s]) => s === a.scope), SCOPES.findIndex(([s]) => s === b.scope)));
+    },
+  });
+
+  const enc = (v) => encodeURIComponent(String(v));
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  dash.draw('batch-cards', (box) => {
+    const q = dash.data('branch_now'), p = dash.data('progress');
+    box.classList.toggle('dash-skeleton', q.status === 'loading' || p.status === 'loading');
+    if (q.status === 'error' || p.status === 'error') { box.replaceChildren(el('p', 'lg-error', 'Could not load the test batches.')); return; }
+    if (q.status !== 'ok' || p.status !== 'ok') { box.replaceChildren(); return; }
+    if (!q.data.length) { box.replaceChildren(el('p', 'lg-empty', 'No public or training batch in the last 3 hours.')); return; }
+    const runs = d3.group(lgLatest(p.data), (r) => r.branch, (r) => r.suite);
+    box.replaceChildren(...d3.groups(q.data, (r) => r.branch).map(([branch, rows]) => {
+      const all = rows.find((r) => r.scope === 'all');
+      const card = el('article', 'lg-batch' + (all.state === 'running' ? ' is-running' : ''));
+      card.id = 'branch-' + branch.replace(/[^A-Za-z0-9_-]/g, '-');
+      const head = el('div', 'lg-bhead');
+      head.append(el('span', 'lg-bname', branch), el('span', 'lg-chip ' + all.state, all.state));
+      const meta = el('div', 'lg-meta', `version ${all.versions || '—'} · last change ${all.updated || '—'}`);
+      // table: all / public / training
+      const wrap = el('div', 'lg-scroll');
+      const table = el('table'); table.setAttribute('data-source', 'branch_now'); table.setAttribute('data-row-key', 'branch,scope');
+      const hr = table.createTHead().insertRow();
+      for (const [f, label, num] of [['scope', 'Buyers'], ['done', 'Calls finished', 1], ['sold', 'Sold', 1], ['sale_rate', '% sold', 1], ['revenue', '€ so far', 1], ['eur_per_call', '€ per call', 1], ['batches', 'Batch']]) {
+        const th = el('th', num ? 'num' : null, label); th.setAttribute('data-field', f); hr.append(th);
+      }
+      const tb = table.createTBody();
+      for (const [scope, label] of SCOPES) {
+        const r = rows.find((x) => x.scope === scope);
+        const tr = tb.insertRow(); tr.setAttribute('data-key', enc(branch) + ',' + scope);
+        const cells = !r ? [label, '—', '—', '—', '—', '—', 'not measured in the last 3 hours']
+          : [label, `${r.done} / ${r.total}`, String(r.sold), r.sale_rate == null ? '—' : lgPct(r.sale_rate), lgEur(r.revenue), r.eur_per_call == null ? '—' : lgEur(r.eur_per_call),
+             r.batches + (r.running ? ` · ${r.running} in progress` : '') + (r.errors ? ` · ${r.errors} errors` : '')];
+        cells.forEach((v, i) => { const td = tr.insertCell(); td.textContent = v; if (i >= 1 && i <= 5) td.className = 'num'; if (i === 6) td.className = 'who'; if (scope === 'all') td.style.fontWeight = 'var(--cds-font-weight-medium)'; });
+      }
+      wrap.append(table);
+      // progress bar over all calls
+      const bar = el('div', 'lg-bar'); bar.setAttribute('role', 'img');
+      bar.setAttribute('aria-label', `${all.done} of ${all.total} calls finished, ${all.sold} sold, ${all.running} in progress`);
+      for (const [n, color] of [[all.sold, 'var(--color-ok)'], [all.done - all.sold, 'color-mix(in srgb, var(--color-fg-muted) 45%, transparent)'], [all.running, 'var(--color-warn)']]) {
+        if (!n) continue; const sp = el('span'); sp.style.width = (100 * n / all.total) + '%'; sp.style.background = color; bar.append(sp);
+      }
+      card.append(head, meta, bar, wrap);
+      // one row of squares per suite
+      for (const [suite, label] of [['public', 'P'], ['training', 'T']]) {
+        const rs = ((runs.get(branch) || new Map()).get(suite) || []).sort((x, y) => d3.ascending(x.test, y.test) || d3.ascending(+x.rep, +y.rep));
+        if (!rs.length) continue;
+        const line = el('div', 'lg-dotline'); line.append(el('span', 'lg-meta', label));
+        const dots = el('div', 'lg-dots'); dots.setAttribute('role', 'img');
+        dots.setAttribute('aria-label', `${label} calls: ` + rs.map((r) => `${r.test} ${r.state}`).join(', '));
+        for (const r of rs) { const d = el('i', 'lg-dot ' + r.state.replace(' ', '')); d.title = `${r.test} #${r.rep} · ${r.state}` + (r.state === 'sold' ? ` · ${lgEur(+r.revenue)}` : ''); dots.append(d); }
+        line.append(dots); card.append(line);
+      }
+      return card;
+    }));
+  });
+
+  dash.draw('platform-rows', (tb) => {
+    const q = dash.data('platform');
+    tb.replaceChildren();
+    const msg = (t, cls) => { const td = tb.insertRow().insertCell(); td.colSpan = 6; td.className = cls; td.textContent = t; };
+    if (q.status === 'error') { msg('Could not load the HappyRobot test calls.', 'lg-error'); return; }
+    if (q.status !== 'ok') return;
+    if (!q.data.length) { msg('No test calls on HappyRobot in the last 30 minutes.', 'lg-empty'); return; }
+    for (const r of q.data) {
+      const tr = tb.insertRow();
+      ['branch', 'version', 'running', 'finished', 'first', 'last'].forEach((f, i) => { const td = tr.insertCell(); td.textContent = r[f] ?? ''; if (i > 1) td.className = 'num'; });
+    }
+  });
+
+  const liveLast = () => { const q = dash.data('live'); if (q.status !== 'ok' || !q.data.length) return null; const run = q.data[q.data.length - 1].run; return q.data.map((r, i) => ({ ...r, i })).filter((r) => r.run === run); };
+  dash.draw('live-run', (e) => { const rows = liveLast(); const r = rows && rows[rows.length - 1]; e.textContent = r ? r.run : '—';
+    if (r) { e.setAttribute('data-source', 'live'); e.setAttribute('data-field', 'run'); e.setAttribute('data-row', String(r.i)); } });
+  dash.draw('live-rows', (tb) => {
+    const rows = liveLast() || [];
+    tb.replaceChildren(...rows.slice().reverse().map((r) => {
+      const tr = document.createElement('tr');
+      for (const f of ['time', 'step', 'detail']) { const td = document.createElement('td'); td.textContent = r[f] || ''; tr.appendChild(td); }
+      return tr;
+    }));
+  });
 </script>
