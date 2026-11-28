@@ -1,0 +1,18 @@
+{
+  "mode": "branches",
+  "workflow_id": "01a21e9b-6fc9-76bc-be17-821d640073b0",
+  "development_target_id": "01a21e9b-6fd2-7520-a32c-21687d982f1b",
+  "cycle": 0,
+  "deployed": {
+    "ref": "01a21e9b-7123-76d7-8b0e-d140d2739fcc",
+    "deployment_id": "01a21eac-9ad6-7874-8ea5-42484410db5c",
+    "label": "starting agent (commit 2739fcc, 'Org setup: ... 20 public tests')",
+    "eur_per_buyer": 26.74,
+    "total_eur": 534.70,
+    "buyers": 20,
+    "orders": 10,
+    "measured_window": ["2026-11-28T09:15:17Z", "2026-11-28T09:16:59Z"]
+  },
+  "previous": null,
+  "starting_agent_eur_per_buyer": 26.74
+}
