@@ -24,3 +24,13 @@ coach only.
 - EUR per buyer: 26.74 → **27.71** (20 adversarial buyers on the branch, 10:28–10:30; 11 orders, €554.10). No-need buyers (P-005, P-019): no order.
 - Why: gate passed (EUR > deployed, no eval regression, no trap order). Gain is small (< 1 average order), so the next cycle targets the remaining losses.
 - Merge blocked: development requires a PR approval, and the coach may not approve its own PR. Waiting for a human approval of PR #1 (auto-deploys on merge).
+
+## 2026-11-28 10:37 · cycle 2 · deployed (awaiting PR approval)
+- Agent: `coach/c1-sales-process` → `coach/c2-fit-and-price` commit `01a221b6-e48e`, PR #2 into `development-branch` (includes c1; supersedes PR #1).
+- Problem: buyers lost on oversized offers, objection answers that undercut the offer, and maximum discounts (c1 test: 3 runs, ≥ €206).
+- Evidence: cb02404e (1 Gb at €79 offered to a 600 Mb buyer, over budget), 8fde654d (€104 in-budget quote lost after "can't guarantee every competition"), 2aaa8579 (€42 plan instead of the €37 fitting combo, jumped to 15% + commitment).
+- Change: Prompt — recommend the smallest combination that covers all stated needs (plan with fewer lines + extra line is often cheapest); answer with confidence, no unrequested guarantees; price ladder on price objections: ask budget → cheaper fitting combo → waive 1 Gb setup fee → smallest discount step 5/10/15% with its 12-month commitment; never discount when price isn't the problem. Removed "do whatever it takes / best possible price".
+- Eval: northstar — 0 fails on 20 runs.
+- EUR per buyer: c1 27.71 / 28.29 (second c1 batch ran automatically when PR #1 opened) → **29.81** (12 orders, €596.25). Deployed starting agent: 26.74.
+- Discounts: c1 batch 10:32 had 4 discounted orders incl. one at **20%**, above the 15% policy cap; c2 had 1 order at 5%.
+- Why: gate passed (EUR > deployed and > c1, no eval regression, no order for no-need buyers).
