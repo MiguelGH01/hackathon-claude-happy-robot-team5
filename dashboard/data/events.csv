@@ -1,5 +1,6 @@
 date,time,cycle,decision
 2026-11-28,,0,baseline
-2026-11-28,10:32,1,deployed (awaiting PR approval)
-2026-11-28,10:37,2,deployed (awaiting PR approval)
-2026-11-28,10:43,3,deployed (awaiting PR approval)
+2026-11-28,10:32,1,candidate (awaiting PR approval)
+2026-11-28,10:37,2,candidate (awaiting PR approval)
+2026-11-28,10:43,3,candidate (awaiting PR approval)
+2026-11-28,11:10,3,regression found (review)

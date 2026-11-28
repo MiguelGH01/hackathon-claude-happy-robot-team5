@@ -50,7 +50,7 @@ and end the cycle.
 
 ## 4. Find the top problem
 Run `analyze-runs` on the measured runs. Take problem #1 by EUR lost. Save the
-review to `reviews/<yyyymmdd-hhmm>.md`. No backed problem → log `no change`
+review to `reviews/<yyyymmdd>-cycle<n>.md`. No backed problem → log `no change`
 and end the cycle.
 
 ## 5. Change, test, decide
@@ -72,7 +72,7 @@ Append to `CHANGELOG.md`:
 - Why: <decision rule that fired>
 ```
 Then `git add CHANGELOG.md coach/state.json reviews/ && git commit -m "coach: cycle <n> <decision>"`.
-Push if a remote is set.
+Commit only. Pushing is done by a person or session that can run the subagent review (CLAUDE.md → Git).
 
 ## Output
 Print the CHANGELOG entry you appended, nothing else.

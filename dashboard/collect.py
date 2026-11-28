@@ -32,6 +32,9 @@ AGENT_NODE = "01a21e9b-6ff3-7995-b6d1-e845a231f315"
 DEV_BRANCH_NAME = "development-branch"
 BATCH_GAP_S = 180  # runs of one branch/commit started within 3 min = one batch
 NO_NEED_MARK = "You don't need anything from Nimbus"
+# Development runs before this moment are setup noise (org setup tests), not
+# buyer batches; leave them out. Override with DASHBOARD_DEV_SINCE (ISO UTC).
+DEV_SINCE = "2026-11-28T09:00:00+00:00"
 
 
 def load_env():
@@ -132,7 +135,8 @@ def scenario_runs(api, branches):
                 if not rid or rid in out:
                     continue
                 remarks = r.get("audit_remarks") or []
-                failed = any(x.get("grade") == "failed" for x in remarks)
+                fails = [x for x in remarks if x.get("grade") == "failed"]
+                failed = bool(fails)
                 prompt = (r.get("adversarial_input_snapshot") or {}).get("prompt") or ""
                 out[rid] = {
                     "buyer": name.split(" ")[0],
@@ -141,6 +145,7 @@ def scenario_runs(api, branches):
                     "commit_id": r.get("commit_id"),
                     "result_state": r.get("result_state"),
                     "northstar_failed": failed,
+                    "northstar_reason": ((fails[0].get("correction_reason") or "")[:240]) if fails else "",
                     "no_need": NO_NEED_MARK in prompt,
                 }
     return out
@@ -168,10 +173,14 @@ def agent_summary(api, run_id):
         for e in entries:
             for call in e.get("tool_calls") or []:
                 fn = call.get("function") or {}
-                try:
-                    args = json.loads(fn.get("arguments") or "{}")
-                except json.JSONDecodeError:
-                    args = call.get("args") or {}
+                raw = fn.get("arguments")
+                if isinstance(raw, dict):
+                    args = raw
+                else:
+                    try:
+                        args = json.loads(raw or "{}")
+                    except (json.JSONDecodeError, TypeError):
+                        args = call.get("args") or {}
                 if fn.get("name") == "create_order":
                     summary["order"] = {
                         "plan_id": args.get("plan_id"),
@@ -183,7 +192,8 @@ def agent_summary(api, run_id):
                 m = re.search(r'final_monthly_fee\\?"\s*:\s*([0-9.]+)', e.get("content") or "")
                 if m:
                     summary["quote_eur"] = num(m.group(1))
-    cached.write_text(json.dumps(summary))
+    if nodes:
+        cached.write_text(json.dumps(summary))
     return summary
 
 
@@ -204,8 +214,8 @@ def main():
     key, base = load_env()
     api = Api(key, base)
     branches = items(api.get(f"/workflows/{WORKFLOW_ID}/branches"), "items")
-    commit_to_branch = {b["head_commit"]: b["name"] for b in branches if b.get("head_commit")}
     scen = scenario_runs(api, branches)
+    dev_since = ts(os.environ.get("DASHBOARD_DEV_SINCE") or DEV_SINCE)
 
     runs = []
     for r in list_runs(api):
@@ -215,8 +225,12 @@ def main():
         if meta:
             branch = meta["branch"]
         else:
-            branch = commit_to_branch.get(r.get("commit_id")) or DEV_BRANCH_NAME
-            branch = f"{branch} (deployed)" if not r.get("is_e2e_test") else branch
+            # Runs outside the buyer scenarios ran on what development serves.
+            # Don't map by branch head: several branches share the starting commit.
+            branch = DEV_BRANCH_NAME if r.get("is_e2e_test") else f"{DEV_BRANCH_NAME} (deployed)"
+        started = ts(r.get("timestamp"))
+        if branch.startswith(DEV_BRANCH_NAME) and started and started < dev_since:
+            continue
         s = agent_summary(api, r["id"])
         order = s["order"] or {}
         runs.append({
@@ -236,6 +250,7 @@ def main():
             "turns": s["turns"],
             "close_reason": s["close_reason"],
             "northstar_failed": (meta or {}).get("northstar_failed", False),
+            "northstar_reason": (meta or {}).get("northstar_reason", ""),
         })
 
     # A no-need buyer who orders will cancel: kept EUR is 0.
@@ -259,7 +274,7 @@ def main():
         b.pop("_last")
         n = len(rs)
         kept = round(sum(r["kept_eur"] for r in rs), 2)
-        bid = f"{b['branch']}@{rs[0]['started_at'][:16]}"
+        bid = f"{b['branch']}@{rs[0]['started_at'][:16]}#{(b['commit_id'] or '')[:13]}"
         for r in rs:
             r["batch_id"] = bid
         out_batches.append({

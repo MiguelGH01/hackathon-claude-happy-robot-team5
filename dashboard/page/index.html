@@ -81,6 +81,7 @@
           <th class="num" data-field="avg_orders">Avg orders</th>
           <th class="num" data-field="discounted_orders">Discounted orders</th>
           <th class="num" data-field="no_need_orders">No-need orders</th>
+          <th class="num" data-field="northstar_fails">Orders without a clear yes</th>
         </tr></thead>
         <tbody data-draw="branch-rows"></tbody>
       </table>
@@ -115,11 +116,15 @@
   window.csNum = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
   window.csEur = (v) => '€' + d3.format(',.2f')(v);
   window.csIsDeployed = (branch) => /\(deployed\)$/.test(branch || '');
+  // "Live" = what development serves: development-branch batches (scenario or deployed) of real size.
+  window.csIsLive = (b) => /^development-branch/.test(b.branch || '') && csNum(b.buyers) >= 10;
+  // Candidates the coach made; protected and organizer branches don't count.
+  window.csIsCoach = (branch) => /^coach\//.test(branch || '');
   window.csFail = (el, what) => { const p = document.createElement('span'); p.className = 'cs-error'; p.textContent = 'Could not load ' + what + '.'; el.replaceChildren(p); };
 
   dash.calc('branch_summary', {
     title: 'Per-branch summary',
-    description: 'Each branch: number of buyer batches, average and best EUR per buyer, average orders, discounted and no-need orders.',
+    description: 'Each branch: number of buyer batches, average and best EUR per buyer, average orders, discounted and no-need orders, and orders placed without an explicit yes (northstar fails).',
     inputs: ['batches'],
     fn: (batches) => {
       const by = d3.group(batches, (b) => b.branch);
@@ -131,6 +136,7 @@
         avg_orders: +d3.mean(bs, (b) => csNum(b.orders)).toFixed(1),
         discounted_orders: d3.sum(bs, (b) => csNum(b.discounted_orders)),
         no_need_orders: d3.sum(bs, (b) => csNum(b.no_need_orders)),
+        northstar_fails: d3.sum(bs, (b) => csNum(b.northstar_fails)),
         last_at: d3.max(bs, (b) => b.started_at),
       })).sort((a, b) => d3.descending(a.avg_eur_per_buyer, b.avg_eur_per_buyer));
     },
@@ -138,12 +144,12 @@
 
   dash.calc('headline', {
     title: 'Headline figures',
-    description: 'Latest batch on the deployed development agent, best coach branch by average EUR per buyer, and the latest batch overall.',
+    description: 'Latest development batch with at least 10 buyers, best coach/* branch by average EUR per buyer, and the latest batch overall.',
     inputs: ['batches', 'branch_summary'],
     fn: (batches, summary) => {
       const sorted = batches.slice().sort((a, b) => d3.ascending(a.started_at, b.started_at));
-      const dep = sorted.filter((b) => csIsDeployed(b.branch)).pop() || null;
-      const best = summary.filter((s) => !csIsDeployed(s.branch))[0] || null;
+      const dep = sorted.filter((b) => csIsLive(b)).pop() || null;
+      const best = summary.filter((s) => csIsCoach(s.branch))[0] || null;
       const last = sorted[sorted.length - 1] || null;
       return [{
         deployed_eur: dep ? csNum(dep.eur_per_buyer) : null,
@@ -174,7 +180,9 @@
     const gap = h.deployed_eur != null ? h.best_eur - h.deployed_eur : null;
     el.textContent = gap != null && gap > 0
       ? `The best coach branch, ${h.best_branch}, averages ${csEur(h.best_eur)} per buyer, ${csEur(gap)} more than what is live on development. Merge it to turn that into score.`
-      : `What is live on development is the best measured agent at ${csEur(h.deployed_eur ?? h.best_eur)} per buyer.`;
+      : h.deployed_eur == null
+        ? `Nothing live on development has been measured with a full buyer batch yet; the best coach branch, ${h.best_branch}, averages ${csEur(h.best_eur)} per buyer.`
+        : `What is live on development is the best measured agent at ${csEur(h.deployed_eur)} per buyer.`;
   });
   dash.draw('deployed-eur', (el) => { const h = head(); setText(el, h && h.deployed_eur != null ? csEur(h.deployed_eur) : '—', h ? 'headline' : null, 'deployed_eur'); });
   dash.draw('deployed-sub', (el) => { const h = head(); el.textContent = h && h.deployed_at ? `${h.deployed_branch}, batch at ${fmtTime(new Date(h.deployed_at))}` : 'No batch measured on the live agent yet'; });
@@ -242,7 +250,7 @@
     if (q.status !== 'ok' || !q.data) return;
     for (const s of q.data) {
       const tr = document.createElement('tr');
-      const cells = [s.branch, s.batches, csEur(s.avg_eur_per_buyer), csEur(s.best_eur_per_buyer), s.avg_orders, s.discounted_orders, s.no_need_orders];
+      const cells = [s.branch, s.batches, csEur(s.avg_eur_per_buyer), csEur(s.best_eur_per_buyer), s.avg_orders, s.discounted_orders, s.no_need_orders, s.northstar_fails];
       cells.forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i) td.className = 'num'; tr.append(td); });
       tb.append(tr);
     }

@@ -51,7 +51,7 @@ Then:
 1. Edit only the mapped nodes. Never touch what's live in place.
 2. `fix_broken_vars` / `get_available_variables` if a variable was touched.
 3. Add an eval that would have caught the problem (from the evidence runs:
-   `extract_from_run` when possible), plus an adversarial test if it's a rule
+   `derive_prompt_test_from_run` or `derive_adversarial_test` when possible), plus an adversarial test if it's a rule
    buyers could push against.
 4. Test the fork: the new eval must pass **and** existing evals/northstars must
    still pass. Then run the public buyer suite (e2e scenarios / test suite)
