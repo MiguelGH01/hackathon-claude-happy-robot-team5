@@ -37,22 +37,41 @@ the opposite), edit that one place instead of adding a second rule.
 - One goal per change. Two problems → two changes, tested apart.
 
 ## 4. Fork, edit, test on HappyRobot
-1. `manage_versions` → fork the live version. Never edit the live one.
-2. `update_workflow_nodes` on the fork, only the mapped nodes.
-3. `fix_broken_vars` / `get_available_variables` if a variable was touched.
-4. Add an eval that would have caught the problem (`manage_custom_evals`, from
-   the evidence runs), plus `manage_adversarial_tests` if it's a rule leads
-   could push against.
-5. `test_workflow` on the fork: the new eval must pass **and** the existing
-   evals/northstars must still pass (nothing that worked breaks).
+Use whichever tool set the workspace supports. Check once per session:
+- **Branches** (Prisma MCP `happyrobot-prisma`): fork `development-branch` into
+  `coach/<yyyymmdd-hhmm>-<slug>`, edit the working tree, commit with the
+  problem + evidence in the message. Deploy = merge into `development-branch`
+  and deploy its head to the development target.
+- **Versions** (`happyrobot` MCP): `manage_versions` fork the version live in
+  development, then `update_workflow_nodes` on the fork. Deploy =
+  `manage_versions` publish with `environment=development`, passing
+  `unpublish_version_id` for the previous one.
 
-## 5. Publish or drop
-- All green → `manage_versions` publish; record version, change, evidence and
-  expected metric in `reviews/changes.md`.
-- Anything red → don't publish; record why. Iterate at most twice, then hand
-  it back as "needs a human".
+Then:
+1. Edit only the mapped nodes. Never touch what's live in place.
+2. `fix_broken_vars` / `get_available_variables` if a variable was touched.
+3. Add an eval that would have caught the problem (from the evidence runs:
+   `extract_from_run` when possible), plus an adversarial test if it's a rule
+   buyers could push against.
+4. Test the fork: the new eval must pass **and** existing evals/northstars must
+   still pass. Then run the public buyer suite (e2e scenarios / test suite)
+   against the fork and compute EUR per buyer with the `analyze-runs` formula.
 
-## 6. Close the loop
-Next `analyze-runs` compares the new version's runs with the old one on the
-expected metric. Didn't move or got worse → roll back (publish the previous
-version) and record it.
+## 5. Anti-overfit check (hidden buyers are 35% of the score)
+Reject your own change if it names a specific buyer, person, scenario, or
+script line, or if its EUR gain comes from a single buyer run. Rewrite it
+as the general sales rule behind it, or drop it.
+
+## 6. Decide (automatic, no human)
+- Deploy only if: new eval passes, no existing eval regresses, and
+  **EUR per buyer on the fork > EUR per buyer of the deployed one** on the
+  same buyer set.
+- Otherwise drop the fork; iterate at most twice on the same problem, then
+  log it as "dropped" and move to the next problem.
+- Every decision (deployed / dropped) is appended to `CHANGELOG.md` (format in
+  the `coach-cycle` skill), with run ids and EUR before → after.
+
+## 7. Close the loop
+Next cycle re-measures the deployed version on fresh buyer runs. EUR below
+the previous deployed score → **roll back automatically** (redeploy the
+previous version/commit) and log `rolled back` with the evidence.

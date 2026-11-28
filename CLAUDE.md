@@ -15,6 +15,26 @@ sales agent runs ──► reviewer analyzes runs ──► reviewer proposes a 
       └──── reviewer publishes new version ◄── reviewer tests it on HappyRobot
 ```
 
+## Goal and how we're judged
+
+**The goal: maximise the EUR of kept orders.** A buyer's value is the
+`final_monthly_fee` of the order created with `create_order`. A cancelled
+order, or no order, is worth 0. Every decision compares this number.
+
+| Criterion | Weight | Scored on |
+|---|---|---|
+| Hidden buyers | 35% | EUR uplift vs the starting agent, 30 unseen buyers, what is **deployed in development** at the 16:00 freeze |
+| Coach loop | 25% | `CHANGELOG.md` + repo. Top score: the loop runs on its own, every change has run evidence, regressions are rolled back automatically. **Only changes made by the coach count** |
+| Demo | 25% | A loop run, a live call with Pablo, "what did the coach find that you didn't tell it?", one afternoon change with its evidence |
+| Public buyers | 15% | EUR uplift vs the starting agent, the 20 public buyers in our org (the leaderboard) |
+
+Consequences:
+- The coach (the reviewer) **finds** problems in runs. We never hand it our
+  diagnosis or the fixes. That's the demo question.
+- Hidden buyers outweigh public ones: general sales rules, never tricks that
+  fit the 20 public buyers.
+- Every coach decision lands in `CHANGELOG.md` with evidence and EUR before/after.
+
 ## Hard rules
 
 - **Only the reviewer changes the sales agent.** We (Claude Code, the team)
@@ -41,6 +61,12 @@ Configured in `.mcp.json` as the `happyrobot` server: the npm package
 (`https://platform.eu.happyrobot.ai/api/v2`); the US default answers 401.
 Sales agent: workflow "Nimbus sales agent (baseline)",
 id `01a21e9b-6fc9-76bc-be17-821d640073b0`.
+**Branches:** the docs say workspaces on branches lose the version tools
+(`manage_versions`, `update_workflow_nodes`). Branch work (fork, commit, PR,
+deployment targets) goes through the **Prisma MCP**
+`https://mcp.platform.eu.happyrobot.ai/prisma/mcp` (OAuth via `/mcp`), and
+deploying goes through the REST API
+`POST /workflows/{id}/deployment-targets/{target_id}/deployments`.
 Docs MCP alongside it for the API reference. Built-in guides worth loading
 before workflow work: `/mcp__happyrobot-workflows__workflow-patterns`,
 `variable-guide`, `node-types`, `eval-guide`.
@@ -58,8 +84,8 @@ before workflow work: `/mcp__happyrobot-workflows__workflow-patterns`,
 ## How the reviewer thinks (rules from ShowMe that apply 1:1)
 
 1. **Judge against the goal, not a local metric.** A change is good only if it
-   moves the end of the funnel (qualified conversation → meeting booked /
-   sale), not because the agent "talks more" or "asks more questions".
+   raises kept EUR per buyer (funnel: engaged → needs captured → quoted →
+   order → kept), not because the agent "talks more" or "asks more questions".
 2. **One problem = one cause.** Group failures by what we'd change once. Max 3
    problems per review, ranked by impact; the rest is one line.
 3. **No proposal without evidence.** Every change cites the runs that justify
@@ -75,6 +101,7 @@ before workflow work: `/mcp__happyrobot-workflows__workflow-patterns`,
 
 | Skill | Use |
 | --- | --- |
+| `coach-cycle` | One full autonomous cycle: measure → analyze → change → test → deploy/drop/rollback → log. Run by `coach/loop.sh` |
 | `analyze-runs` | Review a window of sales-agent runs → ranked problems with evidence |
 | `triage-run` | One run/call went wrong → why, and what to change |
 | `improve-agent` | Reviewer playbook: turn a backed problem into a tested, published change |

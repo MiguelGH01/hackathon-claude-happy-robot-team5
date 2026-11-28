@@ -2,15 +2,18 @@
   "mcpServers": {
     "happyrobot": {
       "command": "npx",
-      "args": ["-y", "@happyrobot-ai/mcp"],
+      "args": [
+        "-y",
+        "@happyrobot-ai/mcp"
+      ],
       "env": {
         "HAPPYROBOT_API_KEY": "${HAPPYROBOT_API_KEY:-}",
         "HAPPYROBOT_CLUSTER": "eu"
       }
     },
     "happyrobot-docs": {
-      "command": "npx",
-      "args": ["@mintlify/mcp", "--docs", "https://docs.happyrobot.ai"]
+      "type": "http",
+      "url": "https://docs.happyrobot.ai/mcp"
     }
   }
 }

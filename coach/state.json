@@ -8,11 +8,16 @@
     "deployment_id": "01a21eac-9ad6-7874-8ea5-42484410db5c",
     "label": "starting agent (commit 2739fcc, 'Org setup: ... 20 public tests')",
     "eur_per_buyer": 26.74,
-    "total_eur": 534.70,
+    "total_eur": 534.7,
     "buyers": 20,
     "orders": 10,
-    "measured_window": ["2026-11-28T09:15:17Z", "2026-11-28T09:16:59Z"]
+    "measured_window": [
+      "2026-11-28T09:15:17Z",
+      "2026-11-28T09:16:59Z"
+    ]
   },
   "previous": null,
-  "starting_agent_eur_per_buyer": 26.74
+  "starting_agent_eur_per_buyer": 26.74,
+  "development_branch_id": "01a21e9b-6fcf-79ca-ae62-ea888eb2941f",
+  "buyer_tests": "adversarial tests on development-branch (P-001..P-020); run each with run_adversarial_test(testId, branchId=<fork>)"
 }
