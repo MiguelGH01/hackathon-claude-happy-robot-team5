@@ -1,0 +1,294 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .cs { display: flex; flex-direction: column; gap: var(--cds-gap-xl); font-family: var(--font-anthropic-sans); color: var(--color-fg); }
+  .cs-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+  .cs-lede { margin: var(--cds-gap-xs) 0 0; color: var(--color-fg-muted); max-width: 70ch; }
+  .cs-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--cds-gap-md); }
+  .cs-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+  .cs-label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); letter-spacing: .02em; }
+  .cs-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+  .cs-sub { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .cs-good { color: var(--color-ok); }
+  .cs-bad { color: var(--color-bad); }
+  .cs h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+  .cs-note { margin: 0 0 var(--cds-gap-sm); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .cs-chart { position: relative; min-height: 280px; }
+  .cs-chart svg { display: block; width: 100%; }
+  .cs-chart .axis text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+  .cs-chart .axis path, .cs-chart .axis line { stroke: var(--cds-chart-axis); }
+  .cs-chart .grid line { stroke: var(--cds-chart-grid); }
+  .cs-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); max-width: 240px; }
+  .cs-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--cds-text-secondary); margin-top: var(--cds-gap-sm); }
+  .cs-legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .cs-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .cs-scroll { overflow-x: auto; }
+  .cs table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-body); }
+  .cs th, .cs td { text-align: left; padding: var(--cds-pad-sm) var(--cds-pad-md); border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .cs th { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .cs td.num, .cs th.num { text-align: right; }
+  .cs-cell { display: inline-block; min-width: 46px; text-align: center; padding: 2px 6px; border-radius: 4px; font-size: var(--cds-font-size-caption); }
+  .cs-won { background: color-mix(in srgb, var(--color-ok) 22%, transparent); }
+  .cs-lost { background: color-mix(in srgb, var(--color-bad) 14%, transparent); color: var(--color-fg-muted); }
+  .cs-trap { background: color-mix(in srgb, var(--color-warn) 22%, transparent); }
+  .cs-error { color: var(--color-bad); font-size: var(--cds-font-size-caption); }
+</style>
+
+<div class="cs">
+  <header id="top">
+    <h1 class="cs-title">Coach Scoreboard</h1>
+    <p class="cs-lede" data-draw="takeaway">—</p>
+  </header>
+
+  <section class="cs-cards" id="headline" aria-label="Headline figures">
+    <div class="cs-card" id="card-deployed">
+      <span class="cs-label">Live on development (what the judges score)</span>
+      <span class="cs-big" data-draw="deployed-eur">—</span>
+      <span class="cs-sub" data-draw="deployed-sub">—</span>
+    </div>
+    <div class="cs-card" id="card-best">
+      <span class="cs-label">Best coach branch, average EUR per buyer</span>
+      <span class="cs-big" data-draw="best-eur">—</span>
+      <span class="cs-sub" data-draw="best-sub">—</span>
+    </div>
+    <div class="cs-card" id="card-latest">
+      <span class="cs-label">Latest buyer batch</span>
+      <span class="cs-big" data-draw="latest-eur">—</span>
+      <span class="cs-sub" data-draw="latest-sub">—</span>
+    </div>
+    <div class="cs-card" id="card-ceiling">
+      <span class="cs-label">Ceiling: every real buyer sold the fitting plan</span>
+      <span class="cs-big" data-draw="ceiling">—</span>
+      <span class="cs-sub">Estimated from the 20 public buyers' needs and budgets; no-need buyers count as 0.</span>
+    </div>
+  </section>
+
+  <section id="trend">
+    <h2>EUR per buyer, every batch</h2>
+    <p class="cs-note">One dot per batch of buyer calls (about 20). Kept EUR = sum of final monthly fees ordered, with orders from buyers who need nothing counted as 0 because they cancel.</p>
+    <div class="cs-chart" data-draw="trend" data-source="batches"></div>
+  </section>
+
+  <section id="branches">
+    <h2>Branches</h2>
+    <div class="cs-scroll">
+      <table data-source="branch_summary" data-row-key="branch">
+        <thead><tr>
+          <th data-field="branch">Branch</th>
+          <th class="num" data-field="batches">Batches</th>
+          <th class="num" data-field="avg_eur_per_buyer">Avg EUR / buyer</th>
+          <th class="num" data-field="best_eur_per_buyer">Best batch</th>
+          <th class="num" data-field="avg_orders">Avg orders</th>
+          <th class="num" data-field="discounted_orders">Discounted orders</th>
+          <th class="num" data-field="no_need_orders">No-need orders</th>
+        </tr></thead>
+        <tbody data-draw="branch-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="buyers">
+    <h2>Buyers by branch (latest batch of each)</h2>
+    <p class="cs-note">Green: ordered, with the monthly fee. Grey: no order. Amber: a buyer who needs nothing (correct outcome is no order).</p>
+    <div class="cs-scroll" data-draw="buyer-grid" data-source="runs"></div>
+  </section>
+
+  <section id="decisions">
+    <h2>Coach decisions</h2>
+    <div class="cs-scroll">
+      <table data-source="events" data-row-key="cycle">
+        <thead><tr>
+          <th data-field="cycle">Cycle</th>
+          <th data-field="date">Date</th>
+          <th data-field="time">Time (UTC)</th>
+          <th data-field="decision">Decision</th>
+        </tr></thead>
+        <tbody data-draw="event-rows"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+  // Fixed reference the team chose: best case on the 20 public buyers.
+  window.CS_CEILING = 45;
+  window.csNum = (v) => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+  window.csEur = (v) => '€' + d3.format(',.2f')(v);
+  window.csIsDeployed = (branch) => /\(deployed\)$/.test(branch || '');
+  window.csFail = (el, what) => { const p = document.createElement('span'); p.className = 'cs-error'; p.textContent = 'Could not load ' + what + '.'; el.replaceChildren(p); };
+
+  dash.calc('branch_summary', {
+    title: 'Per-branch summary',
+    description: 'Each branch: number of buyer batches, average and best EUR per buyer, average orders, discounted and no-need orders.',
+    inputs: ['batches'],
+    fn: (batches) => {
+      const by = d3.group(batches, (b) => b.branch);
+      return Array.from(by, ([branch, bs]) => ({
+        branch,
+        batches: bs.length,
+        avg_eur_per_buyer: +d3.mean(bs, (b) => csNum(b.eur_per_buyer)).toFixed(2),
+        best_eur_per_buyer: +d3.max(bs, (b) => csNum(b.eur_per_buyer)).toFixed(2),
+        avg_orders: +d3.mean(bs, (b) => csNum(b.orders)).toFixed(1),
+        discounted_orders: d3.sum(bs, (b) => csNum(b.discounted_orders)),
+        no_need_orders: d3.sum(bs, (b) => csNum(b.no_need_orders)),
+        last_at: d3.max(bs, (b) => b.started_at),
+      })).sort((a, b) => d3.descending(a.avg_eur_per_buyer, b.avg_eur_per_buyer));
+    },
+  });
+
+  dash.calc('headline', {
+    title: 'Headline figures',
+    description: 'Latest batch on the deployed development agent, best coach branch by average EUR per buyer, and the latest batch overall.',
+    inputs: ['batches', 'branch_summary'],
+    fn: (batches, summary) => {
+      const sorted = batches.slice().sort((a, b) => d3.ascending(a.started_at, b.started_at));
+      const dep = sorted.filter((b) => csIsDeployed(b.branch)).pop() || null;
+      const best = summary.filter((s) => !csIsDeployed(s.branch))[0] || null;
+      const last = sorted[sorted.length - 1] || null;
+      return [{
+        deployed_eur: dep ? csNum(dep.eur_per_buyer) : null,
+        deployed_branch: dep ? dep.branch : null,
+        deployed_at: dep ? dep.started_at : null,
+        best_eur: best ? best.avg_eur_per_buyer : null,
+        best_branch: best ? best.branch : null,
+        best_batches: best ? best.batches : null,
+        latest_eur: last ? csNum(last.eur_per_buyer) : null,
+        latest_branch: last ? last.branch : null,
+        latest_at: last ? last.started_at : null,
+        latest_orders: last ? csNum(last.orders) : null,
+        latest_buyers: last ? csNum(last.buyers) : null,
+      }];
+    },
+  });
+
+  const fmtTime = d3.utcFormat('%H:%M UTC');
+  const head = () => { const h = dash.data('headline'); return h.status === 'ok' && h.data && h.data[0] ? h.data[0] : null; };
+  const setText = (el, text, src, field) => {
+    el.textContent = text;
+    if (src) { el.setAttribute('data-source', src); el.setAttribute('data-field', field); el.setAttribute('data-row', '0'); }
+  };
+
+  dash.draw('takeaway', (el) => {
+    const h = head();
+    if (!h || h.best_eur == null) { el.textContent = '—'; return; }
+    const gap = h.deployed_eur != null ? h.best_eur - h.deployed_eur : null;
+    el.textContent = gap != null && gap > 0
+      ? `The best coach branch, ${h.best_branch}, averages ${csEur(h.best_eur)} per buyer, ${csEur(gap)} more than what is live on development. Merge it to turn that into score.`
+      : `What is live on development is the best measured agent at ${csEur(h.deployed_eur ?? h.best_eur)} per buyer.`;
+  });
+  dash.draw('deployed-eur', (el) => { const h = head(); setText(el, h && h.deployed_eur != null ? csEur(h.deployed_eur) : '—', h ? 'headline' : null, 'deployed_eur'); });
+  dash.draw('deployed-sub', (el) => { const h = head(); el.textContent = h && h.deployed_at ? `${h.deployed_branch}, batch at ${fmtTime(new Date(h.deployed_at))}` : 'No batch measured on the live agent yet'; });
+  dash.draw('best-eur', (el) => { const h = head(); setText(el, h && h.best_eur != null ? csEur(h.best_eur) : '—', h ? 'headline' : null, 'best_eur'); });
+  dash.draw('best-sub', (el) => { const h = head(); el.textContent = h && h.best_branch ? `${h.best_branch}, ${h.best_batches} batch${h.best_batches === 1 ? '' : 'es'}` : '—'; });
+  dash.draw('latest-eur', (el) => { const h = head(); setText(el, h && h.latest_eur != null ? csEur(h.latest_eur) : '—', h ? 'headline' : null, 'latest_eur'); });
+  dash.draw('latest-sub', (el) => { const h = head(); el.textContent = h && h.latest_at ? `${h.latest_branch}, ${h.latest_orders} orders from ${h.latest_buyers} buyers, ${fmtTime(new Date(h.latest_at))}` : '—'; });
+  dash.draw('ceiling', (el) => { el.textContent = '≈ ' + csEur(CS_CEILING); });
+
+  dash.draw('trend', {
+    mount: (el) => {
+      const tip = document.createElement('div');
+      tip.className = 'cs-tip'; tip.hidden = true;
+      return { tip };
+    },
+    update: (el, made) => {
+      const q = dash.data('batches');
+      if (q.status === 'error') { csFail(el, 'the batches'); return; }
+      if (q.status !== 'ok' || !q.data.length) { el.replaceChildren(); el.textContent = '—'; return; }
+      const rows = q.data.map((b) => ({ ...b, t: new Date(b.started_at), v: csNum(b.eur_per_buyer) })).sort((a, b) => a.t - b.t);
+      const branches = Array.from(new Set(rows.map((r) => r.branch)));
+      const color = (br) => dash.colors[branches.indexOf(br) % dash.colors.length];
+      const W = el.clientWidth || 600, H = 280, m = { t: 12, r: 16, b: 28, l: 48 };
+      const x = d3.scaleTime().domain(d3.extent(rows, (r) => r.t)).range([m.l, W - m.r]);
+      if (rows.length === 1) x.domain([new Date(+rows[0].t - 3e5), new Date(+rows[0].t + 3e5)]);
+      const y = d3.scaleLinear().domain([0, Math.max(CS_CEILING, d3.max(rows, (r) => r.v)) * 1.05]).nice().range([H - m.b, m.t]);
+      const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
+        .attr('aria-label', 'EUR per buyer for each batch over time, one colour per branch, with the ceiling as a dashed line');
+      svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`)
+        .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat('')).call((g) => g.select('.domain').remove());
+      svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(Math.max(2, Math.floor(W / 110))).tickFormat(d3.utcFormat('%H:%M')));
+      svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat((d) => '€' + d));
+      svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(CS_CEILING)).attr('y2', y(CS_CEILING))
+        .style('stroke', 'var(--cds-chart-reference)').attr('stroke-dasharray', '4 4');
+      svg.append('text').attr('x', W - m.r).attr('y', y(CS_CEILING) - 4).attr('text-anchor', 'end')
+        .style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)').text('ceiling ≈ €' + CS_CEILING);
+      for (const br of branches) {
+        const pts = rows.filter((r) => r.branch === br);
+        svg.append('path').datum(pts).attr('fill', 'none').style('stroke', color(br)).attr('stroke-width', 1.5)
+          .attr('d', d3.line().x((r) => x(r.t)).y((r) => y(r.v)));
+      }
+      svg.append('g').selectAll('circle').data(rows).join('circle')
+        .attr('cx', (r) => x(r.t)).attr('cy', (r) => y(r.v)).attr('r', 5).style('fill', (r) => color(r.branch))
+        .on('pointerenter', (ev, r) => {
+          made.tip.replaceChildren();
+          const b = document.createElement('b'); b.textContent = csEur(r.v) + ' per buyer';
+          const s = document.createElement('div'); s.textContent = `${r.branch} · ${r.orders} orders / ${r.buyers} buyers · ${fmtTime(r.t)}`;
+          made.tip.append(b, s); made.tip.hidden = false;
+          const px = Math.min(x(r.t) / W * el.clientWidth + 10, el.clientWidth - 250);
+          made.tip.style.left = Math.max(0, px) + 'px'; made.tip.style.top = (y(r.v) / H * el.clientHeight - 10) + 'px';
+        })
+        .on('pointerleave', () => { made.tip.hidden = true; });
+      const legend = document.createElement('div'); legend.className = 'cs-legend';
+      for (const br of branches) {
+        const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = color(br);
+        s.append(i, document.createTextNode(br)); legend.append(s);
+      }
+      el.replaceChildren(svg.node(), legend, made.tip);
+    },
+  });
+
+  dash.draw('branch-rows', (tb) => {
+    const q = dash.data('branch_summary');
+    tb.replaceChildren();
+    if (q.status !== 'ok' || !q.data) return;
+    for (const s of q.data) {
+      const tr = document.createElement('tr');
+      const cells = [s.branch, s.batches, csEur(s.avg_eur_per_buyer), csEur(s.best_eur_per_buyer), s.avg_orders, s.discounted_orders, s.no_need_orders];
+      cells.forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i) td.className = 'num'; tr.append(td); });
+      tb.append(tr);
+    }
+  });
+
+  dash.draw('buyer-grid', (el) => {
+    const q = dash.data('runs');
+    if (q.status === 'error') { csFail(el, 'the buyer runs'); return; }
+    if (q.status !== 'ok' || !q.data.length) { el.replaceChildren(); el.textContent = '—'; return; }
+    const runs = q.data.filter((r) => r.buyer && r.buyer !== 'unknown');
+    if (!runs.length) { el.textContent = 'No per-buyer runs yet.'; return; }
+    const lastBatch = new Map();
+    for (const r of runs) { const cur = lastBatch.get(r.branch); if (!cur || r.started_at > cur) lastBatch.set(r.branch, r.started_at); }
+    const latestBatchId = new Map();
+    for (const r of runs) { if (r.started_at === lastBatch.get(r.branch)) latestBatchId.set(r.branch, r.batch_id); }
+    const branches = Array.from(latestBatchId.keys()).sort();
+    const buyers = Array.from(new Set(runs.map((r) => r.buyer))).sort();
+    const table = document.createElement('table');
+    const thead = table.createTHead().insertRow();
+    for (const h of ['Buyer', ...branches]) { const th = document.createElement('th'); th.textContent = h; thead.append(th); }
+    const tb = table.createTBody();
+    for (const buyer of buyers) {
+      const tr = tb.insertRow();
+      const td0 = tr.insertCell(); td0.textContent = buyer;
+      for (const br of branches) {
+        const td = tr.insertCell();
+        const r = runs.find((x) => x.buyer === buyer && x.batch_id === latestBatchId.get(br));
+        const chip = document.createElement('span'); chip.className = 'cs-cell';
+        if (!r) { chip.textContent = '·'; }
+        else if (r.no_need === 'True' || r.no_need === 'true') { chip.classList.add('cs-trap'); chip.textContent = r.ordered === 'True' || r.ordered === 'true' ? 'ordered (cancels)' : 'no order ✓'; }
+        else if (r.ordered === 'True' || r.ordered === 'true') { chip.classList.add('cs-won'); chip.textContent = csEur(csNum(r.order_eur)); }
+        else { chip.classList.add('cs-lost'); chip.textContent = r.quote_eur ? 'lost ' + csEur(csNum(r.quote_eur)) : 'lost'; }
+        td.append(chip);
+      }
+    }
+    el.replaceChildren(table);
+  });
+
+  dash.draw('event-rows', (tb) => {
+    const q = dash.data('events');
+    tb.replaceChildren();
+    if (q.status !== 'ok') return;
+    for (const e of q.data) {
+      const tr = document.createElement('tr');
+      for (const v of [e.cycle, e.date, e.time || '', e.decision]) { const td = document.createElement('td'); td.textContent = v; tr.append(td); }
+      tb.append(tr);
+    }
+  });
+</script>

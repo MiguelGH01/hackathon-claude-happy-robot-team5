@@ -19,6 +19,8 @@ run_cycle() {
   claude -p "/coach-cycle" \
     --allowedTools "mcp__happyrobot mcp__happyrobot-prisma mcp__happyrobot-docs Read Write Edit Glob Grep Bash(git:*) Bash(date:*) Bash(curl:*)" \
     2>&1 | tee "$log" || echo "[coach] cycle failed (see $log)"
+  # Refresh the scoreboard data after every cycle (needs HAPPYROBOT_API_KEY).
+  python3 dashboard/collect.py >> "$log" 2>&1 || echo "[coach] dashboard collect failed (see $log)"
 }
 
 if [[ "${1:-}" == "--once" ]]; then run_cycle; exit 0; fi

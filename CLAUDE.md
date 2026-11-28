@@ -101,6 +101,7 @@ before workflow work: `/mcp__happyrobot-workflows__workflow-patterns`,
 
 | Skill | Use |
 | --- | --- |
+| `dashboard-refresh` | Pull results from every HappyRobot branch (`dashboard/collect.py`) and republish the team's Coach Scoreboard |
 | `coach-cycle` | One full autonomous cycle: measure → analyze → change → test → deploy/drop/rollback → log. Run by `coach/loop.sh` |
 | `analyze-runs` | Review a window of sales-agent runs → ranked problems with evidence |
 | `triage-run` | One run/call went wrong → why, and what to change |
@@ -114,3 +115,14 @@ before workflow work: `/mcp__happyrobot-workflows__workflow-patterns`,
   Claude's Bash doesn't load direnv → prefix
   `GH_TOKEN=$(gh auth token --user MiguelGH01)` for push / `gh`).
 - Hackathon: short-lived branches, small PRs, merge fast.
+- **No push without a subagent review.** Before every `git push`, review the
+  diff since the remote branch (or `main`) with subagents launched in parallel
+  (Agent tool), one per lens:
+  1. **Correctness**: bugs, broken scripts, wrong numbers, paths that don't exist.
+  2. **Secrets & privacy**: API keys, `.env`, tokens, emails/personal data, raw
+     transcripts or recordings in tracked files.
+  3. **Hackathon rules**: no hand edits of the sales agent, every coach change
+     logged in `CHANGELOG.md` with run evidence, English only.
+  Fix every blocking finding (or drop the change) before pushing, and put a
+  `Reviewed by subagents:` line with the outcome of each lens in the PR body.
+  This applies to every push, including small fixes and data refreshes.
