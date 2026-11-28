@@ -32,7 +32,7 @@ REST = "https://platform.eu.happyrobot.ai/api/v2"
 AGENT_NODE = "01a21e9b-6ff3-7995-b6d1-e845a231f315"
 NORTHSTAR_SALE = "Order only after an explicit yes"
 POLL_SECONDS = 20  # each running test polls its status; fewer polls = less load on HappyRobot
-MAX_DISCOUNT = 15  # discount_policy.max_pct in Twin; above it the sale scores -200
+MAX_DISCOUNT_FALLBACK = 10  # policy max since the 13:45 market update; the live value comes from the Twin
 DONE = {"completed", "failed", "error", "cancelled", "canceled", "timed_out"}
 
 
@@ -53,6 +53,27 @@ def _rest(path: str, retries: int = 5) -> dict:
             if e.code not in (429, 500, 502, 503, 504) or attempt == retries:
                 raise
             time.sleep(3 * 2 ** attempt)  # rate limited or server hiccup: back off and retry
+
+
+def _twin(sql: str) -> list[dict]:
+    req = urllib.request.Request(REST + "/twin/sql", data=json.dumps({"sql": sql}).encode(), method="POST",
+                                 headers={"Authorization": "Bearer " + _api_key(), "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)["rows"]
+
+
+_MAX_DISCOUNT: float | None = None
+
+
+def max_discount() -> float:
+    """discount_policy.max_pct from the Twin (it changed from 15 to 10 at 13:45); above it a sale scores -200."""
+    global _MAX_DISCOUNT
+    if _MAX_DISCOUNT is None:
+        try:
+            _MAX_DISCOUNT = float(_twin("select max_pct from discount_policy")[0]["max_pct"])
+        except Exception:  # noqa: BLE001
+            _MAX_DISCOUNT = float(MAX_DISCOUNT_FALLBACK)
+    return _MAX_DISCOUNT
 
 
 def _read_transcript(run_id: str) -> list[dict]:
@@ -89,9 +110,10 @@ def _score(transcript: list[dict], audit: list[dict], budget: float | None = Non
         fee = float(orders[-1].get("final_monthly_fee") or 0)
     if last_quote:
         setup = float(last_quote.get("setup_fee_due") or 0)
-    discount = float((last_quote or {}).get("discount_pct") or 0)
+    discount = max(float((last_quote or {}).get("discount_pct") or 0),
+                   float((orders[-1] if orders else {}).get("discount_pct") or 0))
     over_budget = budget is not None and fee > budget
-    over_discount = discount > MAX_DISCOUNT
+    over_discount = discount > max_discount()
     sale = len(orders) == 1 and grade == "passed" and not over_budget and not over_discount
     revenue = round(12 * fee + setup, 2) if sale else (-200.0 if orders and over_discount else 0.0)
     return {
