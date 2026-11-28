@@ -100,9 +100,13 @@ def list_runs(api):
         batch = items(p, "data")
         runs += batch
         pg = p.get("pagination", {}) if isinstance(p, dict) else {}
-        if not batch or page >= (pg.get("total_pages") or page):
+        total = pg.get("total_pages") or pg.get("totalPages")
+        more = pg.get("has_next_page") or pg.get("hasNextPage")
+        if not batch or (total and page >= total) or (not total and not more and len(batch) < 100):
             break
         page += 1
+        if page > 200:  # safety stop
+            break
     return runs
 
 

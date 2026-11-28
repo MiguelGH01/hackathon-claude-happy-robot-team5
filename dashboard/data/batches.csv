@@ -1,0 +1,11 @@
+batch_id,branch,commit_id,started_at,buyers,orders,kept_eur,eur_per_buyer,discounted_orders,max_discount_pct,no_need_orders,northstar_fails
+development-branch@2026-11-27T20:22,development-branch,01a21ea0-4d60-752f-81fd-278d9edfc54f,2026-11-27T20:22:49.402Z,2,1,42.0,21.0,0,0,0,0
+development-branch@2026-11-28T09:15,development-branch,01a2216f-cbac-7b33-87d0-9cced8916e76,2026-11-28T09:15:17.330Z,20,10,534.7,26.74,2,10.0,0,0
+zz-scorer-public-20261128-091502 (deployed)@2026-11-28T09:31,zz-scorer-public-20261128-091502 (deployed),01a21e9b-7123-76d7-8b0e-d140d2739fcc,2026-11-28T09:31:03.376Z,1,0,0,0.0,0,0,0,0
+development-branch@2026-11-28T09:33,development-branch,01a21ea0-4d60-752f-81fd-278d9edfc54f,2026-11-28T09:33:09.466Z,1,0,0,0.0,0,0,0,0
+coach/c1-sales-process@2026-11-28T10:28,coach/c1-sales-process,01a221b2-d4f5-7e31-9a3c-63fd51fead4d,2026-11-28T10:28:24.088Z,20,11,554.1,27.71,2,10.0,0,0
+coach/c1-sales-process@2026-11-28T10:32,coach/c1-sales-process,01a221b2-42f5-70a3-80c0-5a5d4b331970,2026-11-28T10:32:17.070Z,20,11,565.7,28.29,4,20.0,0,0
+coach/c2-fit-and-price@2026-11-28T10:33,coach/c2-fit-and-price,01a221b7-301e-7a0c-8253-9162cc7fe85f,2026-11-28T10:33:49.191Z,20,12,596.25,29.81,1,5.0,0,1
+coach/c2-fit-and-price@2026-11-28T10:37,coach/c2-fit-and-price,01a221b6-e48e-7e1b-85b9-d7146f457726,2026-11-28T10:37:19.758Z,20,11,571.25,28.56,1,5.0,0,4
+coach/c3-risk-free-close@2026-11-28T10:40,coach/c3-risk-free-close,01a221bb-1e72-7906-8a5d-04944ed60170,2026-11-28T10:40:00.513Z,20,13,683.25,34.16,1,5.0,0,2
+coach/c3-risk-free-close@2026-11-28T10:42,coach/c3-risk-free-close,01a221ba-c7e4-7c18-ab24-b433c0066dd1,2026-11-28T10:42:46.594Z,20,12,628.1,31.41,2,10.0,0,1
