@@ -1,0 +1,31 @@
+{
+ "outcome": "deployed",
+ "gate_pass": true,
+ "gate": [
+  "PASS public sales +2 (need ≥ +2)",
+  "PASS public revenue €+2942.8 (need ≥ €+0.0)",
+  "PASS regressions ['P-006'] (max 1)",
+  "PASS new discount penalties none",
+  "PASS holdout off for this run (run.py without --holdout): public tests only"
+ ],
+ "verdict": {
+  "general_rule": true,
+  "no_trick": true,
+  "no_contradiction": true,
+  "facts_accurate": true,
+  "veto": false,
+  "reasons": []
+ },
+ "judge_cost_usd": 0.0207,
+ "ship": {
+  "pull_request_id": "01a22216-a3e3-7afc-86b1-5bba239e3bed",
+  "merge": "already merged",
+  "deployment": {
+   "deployment": "Deployment f5290fc",
+   "commit_id": "01a22216-13a1-7d9c-a991-0d0caf5290fc",
+   "auto": true
+  }
+ },
+ "change": "reviews/01_baseline/2_1253_change.json",
+ "compare": "reviews/03_c3/1_1308_compare.json"
+}

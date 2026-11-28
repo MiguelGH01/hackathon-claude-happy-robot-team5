@@ -99,15 +99,46 @@ def judge(change: dict, cmp: dict, facts: dict) -> tuple[Verdict, float]:
 
 
 async def ship(s, change: dict) -> dict:
-    """PR coach branch → development-branch, approve, merge, deploy. One step, as the rules ask."""
+    """PR coach branch → development-branch, approve, merge, deploy. One step, as the rules ask.
+
+    Idempotent: reuses an open PR from the same branch, skips the merge if that branch's PR is already
+    merged, and deploys only if development-branch has commits that aren't live (the target also
+    auto-deploys on merge).
+    """
     branch_id = change["branch_id"]
-    pr = await hr.call(s, "create_pull_request", use_case_id=hr.WORKFLOW_ID, source_branch_id=branch_id,
-                       target_branch_id=hr.DEV_BRANCH_ID, title=f"coach: {change['spec']['summary']}"[:120],
-                       description=change["spec"]["rationale"])
-    pr_id = re.search(r'"(?:pull_request_id|id)"\s*:\s*"([0-9a-f-]{36})"', json.dumps(pr)).group(1)
-    await hr.call(s, "review_pull_request", use_case_id=hr.WORKFLOW_ID, pull_request_id=pr_id, type="approve")
-    merged = await hr.call(s, "merge_pull_request", use_case_id=hr.WORKFLOW_ID, pull_request_id=pr_id)
-    deployed = await hr.call(s, "create_deployment", use_case_id=hr.WORKFLOW_ID, target_id=DEV_TARGET_ID)
+    prs = [p for p in (await hr.call(s, "list_pull_requests", use_case_id=hr.WORKFLOW_ID)).get("pull_requests", [])
+           if p.get("source_branch_id") == branch_id]
+    pr = next((p for p in prs if p.get("status") == "open"), None) or next((p for p in prs if p.get("status") == "merged"), None)
+    if pr:
+        pr_id = pr["id"]
+    else:
+        created = await hr.call(s, "create_pull_request", use_case_id=hr.WORKFLOW_ID, source_branch_id=branch_id,
+                                target_branch_id=hr.DEV_BRANCH_ID, title=f"coach: {change['spec']['summary']}"[:120],
+                                description=change["spec"]["rationale"])
+        pr_id = re.search(r'"(?:pull_request_id|id)"\s*:\s*"([0-9a-f-]{36})"', json.dumps(created)).group(1)
+        pr = {"status": "open"}
+    merged = "already merged"
+    if pr.get("status") == "open":
+        try:
+            await hr.call(s, "review_pull_request", use_case_id=hr.WORKFLOW_ID, pull_request_id=pr_id, type="approve")
+        except RuntimeError as e:  # already approved by us
+            print(f"  approve skipped: {str(e)[:120]}")
+        try:
+            merged = await hr.call(s, "merge_pull_request", use_case_id=hr.WORKFLOW_ID, pull_request_id=pr_id)
+        except RuntimeError as e:
+            if "already included in the target branch" not in str(e):
+                raise
+            merged = "already merged"
+    deployed = None
+    for _ in range(12):  # wait for the auto-deploy the merge triggers
+        target = await hr.call(s, "get_deployment_target", use_case_id=hr.WORKFLOW_ID, target_id=DEV_TARGET_ID)
+        live = (target.get("live") or [{}])[0]
+        if target["undeployed_commits"]["total"] == 0 and live.get("status") == "published":
+            deployed = {"deployment": live.get("name"), "commit_id": live.get("commit_id"), "auto": True}
+            break
+        await asyncio.sleep(10)
+    if not deployed:
+        deployed = await hr.call(s, "create_deployment", use_case_id=hr.WORKFLOW_ID, target_id=DEV_TARGET_ID)
     return {"pull_request_id": pr_id, "merge": merged, "deployment": deployed}
 
 
@@ -139,7 +170,9 @@ def log_changelog(change: dict, cmp: dict, gate_lines: list[str], verdict: Verdi
         "judge:    " + ("no veto" if verdict and not verdict.veto else "VETO: " + "; ".join(verdict.reasons) if verdict else "not run"),
     ]
     if ship_info:
-        lines.append(f"shipped:  PR {ship_info['pull_request_id'][:8]} merged into development-branch and deployed")
+        dep = ship_info["deployment"]
+        dep_name = dep.get("deployment") if isinstance(dep, dict) else str(dep)[:40]
+        lines.append(f"shipped:  PR {ship_info['pull_request_id'][:8]} merged into development-branch · live as {dep_name}")
     entry = "\n".join(lines)
     path = journal.REPO / "CHANGELOG.md"
     text = path.read_text()

@@ -145,7 +145,12 @@ const STEPS = {
 };
 
 const VERSIONS = [
-  {id: "v2.3", time: "13:15", title: "Holdout on demand", status: "next run",
+  {id: "v2.4", time: "13:18", title: "First change live", status: "next run",
+    steps: ["measure22", "diagnose2", "change", "precheck", "branch23", "confirm", "decide23", "log"],
+    cost: "~$0.45–0.65", minutes: "~12–16 min",
+    changed: "Ship can be run again safely: it reuses the open PR, skips a merge that already happened, and waits for development's auto-deploy (on merge) before deploying by hand.",
+    why: "Shipping cycle 3 hit three walls: development had the team's 40 new tests uncommitted (committed, tests only), the merge then auto-deployed, so the explicit deploy failed. Cycle 3 is now <span class=\"good\">live: 18 → 20 sales, +€2,943</span> (CHANGELOG v4)."},
+  {id: "v2.3", time: "13:15", title: "Holdout on demand",
     steps: ["measure22", "diagnose2", "change", "precheck", "branch23", "confirm", "decide23", "log"],
     cost: "~$0.45–0.65", minutes: "~12–16 min",
     changed: "The holdout is a run option (<code>--holdout</code>), off by default. Off: the branch meets the 20 public buyers only and the gate decides on them. On: María's holdout buyers are measured too and must not get worse. Reading a transcript also backs off when HappyRobot answers 429 (too many requests).",
@@ -190,7 +195,7 @@ function render(v) {
 
   const loop = document.getElementById("loop");
   loop.style.setProperty("--cols", cols);
-  loop.innerHTML = `<div class="hub"><b>development-branch</b><span>what's live and scored</span><span class="mono">18/40 sales · €10,592 at start</span><span>stops at 15:55 or at the $ budget</span></div>` +
+  loop.innerHTML = `<div class="hub"><b>development-branch</b><span>what's live and scored</span><span class="mono">start 18/40 · €10,592 → live 20/40 · €13,534</span><span>stops at 15:55 or at the $ budget</span></div>` +
     v.steps.map((id, k) => {
       const s = STEPS[id];
       const isNew = prev && !prevSteps.has(s.title);

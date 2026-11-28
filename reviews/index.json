@@ -150,7 +150,7 @@
     "title": "Agent pitches a fixed 'best plan' instead of matching needs, and talks itself out of a plan that already fits",
     "change_target": "prompt",
     "sales_lost": 2,
-    "status": "rolled back"
+    "status": "deployed"
    },
    {
     "title": "Discounts improvised: over the 15% cap, given unasked or too large, or stopping one step short of winning",
@@ -232,5 +232,13 @@
   "file": "reviews/03_c3/1_1312_decision.md",
   "summary": "Phase 1: ask for needs if unknown, recommend the cheapest single plan covering them, treat included extras as a fit, waive the setup fee when it is the only obj",
   "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "03_c3/1_1317_decision",
+  "time": "1317",
+  "kind": "decision",
+  "file": "reviews/03_c3/1_1317_decision.md",
+  "summary": "Phase 1: ask for needs if unknown, recommend the cheapest single plan covering them, treat included extras as a fit, waive the setup fee when it is the only obj",
+  "result": "deployed"
  }
 ]
