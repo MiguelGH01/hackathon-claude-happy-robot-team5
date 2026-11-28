@@ -1,6 +1,6 @@
 ---
 name: improve-agent
-description: The reviewer's playbook for changing the HappyRobot sales agent - takes a problem backed by runs (from analyze-runs or triage-run), maps the change to every node it must reach, forks a version, edits the fork, tests it on HappyRobot (node tests, custom evals, adversarial tests), and publishes only if it passes and blocks nothing that worked before. Use only inside the reviewer agent; Claude Code and the team never run it by hand against the sales agent.
+description: The reviewer's playbook for changing the HappyRobot sales agent - takes a problem backed by runs (from analyze-runs or triage-run), forks a branch from development-branch, makes one change, reruns the public tests and the holdout suite, and merges + deploys only if it sells more and breaks nothing, logging every outcome in CHANGELOG.md. Use only inside the coach; Claude Code and the team never run it by hand against the sales agent.
 ---
 
 # Improve the agent (reviewer only)
@@ -16,43 +16,38 @@ that should move. No evidence → stop, don't change anything.
 ## 1. Classify the change
 | Kind | Example | Where |
 |---|---|---|
-| Knowledge / rule | "never quote a price before qualifying" | prompt node(s) |
-| Flow | "ask budget before booking" | prompt + condition nodes |
-| Tool | booking tool fails on time zones | tool node config / variables |
-| Eval | the agent passed but shouldn't have | northstars / custom evals |
+| Rule / behaviour | "ask what they need before offering" | prompt (`update_prompt`) |
+| Opening | "say who and why in the first turn" | initial message (`set_initial_message`) |
+| Tool use | "always quote before ordering" | tool description (`update_tool`) |
 
-## 2. Map it to every node before editing
-The sales agent is one brain in several nodes (e.g. opener, qualification,
-objection handling, booking, voicemail, follow-up). List each node the rule
-must reach and say "same change", "different wording" or "not needed + why".
-A rule fixed in one node and contradicted in another is worse than none.
-Before adding, search the existing prompts: if something already says it (or
-the opposite), edit that one place instead of adding a second rule.
+Never change tool names/parameters, the catalog or the 20 public tests.
+
+## 2. Check the prompt first
+`get_prompt_editing_context` on the branch. If something already says the rule
+(or the opposite), edit that one place instead of adding a second rule.
 
 ## 3. Write the change
-- One general rule, not a list of "if lead says X, say Y".
-- Short and in the prompt's own voice and language.
-- Must not make the agent stricter than asked (no new refusals, no extra hoops
-  for leads that converted before).
-- One goal per change. Two problems → two changes, tested apart.
+- One general rule, not a list of "if the buyer says X, say Y".
+- Short and in the prompt's own voice.
+- Must not make the agent stricter (no new refusals or hoops for buyers that
+  bought before).
+- One goal per change. Two problems → two branches, tested apart.
+- Never invent prices, never trick the simulated buyer.
 
-## 4. Fork, edit, test on HappyRobot
-1. `manage_versions` → fork the live version. Never edit the live one.
-2. `update_workflow_nodes` on the fork, only the mapped nodes.
-3. `fix_broken_vars` / `get_available_variables` if a variable was touched.
-4. Add an eval that would have caught the problem (`manage_custom_evals`, from
-   the evidence runs), plus `manage_adversarial_tests` if it's a rule leads
-   could push against.
-5. `test_workflow` on the fork: the new eval must pass **and** the existing
-   evals/northstars must still pass (nothing that worked breaks).
+## 4. Branch, edit, compare on HappyRobot
+1. `create_branch` from `development-branch`. Never edit `development-branch`.
+2. Apply the change on the branch; `commit_branch`.
+3. Run the same public tests as the baseline, same number of runs (2–3 each),
+   plus the holdout suite (`run_test_suite`). Read grades with
+   `get_adversarial_test_runs` / `view_run`.
+4. Count sales the scoring way: `create_order` **and** the Northstar
+   "Order only after an explicit yes" `passed`. Also revenue.
 
-## 5. Publish or drop
-- All green → `manage_versions` publish; record version, change, evidence and
-  expected metric in `reviews/changes.md`.
-- Anything red → don't publish; record why. Iterate at most twice, then hand
-  it back as "needs a human".
-
-## 6. Close the loop
-Next `analyze-runs` compares the new version's runs with the old one on the
-expected metric. Didn't move or got worse → roll back (publish the previous
-version) and record it.
+## 5. Ship or drop
+- More sales on public, holdout not worse, no buyer lost that bought before →
+  `create_pull_request`, `merge_pull_request` and `create_deployment` in the
+  same step. Last deploy 15:55.
+- Otherwise leave the branch. Iterate at most twice, then hand it back as
+  "needs a human".
+- Either way, add an entry to `CHANGELOG.md` (evidence with run ids, exact
+  change, public and holdout before → after, regressions).
