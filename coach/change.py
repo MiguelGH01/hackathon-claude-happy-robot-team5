@@ -15,6 +15,7 @@ import asyncio
 import difflib
 import json
 import re
+from datetime import datetime
 from typing import Literal
 
 import anthropic
@@ -193,14 +194,17 @@ async def apply_to_branch(s, branch_name: str, summary: str, prompt: str | None 
             "status": "applied" if verified is not False else "applied, read-back differs"}
 
 
-async def change(label: str, problem_no: int) -> dict:
+async def change(label: str, problem_no: int, diagnosis: str | None = None) -> dict:
+    """diagnosis: repo-relative path of the diagnosis to take the problem from (default: the batch's newest).
+    The pipelined loop passes it, so a diagnosis prefetched meanwhile can't swap the problem list under it."""
     folder = journal.batch_dir(label)
-    diag_path = sorted(folder.glob("*_[0-9][0-9][0-9][0-9].json"), key=lambda p: p.stem.split("_")[-1])[-1]
+    diag_path = (journal.REPO / diagnosis) if diagnosis else \
+        sorted(folder.glob("*_[0-9][0-9][0-9][0-9].json"), key=lambda p: p.stem.split("_")[-1])[-1]
     diag = json.loads(diag_path.read_text())
     problem = diag["problems"][problem_no - 1]
     t = journal.stamp()
     slug = re.sub(r"[^a-z0-9]+", "-", problem["title"].lower())[:30].strip("-")
-    branch_name = f"coach-{t}-{slug}"
+    branch_name = f"coach-{datetime.now():%H%M%S}-{slug}"  # seconds: the pipeline may branch twice a minute
 
     async with hr.connect() as s:
         cfg = await context.agent_config(s, hr.DEV_BRANCH_ID)
@@ -219,7 +223,8 @@ async def change(label: str, problem_no: int) -> dict:
         cost, errors, checks = 0.0, [], []
         selling = await asyncio.to_thread(_selling_runs, label)
         for attempt in (1, 2, 3):
-            resp = client.messages.parse(
+            resp = await asyncio.to_thread(  # in a thread: other candidates' HR runs keep going
+                client.messages.parse,
                 model=MODEL, max_tokens=16000, system=SYSTEM, messages=messages,
                 output_format=ChangeSpec, output_config={"effort": EFFORT},
             )
@@ -231,7 +236,7 @@ async def change(label: str, problem_no: int) -> dict:
             if not errors:
                 old_t = cfg["prompt"] if spec.target == "prompt" else str(cfg["tools"].get(spec.tool_name, ""))
                 new_t = spec.new_prompt if spec.target == "prompt" else spec.new_tool_description
-                pc, pc_cost = precheck(spec, _diff(old_t, new_t), selling)
+                pc, pc_cost = await asyncio.to_thread(precheck, spec, _diff(old_t, new_t), selling)
                 cost += pc_cost
                 checks.append(pc.model_dump())
                 if pc.veto:
@@ -265,6 +270,8 @@ async def change(label: str, problem_no: int) -> dict:
 
     rnd = journal.next_round(folder) - 1 or 1
     out = folder / f"{rnd}_{t}_change"
+    if out.with_suffix(".json").exists():  # two candidates prepared in the same minute
+        out = folder / f"{rnd}_{t}_change-p{problem_no}"
     out.with_suffix(".json").write_text(json.dumps(record, indent=1, ensure_ascii=False))
     out.with_suffix(".md").write_text(
         f"# Change · {problem['title']}\n\n_{t} · {MODEL} · ${cost:.3f} · branch `{branch_name}` · {record['status']}_\n\n"

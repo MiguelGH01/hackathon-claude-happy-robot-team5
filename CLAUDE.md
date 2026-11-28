@@ -123,6 +123,14 @@ archetype then meets the same branch measure (public, + holdout with
 `--holdout`) and gate; only the best one that passes the gate and the judge
 can ship, and only with `--ship`.
 
+**Pipelined (`run.py --depth 2`, the default):** HappyRobot's test runs are
+the bottleneck, so the next change (step 4) is prepared while the current
+branch is tested (step 5), and every batch shares one pool of 8 test slots
+(`coach/pool.py`). Candidates are decided in order; a deploy stops the
+younger ones (branched from the old development) and logs them as
+superseded, and the next one starts from a fresh diagnosis of the new
+baseline. `--depth 1` runs one candidate at a time.
+
 **Anti-overfitting:** the holdout suite uses the same persona template as the
 public tests with different needs, budgets and objections. A change that helps
 public but not holdout is a patch, not a rule — drop it.
