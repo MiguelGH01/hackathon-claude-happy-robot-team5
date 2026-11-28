@@ -69,6 +69,9 @@
   .lg-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-body); }
   .lg details summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
   @media print { .lg-tabs { display: none; } }
+  .lg-th-v { position: relative; display: inline-flex; align-items: center; gap: 4px; cursor: help; border-bottom: 1px dotted var(--color-fg-muted); outline: none; }
+  .lg-th-v .lg-tt { position: absolute; right: 0; top: calc(100% + 6px); width: min(320px, 80vw); white-space: normal; text-align: left; font-weight: 400; color: var(--color-fg); background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--cds-font-size-caption); line-height: 1.45; z-index: 5; }
+  .lg-th-v:not(:hover):not(:focus) .lg-tt { display: none; }
 </style>
 
 <div class="lg">
@@ -129,7 +132,7 @@
   <div class="lg-pane" id="earnings" role="tabpanel" aria-labelledby="tabbtn-earnings" hidden>
     <section id="sold-public">
       <h2>Public buyers (P): what each version sold</h2>
-      <p class="lg-note">One row per buyer, one column per version of the agent that was live on development. Per version: <b>sold</b> = calls sold out of calls made; <b>average €</b> = € per call, the sum of each call's value divided by the calls (a sale is worth 12 × monthly fee + setup fee, a call that doesn't sell is worth 0, so 200 + 100 + 0 averages 100). It counts every call we have on that version: our measurements and the hackathon scorer's own runs. An empty cell means that buyer wasn't called on that version yet.</p>
+      <p class="lg-note">One row per buyer, two columns per version of the agent that was live on development (point at a version's name to see what it is). Per version: <b>sold</b> = calls sold out of calls made; <b>average €</b> = € per call, the sum of each call's value divided by the calls (a sale is worth 12 × monthly fee + setup fee, a call that doesn't sell is worth 0, so 200 + 100 + 0 averages 100). It counts every call we have on that version: our measurements and the hackathon scorer's own runs. An empty cell means that buyer wasn't called on that version yet.</p>
       <div class="lg-scroll">
         <table>
           <thead><tr data-draw="head-public"></tr></thead>
@@ -187,10 +190,23 @@
     el.textContent = pub.map((r) => `${r.version} sold ${r.sold} of ${r.calls} public calls (${lgPct(r.sale_rate)}), ${lgEur(r.eur_per_call)} per call`).join('; ') + '.';
   });
 
+  // what each version of the agent is, shown as a tooltip on its column headers
+  const VERSION_NOTES = {
+    'v1 · starting agent': "The sales agent as the organizers gave it, live on development until 13:17. Pablo pitches 'our best plan, around €50' straight away without asking what the buyer needs, and tells himself to 'do whatever it takes' on price.",
+    'v4 · needs-matching (coach c3)': "The first change our coach put live, at 13:17 (CHANGELOG v4). Pablo now asks what the buyer needs, offers the cheapest single plan that covers it, counts included extras as a fit, and waives the €49 setup fee when it is the only objection. The fixed 'best plan around €50' pitch is gone. 'c3' is the coach's third cycle: the third change it tried; the first two were rolled back.",
+  };
+  const versionHead = (th, v, what) => {
+    const span = document.createElement('span'); span.className = 'lg-th-v'; span.tabIndex = 0;
+    span.append(document.createTextNode(`${v} · ${what}`));
+    const note = VERSION_NOTES[v];
+    if (note) { const tt = document.createElement('span'); tt.className = 'lg-tt'; tt.setAttribute('role', 'tooltip'); tt.textContent = note; span.append(tt); }
+    th.append(span);
+  };
   const head = (group) => (tr) => {
     const rows = bv(); tr.replaceChildren();
     const vs = rows ? versionsOf(rows.filter((r) => r.group === group)) : [];
-    for (const [t, cls] of [['Buyer', ''], ['Who', ''], ...vs.flatMap((v) => [[v + ' · sold', 'num'], [v + ' · average €', 'num']])]) { const th = document.createElement('th'); th.textContent = t; if (cls) th.className = cls; tr.append(th); }
+    for (const t of ['Buyer', 'Who']) { const th = document.createElement('th'); th.textContent = t; tr.append(th); }
+    for (const v of vs) for (const what of ['sold', 'average €']) { const th = document.createElement('th'); th.className = 'num'; versionHead(th, v, what); tr.append(th); }
   };
   // two cells per version: calls sold out of calls made, and the average € per call (sum of € / calls)
   const cells = (tr, r, test, v) => {
