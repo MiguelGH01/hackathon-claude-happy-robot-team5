@@ -141,6 +141,58 @@ async def _branch_id(s, name: str) -> str:
     return m.group(1)
 
 
+async def apply_to_branch(s, branch_name: str, summary: str, prompt: str | None = None,
+                          tool_descriptions: dict[str, str] | None = None, initial_message: str | None = None) -> dict:
+    """Create `branch_name` from development-branch, apply only the allowed fields, commit, read back.
+
+    Tool names, parameters and message settings are passed through unchanged: only descriptions move.
+    """
+    branch_id = await _branch_id(s, branch_name)
+    target = {"type": "branch", "use_case_id": hr.WORKFLOW_ID, "branch_id": branch_id}
+    if prompt is not None:
+        await hr.call(s, "update_prompt", target=target, prompt_node_id=context.PROMPT_NODE,
+                      newMarkdown=prompt, summary=summary[:200])
+    before_tools = None
+    if tool_descriptions:
+        before_tools = await context.tool_configs(s, branch_id)
+        for name, desc in tool_descriptions.items():
+            cur = before_tools[name]
+            params, msg = cur.get("parameters"), cur.get("message")
+            if not params or not isinstance(msg, dict) or "type" not in msg:
+                raise RuntimeError(f"{name}: can't read its parameters/message; refusing to update it (would reset them)")
+            # Pass every parameter through as it is: only the description of the tool changes.
+            keep = ("name", "description", "required", "binding")
+            await hr.call(
+                s, "update_tool", target=target, tool_node_id=context.TOOL_NODES[name], description=desc,
+                messageType=msg["type"] or "none", messageDescription=msg.get("description") or "",
+                messageExample=msg.get("example") or "", summary=summary[:200],
+                parameters=[{k: (p[k] if k != "description" else (p[k] or "")) for k in keep if k in p} for p in params],
+            )
+    if initial_message is not None:
+        await hr.call(s, "set_initial_message", target=target, prompt_node_id=context.PROMPT_NODE,
+                      initialMessage=initial_message, summary=summary[:200])
+    commit = await hr.call(s, "commit_branch", use_case_id=hr.WORKFLOW_ID, branch_id=branch_id,
+                           message=f"coach: {summary}"[:200])
+    after = await context.agent_config(s, branch_id)
+    checks = []
+    if prompt is not None:
+        checks.append(after["prompt"].strip() == prompt.strip())
+    if tool_descriptions:
+        after_tools = await context.tool_configs(s, branch_id)
+        checks += [str(after_tools[n].get("description", "")).strip() == d.strip() for n, d in tool_descriptions.items()]
+        sig = lambda t: [(p.get("name"), bool(p.get("required"))) for p in t.get("parameters", [])]  # noqa: E731
+        for n in tool_descriptions:
+            if sig(after_tools[n]) != sig(before_tools[n]) or after_tools[n].get("name") != before_tools[n].get("name"):
+                raise RuntimeError(f"{n}: tool name or parameters changed after update_tool: refusing (branch {branch_name})")
+    if initial_message is not None:
+        read = await context.initial_message(s, branch_id)
+        if read is not None:
+            checks.append(read.strip() == initial_message.strip())
+    verified = all(checks) if checks else None
+    return {"branch_id": branch_id, "commit": commit, "verified": verified,
+            "status": "applied" if verified is not False else "applied, read-back differs"}
+
+
 async def change(label: str, problem_no: int) -> dict:
     folder = journal.batch_dir(label)
     diag_path = sorted(folder.glob("*_[0-9][0-9][0-9][0-9].json"), key=lambda p: p.stem.split("_")[-1])[-1]
@@ -203,20 +255,13 @@ async def change(label: str, problem_no: int) -> dict:
             print("REJECTED after 3 attempts, nothing applied:", errors)
             record["status"] = "rejected by pre-check" if any(e.startswith("pre-check") for e in errors) else "rejected by guard"
         else:
-            branch_id = await _branch_id(s, branch_name)
-            target = {"type": "branch", "use_case_id": hr.WORKFLOW_ID, "branch_id": branch_id}
-            if spec.target == "prompt":
-                await hr.call(s, "update_prompt", target=target, prompt_node_id=context.PROMPT_NODE,
-                              newMarkdown=spec.new_prompt, summary=spec.summary[:200])
-            else:
-                raise NotImplementedError("tool_description changes: wire update_tool when first needed")
-            commit = await hr.call(s, "commit_branch", use_case_id=hr.WORKFLOW_ID, branch_id=branch_id,
-                                   message=f"coach: {spec.summary}"[:200])
-            after = await context.agent_config(s, branch_id)
-            applied = after["prompt"].strip() == spec.new_prompt.strip()
-            record.update(branch_id=branch_id, commit=commit, verified=applied,
-                          status="applied" if applied else "applied, read-back differs")
-            print(f"branch {branch_name} ({branch_id}) · committed · verified={applied}")
+            applied = await apply_to_branch(
+                s, branch_name, spec.summary,
+                prompt=spec.new_prompt if spec.target == "prompt" else None,
+                tool_descriptions={spec.tool_name: spec.new_tool_description} if spec.target == "tool_description" else None,
+            )
+            record.update(applied)
+            print(f"branch {branch_name} ({applied['branch_id']}) · committed · verified={applied['verified']}")
 
     rnd = journal.next_round(folder) - 1 or 1
     out = folder / f"{rnd}_{t}_change"

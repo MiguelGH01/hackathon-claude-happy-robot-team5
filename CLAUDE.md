@@ -75,7 +75,8 @@ run tests ──► read lost calls ──► diagnose ──► change one thin
   Breaking any of these means the agent may not be scorable, or the sale
   counts 0. Workflow changes follow the same loop: on a branch first, check
   the organisers' scoring still works with the web call, and log every change
-  in `CHANGELOG.md`. Still only the coach makes them.
+  in `CHANGELOG.md`. Still only the coach makes them. `coach/arch.py` checks
+  1 and 2 in code after every change (`verify_rules`).
 - **Never:** rename or change the parameters of `get_catalog`, `price_quote`,
   `create_order`; touch the catalog/prices/policy; touch the 20 public tests.
 - **Branches, never live edits.** `development-branch` is what's deployed and
@@ -109,6 +110,18 @@ run tests ──► read lost calls ──► diagnose ──► change one thin
    PR, merge, deploy. Otherwise leave the branch.
 7. **Log** in `CHANGELOG.md` (evidence, change, result), deployed or rolled
    back. Back to 1.
+
+**Architecture search (optional):** `run.py --arch` (or `arch.py`) first
+tries whole structures of the agent against each other. Rewrite archetypes:
+phases, a stage checklist, compact rules, tools that carry the process, a new
+opener. Workflow archetypes: the agent's model (`model-<id>`), a read-only
+`get_company_facts` tool on an internal Twin SQL node, agent settings
+(`fillers-off`, `quote-announce`). Rewrites go through the guard and
+pre-check; workflow changes are applied by code. After each apply, code
+checks conditions 1 and 2 above; 3 and 4 hold by construction. Every
+archetype then meets the same branch measure (public, + holdout with
+`--holdout`) and gate; only the best one that passes the gate and the judge
+can ship, and only with `--ship`.
 
 **Anti-overfitting:** the holdout suite uses the same persona template as the
 public tests with different needs, budgets and objections. A change that helps

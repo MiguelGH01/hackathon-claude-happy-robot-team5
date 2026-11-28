@@ -130,6 +130,9 @@ const STEPS = {
   change: {title: "Change", model: "Sonnet 5.5 · medium", ai: true, what: "Writes one general rule, for any buyer.",
     how: "Code checks it first: no invented numbers or prices, all three tools intact.",
     foot: ["~5k in · 1k out", "~$0.02/try"]},
+  arch: {title: "Architecture", model: "Sonnet 5.5 · medium (rewrites) / code (workflow)", ai: true, changed: true, what: "Tries whole ways of organising Pablo against each other: prompt structures, the agent's model, a company-facts tool, agent settings.",
+    how: "Rewrites go through the guard and pre-check; workflow changes are applied by code. Then code checks the main path and that the three tools are unchanged with one create_order (pricing and outside services are never touched), and each branch meets the same buyers and gate; the best one that passes is kept.",
+    retry: "runs once before the cycles (run.py --arch)", foot: ["12 archetypes", "~$0.10/rewrite, $0 workflow + test runs"]},
   precheck: {title: "Pre-check", model: "Opus 5.5 · high", ai: true, what: "Replays the three best-selling calls with the new rule.",
     how: "Says no if the rule would lose one of them, open a way out (a callback, \"check with Nimbus\") or make Pablo announce a higher price nobody asked about.",
     retry: "no → back to Change · max 3 tries", foot: ["before any test runs", "~$0.06/try"]},
@@ -148,6 +151,11 @@ const STEPS = {
 };
 
 const VERSIONS = [
+  {id: "v3", time: "14:05", title: "Architecture search before the fixes", status: "in review (PR)",
+    steps: ["measure25", "arch", "diagnose2", "change", "precheck", "branch23", "confirm", "decide23", "log"],
+    cost: "~$0.45–0.65 + ~$0.10 per archetype", minutes: "~12–16 min + ~6 min per archetype",
+    changed: "New step <b>Architecture</b> (optional, <code>run.py --arch</code>): before the one-problem fixes, the coach measures whole structures of Pablo against the baseline and keeps the best one that passes the gate. Rewrites of the prompt, greeting and tool descriptions, plus workflow changes allowed since 13:30: the agent's model, a read-only company-facts tool on Twin SQL, agent settings. Code checks the main path and the three tools after every change; no archetype touches pricing or calls outside services.",
+    why: "Cycles 1–3 each changed one rule and moved little: the first was <span class=\"bad\">rolled back</span> (18 → 18 sales, <span class=\"bad\">−€1,842</span>). The team wanted to know whether a different structure sells more: first prompt-only, then (organizers' update) workflow changes too."},
   {id: "v2.5", time: "13:25", title: "Baseline follows development", status: "next run",
     steps: ["measure25", "diagnose2", "change", "precheck", "branch23", "confirm", "decide23", "log"],
     cost: "~$0.45–0.65", minutes: "~12–16 min (+12 after each deploy)",

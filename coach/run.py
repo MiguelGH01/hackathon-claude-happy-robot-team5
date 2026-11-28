@@ -5,6 +5,7 @@ Usage:
   uv run python run.py --ship               # merge + deploy when the gate passes and the judge doesn't veto
   uv run python run.py --cycles 3 --budget 5 --repeats 2
   uv run python run.py --holdout            # also measure María's H- buyers and require them in the gate
+  uv run python run.py --arch [phases checklist …]   # architecture search first (see arch.py)
 
 Stops at 15:55 (last deploy), after --cycles cycles, or when spent API dollars pass --budget.
 Per cycle it tries the diagnosis's problems in rank order; a deployed change starts a fresh
@@ -126,7 +127,7 @@ async def _baseline(repeats: int) -> str:
     return label
 
 
-async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: str | None) -> None:
+async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: str | None, arch: list[str] | None = None) -> None:
     spent = 0.0
     n = len([e for e in journal.load() if e["kind"] == "change"])  # continue numbering across restarts
     base = base or await _baseline(repeats)
@@ -141,6 +142,16 @@ async def loop(cycles: int, budget: float, repeats: int, do_ship: bool, base: st
             print("WARNING: --holdout but no H- tests in HappyRobot yet. The gate will refuse to ship.")
     else:
         print("holdout off (pass --holdout to measure H- buyers and require them in the gate)")
+
+    if arch and not _late():
+        import arch as arch_step
+        _say(f"architecture search: {', '.join(arch)}")
+        res = await arch_step.search(arch, base, repeats, do_ship, dry=False)
+        spent += sum(r.get("cost_usd", 0) for r in res["ranked"])
+        if res["deployed"]:
+            base = res["deployed"]["base"]
+            holdout_base = res["deployed"]["holdout"] or holdout_base
+            _say(f"architecture {res['winner']['archetype']} deployed: baseline now `{base}`")
 
     problems, problem_no = None, 0
     pending = _pending_change()
@@ -194,11 +205,17 @@ def main() -> None:
     p.add_argument("--repeats", type=int, default=2)
     p.add_argument("--base", default=None, help="force a baseline label; default: the batch measured at development's current commit (measured now if missing)")
     p.add_argument("--ship", action="store_true")
+    p.add_argument("--arch", nargs="*", metavar="ARCHETYPE",
+                   help="run an architecture search first; no names = all archetypes (see arch.py --list)")
     p.add_argument("--holdout", action="store_true", help="measure the H- holdout buyers and require them in the gate")
     a = p.parse_args()
     global USE_HOLDOUT
     USE_HOLDOUT = a.holdout
-    asyncio.run(loop(a.cycles, a.budget, a.repeats, a.ship, a.base))
+    arch = None
+    if a.arch is not None:
+        import arch as arch_step
+        arch = a.arch or sorted(arch_step.ARCHETYPES)
+    asyncio.run(loop(a.cycles, a.budget, a.repeats, a.ship, a.base, arch))
 
 
 if __name__ == "__main__":
