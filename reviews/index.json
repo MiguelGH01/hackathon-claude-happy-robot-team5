@@ -283,5 +283,31 @@
   "file": "reviews/05_c4/1_1428_decision.md",
   "summary": "Rewrote the Phase 2 closing rule: answer any question in one honest sentence, restate plan, price and setup fee, ask for the decision, and call create_order onc",
   "result": "rolled back (branch left, nothing deployed)"
+ },
+ {
+  "id": "1440-dev-1431",
+  "time": "1440",
+  "kind": "measure",
+  "label": "dev-1431",
+  "branch_id": "01a21e9b-6fcf-79ca-ae62-ea888eb2941f",
+  "file": "runs/1440-dev-1431.json",
+  "summary": "dev-1431: 20 tests x2 (P-*)",
+  "result": "16/40 sales · €9674.0 · €241.85/run",
+  "sales": 16,
+  "runs": 40,
+  "revenue": 9674.0
+ },
+ {
+  "id": "1443-dev-1431r1",
+  "time": "1443",
+  "kind": "measure",
+  "label": "dev-1431r1",
+  "branch_id": "01a21e9b-6fcf-79ca-ae62-ea888eb2941f",
+  "file": "runs/1443-dev-1431r1.json",
+  "summary": "dev-1431r1: rep 1 of each P- test from dev-1431 (same commit), the x1 baseline",
+  "result": "8/20 sales · €4573.0 · €228.65/run",
+  "sales": 8,
+  "runs": 20,
+  "revenue": 4573.0
  }
 ]

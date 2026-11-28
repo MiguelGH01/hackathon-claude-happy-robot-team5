@@ -17,3 +17,6 @@ __pycache__/
 
 # live per-batch progress written by coach/measure.py (dashboard/live.py turns it into progress.csv)
 dashboard/data/progress/
+dashboard/data/live.csv
+dashboard/data/progress.csv
+dashboard/data/platform.csv

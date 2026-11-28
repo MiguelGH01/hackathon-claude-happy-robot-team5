@@ -51,8 +51,24 @@ def _late() -> bool:
     return datetime.now().strftime("%H:%M") >= DEADLINE
 
 
+RUN_ID = datetime.now().strftime("%H:%M")
+LIVE_CSV = journal.REPO / "dashboard" / "data" / "live.csv"  # the Scoreboard's "Coach run in progress" (dashboard/live.py)
+
+
 def _say(msg: str) -> None:
-    print(f"\n[{datetime.now():%H:%M:%S}] ── {msg}", flush=True)
+    """Print a step and append it to dashboard/data/live.csv."""
+    now = datetime.now()
+    print(f"\n[{now:%H:%M:%S}] ── {msg}", flush=True)
+    try:
+        import csv
+        new = not LIVE_CSV.exists()
+        with LIVE_CSV.open("a", newline="") as f:
+            w = csv.writer(f)
+            if new:
+                w.writerow(["run", "time", "step", "detail"])
+            w.writerow([RUN_ID, f"{now:%H:%M:%S}", msg.split(" ", 1)[0].strip(":"), msg])
+    except OSError:
+        pass
 
 
 async def _measure(label: str, branch_id: str, repeats: int, prefix: str,
@@ -159,6 +175,8 @@ async def _baseline(repeats: int) -> str:
             continue
         if not all("lost" in r for r in d["rows"] if not r.get("error")) or any(r["test"].startswith("T-") for r in d["rows"]):
             continue  # scored before the jury rules (no "lost" reason) or mixed with training buyers: not comparable
+        if d.get("repeats") != repeats:
+            continue  # a baseline with another number of runs per buyer doesn't compare
         if _batch_commit(path) == commit:
             print(f"baseline `{label}` matches development's commit {commit[-8:]}")
             await _training(label)
@@ -170,9 +188,12 @@ async def _baseline(repeats: int) -> str:
     return label
 
 
+USE_TRAINING = True  # --no-training: skip the T- batch (the diagnosis still reads one already measured)
+
+
 async def _training(base: str) -> None:
     """The training buyers (T-, 1 run each) on the baseline, for the diagnosis only (compare/gate don't use them)."""
-    if not _has_runs(f"{base}-training"):
+    if USE_TRAINING and not _has_runs(f"{base}-training"):
         _say(f"measure {base}-training: training buyers (T-) x1 for the diagnosis")
         await _measure(f"{base}-training", hr.DEV_BRANCH_ID, 1, "T-")
 
@@ -370,12 +391,14 @@ def main() -> None:
                    help="run an architecture search first; no names = all archetypes (see arch.py --list)")
     p.add_argument("--holdout", action="store_true", help="(default now) measure the H- holdout buyers and require them in the gate")
     p.add_argument("--no-holdout", action="store_true", help="public tests only: skip the holdout and its gate")
+    p.add_argument("--no-training", action="store_true", help="don't measure the T- training buyers for the diagnosis")
     p.add_argument("--depth", type=int, default=2, help="candidates in flight at once (1 = the old sequential loop)")
     p.add_argument("--forward", action="store_true",
                    help="after a deploy, reuse the winner's batch as the baseline when development has the same config")
     a = p.parse_args()
-    global USE_HOLDOUT, FORWARD_BASELINE
+    global USE_HOLDOUT, FORWARD_BASELINE, USE_TRAINING
     USE_HOLDOUT = not a.no_holdout
+    USE_TRAINING = not a.no_training
     FORWARD_BASELINE = a.forward
     arch = None
     if a.arch is not None:

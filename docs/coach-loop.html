@@ -133,6 +133,12 @@ const STEPS = {
   arch: {title: "Architecture", model: "Sonnet 5.5 · medium (rewrites) / code (workflow)", ai: true, changed: true, what: "Tries whole ways of organising Pablo against each other: prompt structures, the agent's model, a company-facts tool, agent settings.",
     how: "Rewrites go through the guard and pre-check; workflow changes are applied by code. Then code checks the main path and that the three tools are unchanged with one create_order (pricing and outside services are never touched), and each branch meets the same buyers and gate; the best one that passes is kept.",
     retry: "runs once before the cycles (run.py --arch)", foot: ["12 archetypes", "~$0.10/rewrite, $0 workflow + test runs"]},
+  measure33: {title: "Measure", model: "code", what: "What's live on development, at its current commit: the 20 public buyers, once each.",
+    how: "Scored like the jury (price_quote before the order, order = last quote, plan covers the needs, discount within the live 10 % max). Re-measured after any push to development.",
+    foot: ["20 runs · 20 at once", "$0.00"], changed: true},
+  branch33: {title: "Measure branch", model: "code", changed: true, what: "Pipelined: the next change is written while this one meets the same 20 buyers.",
+    how: "One queue of 20 slots for every batch. Decisions in order; a deploy stops younger candidates.",
+    retry: "--depth 2 by default", foot: ["20 runs · 20 at once", "$0.00"]},
   measure32: {title: "Measure", model: "code", what: "What's live on development, at its current commit: the 20 public buyers twice, the 24 training buyers once, the holdout twice.",
     how: "Scored like the jury: no sale without a price_quote before the order, an order that matches the last quote, a plan that covers the buyer's needs and a discount within the live 10 % max. Each run's state shows live on the Scoreboard.",
     foot: ["40 + 24 + 48 runs · 20 slots shared", "$0.00"], changed: true},
@@ -169,7 +175,12 @@ const STEPS = {
 };
 
 const VERSIONS = [
-  {id: "v3.2", time: "14:35", title: "Jury scoring, training buyers, 20 slots", status: "running now",
+  {id: "v3.3", time: "14:45", title: "Public buyers only, once each", status: "running now",
+    steps: ["measure33", "diagnose2", "change", "precheck", "branch33", "confirm", "decide23", "log"],
+    cost: "~$0.45–0.65", minutes: "~5 min per candidate (one wave of 20); the next change is prepared meanwhile",
+    changed: "Run options <code>--no-holdout</code>, the new <code>--no-training</code> and <code>--repeats 1</code>: the loop measures, diagnoses and gates on the 20 public buyers, one call each, so a batch is one wave of 20. A baseline only counts if it has the same calls per buyer; the x1 baseline (dev-1431r1) is the first call of each buyer from dev-1431, same commit. Each step is again appended to dashboard/data/live.csv for the Scoreboard. Jury scoring and the pipeline stay.",
+    why: "Time to the 15:55 freeze is short. The training buyers fed only the diagnosis (the gate never looked at them), so a BlueWave fix could not pass the gate anyway, and each baseline spent ~5 min on them; the holdout added 48 runs to every candidate. One call per buyer halves each batch again; the price is more noise per decision (dev-1431: 16/40 sold, first calls only 8/20)."},
+  {id: "v3.2", time: "14:35", title: "Jury scoring, training buyers, 20 slots",
     steps: ["measure32", "diagnose32", "change", "precheck", "branch32", "confirm", "decide32", "log"],
     cost: "~$0.55–0.75", minutes: "~15–20 min per candidate; the next change is prepared meanwhile",
     changed: ["Measure scores like the jury and reads the discount max (10 %) from the Twin; each lost run carries its reason (Maru).",

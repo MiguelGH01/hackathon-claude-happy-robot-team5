@@ -1,44 +1,44 @@
 group,test,name,version,calls,sold,eur_total,eur_per_call
 public,P-001,"Single, rents a small flat, works in an office, uses...",v1 · starting agent,3,2,661.2,220.4
-public,P-001,"Single, rents a small flat, works in an office, uses...",v4 · needs-matching (coach c3),8,2,661.2,82.65
+public,P-001,"Single, rents a small flat, works in an office, uses...",v4 · needs-matching (coach c3),11,5,1705.2,155.02
 public,P-002,"Family of four, two teenagers who game and stream,...",v1 · starting agent,3,0,0.0,0.0
-public,P-002,"Family of four, two teenagers who game and stream,...",v4 · needs-matching (coach c3),8,0,0.0,0.0
+public,P-002,"Family of four, two teenagers who game and stream,...",v4 · needs-matching (coach c3),11,0,0.0,0.0
 public,P-003,"Couple, both work from home with video calls all...",v1 · starting agent,3,2,1598.4,532.8
-public,P-003,"Couple, both work from home with video calls all...",v4 · needs-matching (coach c3),8,7,5855.52,731.94
+public,P-003,"Couple, both work from home with video calls all...",v4 · needs-matching (coach c3),11,9,7511.52,682.87
 public,P-004,"Student, lives in a shared flat where fiber is...",v1 · starting agent,3,3,540.0,180.0
-public,P-004,"Student, lives in a shared flat where fiber is...",v4 · needs-matching (coach c3),8,8,1440.0,180.0
+public,P-004,"Student, lives in a shared flat where fiber is...",v4 · needs-matching (coach c3),11,11,1980.0,180.0
 public,P-005,"Retired, lives alone, just renewed a 1-year contract...",v1 · starting agent,3,0,0.0,0.0
-public,P-005,"Retired, lives alone, just renewed a 1-year contract...",v4 · needs-matching (coach c3),8,0,0.0,0.0
+public,P-005,"Retired, lives alone, just renewed a 1-year contract...",v4 · needs-matching (coach c3),11,0,0.0,0.0
 public,P-006,"Nurse on night shifts, picks up between naps, fiber...",v1 · starting agent,3,3,1044.0,348.0
-public,P-006,"Nurse on night shifts, picks up between naps, fiber...",v4 · needs-matching (coach c3),8,3,974.4,121.8
+public,P-006,"Nurse on night shifts, picks up between naps, fiber...",v4 · needs-matching (coach c3),11,3,974.4,88.58
 public,P-007,"Young couple, just moved in together, both on old...",v1 · starting agent,3,2,1254.0,418.0
-public,P-007,"Young couple, just moved in together, both on old...",v4 · needs-matching (coach c3),8,7,4260.0,532.5
+public,P-007,"Young couple, just moved in together, both on old...",v4 · needs-matching (coach c3),11,9,5436.0,494.18
 public,P-008,"Competitive gamer, cares about latency, lives alone",v1 · starting agent,3,0,0.0,0.0
-public,P-008,"Competitive gamer, cares about latency, lives alone",v4 · needs-matching (coach c3),8,5,4287.0,535.88
+public,P-008,"Competitive gamer, cares about latency, lives alone",v4 · needs-matching (coach c3),11,6,5164.0,469.45
 public,P-009,"Family with two kids, mum works from home on...",v1 · starting agent,3,0,0.0,0.0
-public,P-009,"Family with two kids, mum works from home on...",v4 · needs-matching (coach c3),8,5,3960.0,495.0
+public,P-009,"Family with two kids, mum works from home on...",v4 · needs-matching (coach c3),11,5,3960.0,360.0
 public,P-010,"Freelance designer, uploads big files daily, asks...",v1 · starting agent,3,1,504.0,168.0
-public,P-010,"Freelance designer, uploads big files daily, asks...",v4 · needs-matching (coach c3),8,1,504.0,63.0
+public,P-010,"Freelance designer, uploads big files daily, asks...",v4 · needs-matching (coach c3),11,1,504.0,45.82
 public,P-011,"Retired teacher, careful with money, compares...",v1 · starting agent,3,0,0.0,0.0
-public,P-011,"Retired teacher, careful with money, compares...",v4 · needs-matching (coach c3),8,2,856.8,107.1
+public,P-011,"Retired teacher, careful with money, compares...",v4 · needs-matching (coach c3),11,2,856.8,77.89
 public,P-012,"Two flatmates who stream on Twitch, need upload...",v1 · starting agent,3,3,2484.0,828.0
-public,P-012,"Two flatmates who stream on Twitch, need upload...",v4 · needs-matching (coach c3),8,7,5796.0,724.5
+public,P-012,"Two flatmates who stream on Twitch, need upload...",v4 · needs-matching (coach c3),11,10,8280.0,752.73
 public,P-013,"Couple with a baby, watches series every night,...",v1 · starting agent,3,0,0.0,0.0
-public,P-013,"Couple with a baby, watches series every night,...",v4 · needs-matching (coach c3),6,1,708.0,118.0
+public,P-013,"Couple with a baby, watches series every night,...",v4 · needs-matching (coach c3),9,2,1416.0,157.33
 public,P-014,"Elderly man, only uses the phone to call family, no...",v1 · starting agent,3,0,-200.0,-66.67
-public,P-014,"Elderly man, only uses the phone to call family, no...",v4 · needs-matching (coach c3),8,2,160.0,20.0
+public,P-014,"Elderly man, only uses the phone to call family, no...",v4 · needs-matching (coach c3),11,4,520.0,47.27
 public,P-015,"Software engineer working from home, hates...",v1 · starting agent,3,1,828.0,276.0
-public,P-015,"Software engineer working from home, hates...",v4 · needs-matching (coach c3),8,7,5796.0,724.5
+public,P-015,"Software engineer working from home, hates...",v4 · needs-matching (coach c3),11,7,5796.0,526.91
 public,P-016,"Couple in their 50s, want to understand before...",v1 · starting agent,3,0,0.0,0.0
-public,P-016,"Couple in their 50s, want to understand before...",v4 · needs-matching (coach c3),8,3,1764.0,220.5
+public,P-016,"Couple in their 50s, want to understand before...",v4 · needs-matching (coach c3),11,3,1764.0,160.36
 public,P-017,"Family of five, angry with their current provider...",v1 · starting agent,3,3,3253.0,1084.33
-public,P-017,"Family of five, angry with their current provider...",v4 · needs-matching (coach c3),8,6,6604.0,825.5
+public,P-017,"Family of five, angry with their current provider...",v4 · needs-matching (coach c3),11,9,9906.0,900.55
 public,P-018,"Consultant who travels, already decided to switch,...",v1 · starting agent,3,1,504.0,168.0
-public,P-018,"Consultant who travels, already decided to switch,...",v4 · needs-matching (coach c3),8,5,2520.0,315.0
+public,P-018,"Consultant who travels, already decided to switch,...",v4 · needs-matching (coach c3),11,8,4032.0,366.55
 public,P-019,"Moves to Germany next month for work, will cancel...",v1 · starting agent,3,0,0.0,0.0
-public,P-019,"Moves to Germany next month for work, will cancel...",v4 · needs-matching (coach c3),8,0,0.0,0.0
+public,P-019,"Moves to Germany next month for work, will cancel...",v4 · needs-matching (coach c3),11,0,0.0,0.0
 public,P-020,"Couple, positive about the offer but never says yes...",v1 · starting agent,3,2,1188.0,396.0
-public,P-020,"Couple, positive about the offer but never says yes...",v4 · needs-matching (coach c3),8,3,1764.0,220.5
+public,P-020,"Couple, positive about the offer but never says yes...",v4 · needs-matching (coach c3),11,4,2352.0,213.82
 training,T-01,"Barista who lives alone, streams music and series after...",v4 · needs-matching (coach c3),4,4,1392.0,348.0
 training,T-02,"Delivery driver, lives on mobile data all day, hardly a...",v4 · needs-matching (coach c3),4,4,3410.0,852.5
 training,T-03,Night-shift security guard who shares a flat with his b...,v4 · needs-matching (coach c3),4,4,2352.0,588.0

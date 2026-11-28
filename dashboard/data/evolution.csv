@@ -11,3 +11,5 @@ time,group,source,version,batch,runs,sales,sale_rate,eur_per_round
 14:14,public,team,v4 · needs-matching (coach c3),dev-public,39,18,0.462,6385.52
 14:14,training,team,v4 · needs-matching (coach c3),dev-1414,40,23,0.575,7742.18
 14:14,training,team,v4 · needs-matching (coach c3),dev-training,40,23,0.575,7742.18
+14:40,public,team,v4 · needs-matching (coach c3),dev-1431,40,16,0.4,4837.0
+14:43,public,team,v4 · needs-matching (coach c3),dev-1431r1,20,8,0.4,4573.0

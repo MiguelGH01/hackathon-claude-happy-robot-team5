@@ -28,6 +28,8 @@ One line per measurement, diagnosis and cycle, oldest first. Written by the coac
 | 1423 | compare | dev-1414 → c4 | public -5 sales, €-3455.76 · regressions 4 | `reviews/05_c4/1_1423_compare.md` |
 | 1427 | measure | c4-confirm: 4 tests x2 (P-+T-*) | 0/8 sales · €0.0 · €0.0/run | `runs/1427-c4-confirm.json` |
 | 1428 | decision | Rewrote the Phase 2 closing rule: answer any question in one honest sentence, restate plan, price and setup fee, ask for the decision, and call create_order onc | rolled back (branch left, nothing deployed) | `reviews/05_c4/1_1428_decision.md` |
+| 1440 | measure | dev-1431: 20 tests x2 (P-*) | 16/40 sales · €9674.0 · €241.85/run | `runs/1440-dev-1431.json` |
+| 1443 | measure | dev-1431r1: rep 1 of each P- test from dev-1431 (same commit), the x1 baseline | 8/20 sales · €4573.0 · €228.65/run | `runs/1443-dev-1431r1.json` |
 
 ## Problems found and what happened to them
 
